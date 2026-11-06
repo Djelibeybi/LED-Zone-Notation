@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 import pytest
 
 from led_zone_notation import ZoneNotation
+from led_zone_notation.preview import image
 
 zn = ZoneNotation("hsbk")
 colors = ["red", None, "blue"]
@@ -57,6 +58,8 @@ def test_svg_plain_and_annotated() -> None:
     root = ET.fromstring(svg)
     assert root.tag.endswith("svg") and svg.count("<circle") >= 2 and "hatch" in svg
     assert "<text" not in svg and 'fill="#111"' in svg
+    assert svg.count('fill="url(#hatch)"') == 1
+    assert zn.render(["red", "blue"], dimensions="2x1").count("url(#hatch)") == 0
     ann = zn.render(colors, dimensions="3x1", annotate=True, color_type="rgb")
     captions = [t.text for t in ET.fromstring(ann).iter() if t.tag.endswith("text")]
     assert captions[:3] == ["R", "?", "B"]
@@ -75,7 +78,7 @@ def test_annotation_matches_the_text_preview() -> None:
     preview = zn.describe(zones, dimensions="8x1", color_type="rgb")
     svg = zn.render(zones, dimensions="8x1", annotate=True, color_type="rgb")
     texts = [t.text for t in ET.fromstring(svg).iter() if _tag(t) == "text"]
-    assert "".join(texts[:8]) == preview.pixels[0]
+    assert "".join(t or "" for t in texts[:8]) == preview.pixels[0]
     for key, value in preview.palette.items():
         assert any(t and t.startswith(f"{key}: ") for t in texts[8:]), value
 
@@ -117,10 +120,18 @@ def test_single_zone_ring() -> None:
     assert ET.fromstring(svg).tag.endswith("svg")
 
 
-def test_values_are_escaped() -> None:
+def test_legend_text_is_escaped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(image, "_legend", lambda _: [("a<b&c", None)])
     svg = zn.render(["red"], dimensions="1x1", annotate=True)
-    assert "&" not in svg.replace("&amp;", "")  # parses, so well formed
+    assert "a&lt;b&amp;c" in svg and "a<b" not in svg
     ET.fromstring(svg)
+
+
+def test_huge_png_is_refused_before_allocating() -> None:
+    started = time.monotonic()
+    with pytest.raises(ValueError, match=r"16,777,216.*image='svg'"):
+        zn.render(["red"] * 100_000, dimensions="100000x1", layout="loop", image="png")
+    assert time.monotonic() - started < 2
 
 
 def test_png_decodes() -> None:
@@ -134,7 +145,7 @@ def test_png_decodes() -> None:
     assert _pixel(rows, 40, h // 2) == (255, 0, 0)  # centre of the first dot
     assert _pixel(rows, 120, h // 2) == (0, 0, 255)  # the third
     hatched = {_pixel(rows, x, h // 2) for x in range(74, 86)}
-    assert hatched & {(0x33,) * 3, (0x66,) * 3}  # the middle dot is hatched
+    assert hatched & {(0x33,) * 3, (0x88,) * 3}  # the middle dot is hatched
 
 
 def test_png_loop_and_matrix() -> None:
@@ -170,7 +181,7 @@ def test_pattern_render() -> None:
     svg = pattern.render(dimensions="5x1", annotate=True, color_type="rgb")
     assert "R: [255, 0, 0]" in svg and "B: [0, 0, 255]" in svg
     texts = [t.text for t in ET.fromstring(svg).iter() if _tag(t) == "text"]
-    assert "".join(texts[:5]) == "R~~~B"
+    assert "".join(t or "" for t in texts[:5]) == "R~~~B"
     _decode_png(pattern.render(dimensions="5x1", image="png"))
 
 

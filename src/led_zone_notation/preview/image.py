@@ -36,6 +36,7 @@ _CHAR_WIDTH: Final = 0.62  # of the font size, with room to spare for fallbacks
 _BACKGROUND: Final = (0x11, 0x11, 0x11)
 _FONT: Final = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 _PNG_SCALE: Final = 2
+_PNG_MAX_PIXELS: Final = 16_777_216  # 4096 x 4096
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,7 +231,7 @@ def _svg(
         '<defs><pattern id="hatch" width="6" height="6" '
         'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         '<rect width="6" height="6" fill="#333"/>'
-        '<line x1="0" y1="0" x2="0" y2="6" stroke="#666" stroke-width="2"/>'
+        '<line x1="3" y1="0" x2="3" y2="6" stroke="#888" stroke-width="2"/>'
         "</pattern>"
         '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">'
         f'<feGaussianBlur stdDeviation="{_BLUR}"/></filter></defs>'
@@ -253,6 +254,12 @@ def _png(
     scale = _PNG_SCALE
     w = math.ceil((geo.width + 2 * _PAD) * scale)
     h = math.ceil((geo.bottom + _PAD) * scale)
+    if w * h > _PNG_MAX_PIXELS:
+        msg = (
+            f"A {w} x {h} PNG is over the limit of {_PNG_MAX_PIXELS:,} pixels; "
+            "use image='svg'."
+        )
+        raise ValueError(msg)
     pixels = bytearray(bytes(_BACKGROUND) * (w * h))
     radius = _DOT * scale
     for dot in geo.dots:
@@ -268,7 +275,7 @@ def _png(
                 if cover == 0.0:
                     continue
                 if solid is None:
-                    stripe = 0x66 if ((px + py) // 3) % 2 else 0x33
+                    stripe = 0x88 if ((px + py) // 3) % 2 else 0x33
                     paint = (stripe, stripe, stripe)
                 else:
                     paint = solid

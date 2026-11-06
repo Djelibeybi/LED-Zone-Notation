@@ -169,7 +169,8 @@ True
 The legend writes each value in `color_type`, so it reads like the YAML you
 would type: an HSBK dict (`{hue: 0, saturation: 100, brightness: 100, kelvin:
 6500}`), an RGB list (`[255, 0, 0]`) or a CIE dict. The default is the working
-model of the `ZoneNotation`. The image grows wider when a legend line is longer
+model of the `ZoneNotation`. Named colors show `kelvin: 6500` in an HSBK
+legend, because that is the default `rgb_white_kelvin`. The image grows wider when a legend line is longer
 than the dots.
 
 ### Loops
@@ -185,6 +186,10 @@ ring's caption is its whole row of `pixels`, under the ring.
 glow or text, and hatched zones as grey stripes, at twice the size. It is
 written with the standard library only. `annotate=True` with a PNG is not
 supported yet and raises `ValueError`.
+
+A PNG can be at most 16,777,216 pixels (4096 × 4096), because a loop's ring
+grows with its width. A larger one raises `ValueError` before anything is
+drawn; use `image="svg"`, which has no limit.
 
 Bad `layout`, `image` and `color_type` values raise a plain `ValueError`. A
 wrong number of zones or bad dimensions raise the same errors as `describe`.
