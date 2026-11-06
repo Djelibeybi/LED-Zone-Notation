@@ -26,6 +26,7 @@ nav = [
   { "Errors" = "errors.md" },
   { "API reference" = "api.md" },
   { "Specification" = "spec.md" },
+  { "Contributing" = "contributing.md" },
   { "Changelog" = "changelog.md" },
 ]
 
