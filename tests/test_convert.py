@@ -1,5 +1,7 @@
 """Tests for color types and conversions."""
 
+import math
+
 import pytest
 
 from led_zone_notation import HSBK, RGB, XY
@@ -148,3 +150,10 @@ def test_types() -> None:
     assert XY(0.1, 0.2, 50.0).to_dict() == {"x": 0.1, "y": 0.2, "brightness": 50.0}
     assert Special.TURN_OFF.value == "turn_off"
     assert Special.USE_CURRENT.value == "use_current"
+
+
+@pytest.mark.parametrize("hue", [-1e-20, math.nextafter(360, 0), 360.0, -360.0])
+def test_hue_sector_index_never_overflows(hue: float) -> None:
+    result = hsbk_to_rgbf(HSBK(hue, 100, 100, W), W)
+    assert result.red == pytest.approx(255)
+    assert result.green == pytest.approx(0, abs=1e-6)

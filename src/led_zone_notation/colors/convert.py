@@ -99,6 +99,8 @@ def kelvin_white(kelvin: int, rgb_white_kelvin: int) -> tuple[float, float, floa
 
 def _hue_rgb(hue: float) -> _Vec:
     h6 = (hue / 60) % 6
+    if h6 >= 6:  # a tiny negative hue rounds up to exactly 6.0
+        h6 = 0.0
     i = math.floor(h6)
     f = h6 - i
     return (

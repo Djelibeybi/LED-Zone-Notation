@@ -64,6 +64,38 @@ cases lose information:
 - CIE brightness is the brightest channel, which reads back as the same
   color within tolerance.
 
+## Blending
+
+A blend runs in the working model, at an exact fraction position t. Only the
+final component values become floating point.
+
+**HSBK.** Hue goes the short way round and is always in [0, 360), so a blend
+from 350 to 10 at the midpoint is 0. A white end (saturation 0) has no hue, so
+it takes the other end's hue. Saturation and brightness are linear. Kelvin is
+linear, then rounded half to even.
+
+**RGB.** Each channel is linear on the encoded 0-255 values.
+
+**`turn_off`.** The `turn_off` keyword means only "brightness 0". In HSBK, a
+blend between a color X and `turn_off` keeps X's hue, saturation and kelvin and
+scales its brightness:
+
+| Blend | Result |
+|---|---|
+| X to `turn_off` at t | X with brightness × (1 − t) |
+| `turn_off` to X at t | X with brightness × t |
+| `turn_off` to `turn_off` | `turn_off` |
+
+So `R~~turn_off` fades through dim red. In RGB, `turn_off` is (0, 0, 0).
+
+An explicit dark color is not `turn_off`. It blends by the normal rules, so a
+pattern can fade through a different hue:
+
+```text
+red to {hue: 240, saturation: 100, brightness: 0} at 1/2
+  = {hue: 300, saturation: 100, brightness: 50}
+```
+
 ## Model options
 
 | Option | Default | Meaning |
