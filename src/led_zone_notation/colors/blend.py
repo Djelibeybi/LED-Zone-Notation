@@ -21,8 +21,11 @@ def _blend_hsbk(a: HSBK, b: HSBK, t: Fraction) -> HSBK:
     delta = ((end_hue - start_hue + 180) % 360) - 180
     sat_a, sat_b = Fraction(a.saturation), Fraction(b.saturation)
     bri_a, bri_b = Fraction(a.brightness), Fraction(b.brightness)
+    hue = float((start_hue + delta * t) % 360)
+    if hue >= 360:  # float() can round a value just below 360 up to 360.0
+        hue = 0.0
     return HSBK(
-        float((start_hue + delta * t) % 360),
+        hue,
         float(sat_a + (sat_b - sat_a) * t),
         float(bri_a + (bri_b - bri_a) * t),
         round(a.kelvin + (b.kelvin - a.kelvin) * t),

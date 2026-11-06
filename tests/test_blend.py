@@ -70,3 +70,10 @@ def test_mixed_models_are_rejected() -> None:
         blend(RGBf(0, 0, 0), HSBK(0, 0, 0, 3500), H)
     with pytest.raises(TypeError):
         blend(Special.USE_CURRENT, Special.TURN_OFF, H)
+
+
+def test_hue_never_rounds_up_to_360() -> None:
+    t = Fraction(1, 2) - Fraction(1, 10**20)
+    result = blend(HSBK(350, 100, 100, 3500), HSBK(10, 100, 100, 3500), t)
+    assert isinstance(result, HSBK)
+    assert 0 <= result.hue < 360
