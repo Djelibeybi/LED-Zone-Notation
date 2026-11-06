@@ -59,6 +59,35 @@ def test_preview_reads_back_within_delta_e_1(
         assert distance <= 1.0
 
 
+zn_rgb = ZoneNotation("rgb")
+
+
+@PROPERTY
+@given(zone_grids())
+def test_rgb_preview_reads_back_within_delta_e_1_before_rounding(
+    grid: tuple[int, int, list[HSBK | None]],
+) -> None:
+    # In the rgb color mode the default palette is 8-bit "#rrggbb", which can
+    # move a zone past ΔE 1. The promise is for the values before that
+    # rounding, so write the palette as HSBK, which is never rounded.
+    width, height, zones = grid
+    preview = zn_rgb.describe(zones, dimensions=(width, height), color_mode="hsbk")
+    back = (
+        zn_rgb.parse(preview.to_dict())
+        .output(dimensions=(width, height), color_mode="hsbk")
+        .flat()
+    )
+    for original, read in zip(zones, back, strict=True):
+        if original is None or read is None:
+            assert original is read
+            continue
+        assert isinstance(read, HSBK)
+        distance = delta_e_2000(
+            to_lab(original, WHITE_KELVIN), to_lab(read, WHITE_KELVIN)
+        )
+        assert distance <= 1.0
+
+
 # Far-apart colors: none of them is near a blend of two others.
 FIXED = {
     "R": {"hue": 0, "saturation": 100},

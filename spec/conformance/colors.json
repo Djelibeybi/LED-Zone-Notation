@@ -660,6 +660,180 @@
       }
     },
     {
+      "name": "error-rgb-no-break-space",
+      "description": "Whitespace inside rgb() is ASCII only, so a no-break space doesn't separate numbers",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb(1\u00a02 3)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-hsl-no-break-space",
+      "description": "Whitespace inside hsl() is ASCII only, so a no-break space doesn't separate numbers",
+      "input": {
+        "data": {
+          "colors": [
+            "hsl(0\u00a0100% 50%)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-kelvin-sign-not-folded",
+      "description": "Case folding is ASCII only, so blac followed by the kelvin sign (U+212A) isn't black",
+      "input": {
+        "data": {
+          "colors": [
+            "blac\u212a"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "unknown_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-dict-check-order",
+      "description": "hue 400 is reported before the string saturation, in the form's key order",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 400,
+              "saturation": "x"
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-dict-check-order-reversed",
+      "description": "hue is still reported first when the dict lists saturation first",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "saturation": "x",
+              "hue": 400
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-function-space-before-paren",
+      "description": "rgb (1 2 3) has a space before the parenthesis, so it isn't a function",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb (1 2 3)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "unknown_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-function-trailing-space",
+      "description": "whitespace after the closing parenthesis leaves the function unclosed",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb(1 2 3) "
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
       "name": "error-unknown-name",
       "description": "sparkly is not a color",
       "input": {

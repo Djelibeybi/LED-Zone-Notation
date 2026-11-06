@@ -190,10 +190,12 @@ is taken too, it takes the first free key in `A`-`Z`, `a`-`z`, `0`-`9` order.
 When the letter colors fit in the 62 keys, merging never loosens. Parsing the
 preview back onto the same dimensions then gives every zone within ΔE 1.0 of
 the original: letters are exact, a run repeats its anchor exactly, and each
-fade zone is within ΔE 1.0 of its blend. `None` comes back as `None`. This
-holds when the palette is written in the reader's color mode, which is the
-default. Palette values in another color mode are rounded, so `"#rrggbb"`, for
-example, can move a zone a little further.
+fade zone is within ΔE 1.0 of its blend. `None` comes back as `None`.
+
+The bound holds before RGB rounding. An RGB palette is written as 8-bit
+`"#rrggbb"`, so it can move a zone a little past ΔE 1.0, and that includes the
+default palette of an `rgb` reader. An HSBK palette is never rounded, so to
+keep the bound with an `rgb` reader, pass `color_mode="hsbk"`.
 
 When merging loosens, letters and runs are within the final tolerance, and
 fade zones are a best effort, because their anchors may have moved.

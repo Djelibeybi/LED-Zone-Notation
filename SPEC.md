@@ -222,16 +222,16 @@ in this order:
    short.
 4. Otherwise, if L < 0, it is `row_too_long`. If L > 0 and the row has no gap,
    it is `row_too_short`.
-5. Otherwise the gaps share L by largest remainder ([section 4.1](#41-largest-remainder)),
-   with each gap's count as its weight. If L = 0, every gap gets zero zones.
-   This is not an error.
+5. Otherwise the gaps share L by largest remainder
+   ([section 4.1](#41-largest-remainder)), with each gap's count as its weight.
+   If L = 0, every gap gets zero zones. This is not an error.
 
 ### 4.1 Largest remainder
 
 `largest_remainder(T, w)` shares a whole number T between k gaps with
-integer weights w₁ … wₖ, listed in row order. Every weight is at least 0 and
-their sum is at least 1. (A gap's weight is its count, so it is at least 1; a
-weight of 0 occurs only in the seam split of [section 5.1](#51-pixels).)
+integer weights w₁ … wₖ, listed in row order. Every weight is at least 0
+and their sum is at least 1. (A gap's weight is its count, so it is at least
+1; a weight of 0 occurs only in the seam split of [section 5.1](#51-pixels).)
 
 ```text
 S         = w1 + ... + wk
@@ -410,8 +410,8 @@ At parse time, a segment that isn't an object, that has `color` together with
 any key other than `start` and `end`, that has neither `color` nor any color
 keys, or whose `start` or `end` is missing, is not a number (booleans are not
 numbers), is NaN or infinite, is below 0 or above 100, or whose `start` equals
-its `end`, is `invalid_segment`, with `column` set to the segment's index. `start` > `end` is accepted at parse
-time.
+its `end`, is `invalid_segment`, with `column` set to the segment's index.
+`start` > `end` is accepted at parse time.
 
 At output, column i of W is represented by its midpoint
 
@@ -468,15 +468,20 @@ is `out_of_range` and kelvin `3500.5` is `invalid_color`.
   `rebeccapurple`, and both `gray` and `grey`), case-insensitive. RGB-native.
 - Function names are case-insensitive, and whitespace inside the parentheses
   is optional around commas. A malformed function is `invalid_color`.
+- A function name is followed directly by `(`, and the string ends with its
+  `)`. So `rgb (1 2 3)`, with a space before the parenthesis, is not a
+  function and is `unknown_color`, and `rgb(1 2 3) `, with whitespace after
+  the `)`, is not closed and is `invalid_color`.
 - A number inside `rgb()` or `hsl()` is an optional `+` or `-`, then ASCII
   digits `0`–`9` with at most one decimal point, which may come first or last
   (`5`, `5.`, `5.25`, `.25`). Nothing else is a number: no exponent, no
   underscores and no other Unicode digits, so `hsl(٣ 100% 50%)` is
   `invalid_color`. Whitespace inside the parentheses is ASCII space, tab, line
-  feed, carriage return or form feed.
-- Case-insensitive means ASCII case only: `A`–`Z` match `a`–`z`, and no other
-  character folds. So `blacK` is `black`, but `blac` followed by the kelvin
-  sign (U+212A) is `unknown_color`.
+  feed, carriage return or form feed, so a no-break space (U+00A0) between
+  numbers is `invalid_color`.
+- Case-insensitive means ASCII case only: `A`–`Z` match `a`–`z`, and no
+  other character folds. So `blacK` is `black`, but `blac` followed by the
+  kelvin sign (U+212A) is `unknown_color`.
 - Any other string is `unknown_color`.
 
 ### 7.2 Dicts
@@ -576,8 +581,8 @@ A color that is not a string, a dict or an array (a number, a boolean,
 | xy | x, y, brightness | CIE 1931 x and y chromaticity, brightness percent 0–100 |
 
 A reader's color mode is `hsbk` or `rgb`. The output color modes are `hsbk`,
-`rgb` and `xy`. HSBK output is not rounded. RGB output is rounded to integers, half to
-even, only at output.
+`rgb` and `xy`. HSBK output is not rounded. RGB output is rounded to integers,
+half to even, only at output.
 
 ### 8.2 Model options
 
@@ -698,8 +703,8 @@ channel is 1 for every other K.
    The first rows are used down to 1000 K, below Kim et al.'s published range.
 
 2. **xy to XYZ** with Y = 1: X = x / y, Y = 1, Z = (1 − x − y) / y.
-3. **XYZ to linear sRGB** with the matrix M⁻¹ of [section 8.8](#88-constants),
-   then every negative channel set to 0.
+3. **XYZ to linear sRGB** with the matrix M⁻¹ of
+   [section 8.8](#88-constants), then every negative channel set to 0.
 4. **Encode** each channel with the sRGB transfer function of
    [section 8.8](#88-constants). Call the result E(K).
 5. **Normalize.** V = E(K) / E(`rgb_white_kelvin`), channel by channel. Then

@@ -224,10 +224,13 @@ class ZoneNotation:
     ) -> Preview:
         """Describe zones as a readable preview: a `pixels` and a `palette`.
 
-        Zones are converted into the reader's color mode, and fades are judged with
-        its blend. Parsing the preview back at the same dimensions gives every
-        zone within ΔE 1.0 of the original while the letter colors fit in the
-        62 keys. A preview is not an exact copy: use `colors` for that.
+        Zones are converted into the reader's color mode, and fades are judged
+        with its blend. Parsing the preview back at the same dimensions gives
+        every zone within ΔE 1.0 of the original while the letter colors fit
+        in the 62 keys. The bound holds before RGB rounding: an RGB palette,
+        the default for an `"rgb"` reader, is 8-bit `"#rrggbb"` and can move a
+        zone a little further, so pass `color_mode="hsbk"` to keep it. A
+        preview is not an exact copy: use `colors` for that.
 
         There is no size limit. Fades are searched for greedily, which costs up
         to O(W²) blend checks per row of W zones, so a long fade takes longer

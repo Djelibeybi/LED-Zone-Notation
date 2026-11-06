@@ -98,7 +98,8 @@ class Pattern:
 
         The same as `ZoneNotation.describe` on
         `pattern.output(dimensions=..., layout=...)`, and as slow for large
-        dimensions: from an event loop, run it in an executor.
+        dimensions: from an event loop, run it in an executor. The ΔE 1.0 bound
+        holds before RGB rounding, as for `ZoneNotation.describe`.
 
         Args:
             dimensions: `"WxH"` or a `(width, height)` pair.
