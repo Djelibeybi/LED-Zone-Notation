@@ -369,6 +369,34 @@
         "output_color_type": "hsbk"
       },
       "expect": {"rows": [[{"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500}]]}
+    },
+    {
+      "name": "loop-leading-dash-skips-trailing-keep",
+      "description": "-R? on a 4-zone loop: the leading dash repeats the last letter, R, not the ? after it",
+      "input": {
+        "data": {
+          "pixels": ["-R?"],
+          "palette": {
+            "R": {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "G": {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          }
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            null
+          ]
+        ]
+      }
     }
   ]
 }

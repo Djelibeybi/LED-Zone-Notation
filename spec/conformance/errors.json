@@ -93,6 +93,84 @@
       "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
     },
     {
+      "name": "loop-blend-then-dash-without-letters",
+      "description": "~- on a loop has no letter: the no-letter check comes before the - after the leading ~",
+      "input": {
+        "data": {"pixels": ["~-"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-dash-after-leading-blend",
+      "description": "~-R on a loop: the - follows the leading ~ run, checked at output",
+      "input": {
+        "data": {"pixels": ["~-R"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "dash_needs_zone", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "linear-dash-after-leading-blend",
+      "description": "~-R on a linear layout: the leading seam gap is reported first",
+      "input": {
+        "data": {"pixels": ["~-R"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-leading-dash-before-trailing-blend",
+      "description": "-R~ on a loop: across the seam the leading - follows the trailing ~",
+      "input": {
+        "data": {"pixels": ["-R~"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "dash_needs_zone", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-trailing-blend-into-keep",
+      "description": "?R~ on a loop: the trailing ~ blends across the seam into the ?",
+      "input": {
+        "data": {"pixels": ["?R~"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "loop-leading-dash-without-letters",
+      "description": "-? on a loop: the leading - has no letter to repeat",
+      "input": {
+        "data": {"pixels": ["-?"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "nothing_to_repeat", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
       "name": "request-not-a-mapping",
       "description": "A request that is an array is not a mapping",
       "input": {

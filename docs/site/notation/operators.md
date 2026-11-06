@@ -6,7 +6,8 @@ of `-` or `~` is a **gap**: it stretches to fill the row when the pattern is
 fitted. The normative rules are in [SPEC.md section 3](../spec.md).
 
 Each row is checked when the request is parsed, and the first broken rule is
-the error. Errors in a row have `field` set to `pixels`, `row` set to the row's
+the error. Checks that depend on the layout, around a seam gap, wait until the
+row is fitted: see [Loops](loops.md#loop-only-errors). Errors in a row have `field` set to `pixels`, `row` set to the row's
 index and `column` set to the character at fault, both counted from 0.
 
 | Character | Name | Meaning |
@@ -64,12 +65,18 @@ is R, R, R, R, R, B.
 
 A `-` at the start of a row is a seam gap. On a linear layout it is
 `seam_gap_on_linear`, raised when the row is fitted. A loop allows it, and it
-repeats the row's last letter. See [Loops](loops.md) for the loop-only rules.
+repeats the row's last letter, skipping any `?` after it. See
+[Loops](loops.md) for the loop-only rules.
 
 Errors:
 
 - `dash_needs_zone`: a `-` straight after a `~`, such as `R~-B`. A blend
-  can't be repeated.
+  can't be repeated. After a `~` run that starts the row, as in `~-R`, this is
+  checked when the row is fitted to a loop.
+- On a loop only, raised when the row is fitted: `dash_needs_zone` for a
+  leading `-` in a row that ends with `~`, such as `-R~`, and
+  `nothing_to_repeat` for a leading `-` in a row with no letter, such as
+  `-?`. See [Loops](loops.md#loop-only-errors).
 
 ## `~` blend
 
@@ -93,6 +100,11 @@ Errors:
   `~`, such as `R~?`. There is nothing to blend with. The error points at the
   `~` that touches it.
 - `blend_needs_letters`: a `~` straight after a `-`, such as `R-~B`.
+- On a loop only, raised when the row is fitted: `blend_needs_letters` for a
+  row with `~` but no letter, such as `~~`, or a leading `~` after a `-`
+  across the seam, such as `~RG-`; and `blend_beside_keep` for a seam gap
+  that touches a `?` across the seam, such as `~RG?` or `?R~`. See
+  [Loops](loops.md#loop-only-errors).
 
 A `-`, `/` or `*` after a `~` run fails by that character's own rule.
 

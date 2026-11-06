@@ -165,8 +165,10 @@ character is read. The first check that fails is the error.
   it is `slash_needs_letter`, at the `/`. A `/` after `?` or a keep key is an
   error.
 - `-` MUST follow a letter, a fixed-width letter, `?`, a keep key or another
-  `-`. A `-` that follows `~` is `dash_needs_zone`, at the `-`. A `-` at
-  column 0 is a seam gap (see [section 5](#5-loops)), checked at output.
+  `-`. A `-` that follows `~` is `dash_needs_zone`, at the `-`. When that
+  `~` run starts the row, it is a seam gap, so this check is made at output
+  instead ([section 5.1](#51-pixels)). A `-` at column 0 is a seam gap (see
+  [section 5](#5-loops)), checked at output.
 - `~` needs a letter on both sides. The character before a `~` run MUST be a
   letter or the last `/` of a fixed-width letter, and the character after it
   MUST be a letter. A `?` or a keep key on either side is `blend_beside_keep`,
@@ -269,47 +271,64 @@ that seam matters change.
 
 ### 5.1 `pixels`
 
-- A row MAY end with a `~` run with no letter after it. It blends from the
-  row's last letter round the seam to the row's first letter.
-- A row MAY start with a `~` run with no letter before it. It blends from the
-  row's last letter round the seam to the row's first letter.
-- Together these form the **seam gap**:
+A row MAY end with a `~` run, with no letter after it, and MAY start with a
+`~` run, with no letter before it. Either run blends round the seam from the
+row's last letter X to its first letter Y. Together they form one **seam
+gap**:
 
-  ```text
-  trailing '~' run (count a) and leading '~' run (count b) form ONE gap of weight a + b, from the row's
-  last letter X to its first letter Y. Fit it with every other gap: n = its largest-remainder size.
-  Split n between the trailing part and the leading part with largest_remainder(n, [a, b]); ties go
-  to the trailing part (it's listed first). Trailing zones are Blend(X, Y, j/(n+1)) for j = 1..nt, at
-  the end of the row. Leading zones continue with j = nt+1..n, at the start of the row.
-  A leading '-' run is its own gap repeating the row's last letter; with no letter in the row it is
-  nothing_to_repeat. A trailing '~' with no leading '~' is a seam gap with b = 0, and the reverse.
-  ```
+1. Let a be the count of the trailing `~` run and b the count of the leading
+   `~` run. Either MAY be 0 (a row with only one of the runs), but not both.
+2. The seam gap is one gap of weight a + b. It shares the leftover with every
+   other gap of the row by largest remainder
+   ([section 4.1](#41-largest-remainder)), in the order of
+   [section 4.2](#42-gap-order), and gets n zones.
+3. The n zones are split between the two parts with
+   `largest_remainder(n, [a, b])`. The trailing part gets n_t zones and the
+   leading part gets n − n_t. A tie goes to the trailing part, because it is
+   listed first.
+4. For j = 1 … n, zone j of the seam gap is the blend of X and Y at
+   t = j / (n + 1) ([section 8.3](#83-blending)). Zones j = 1 … n_t end the
+   row, in order. Zones j = n_t + 1 … n start the row, in order.
 
-  Here nt is the trailing part's share of n, and `Blend(X, Y, t)` is the blend
-  of X and Y at t ([section 8.3](#83-blending)).
-- The character before a trailing `~` run, and the first character of the row
-  (after any leading `~` run), MUST be letters. A `?` or keep key there is
-  `blend_beside_keep`, at the `~` that touches it across the seam. Because
-  the row is read as if its end joins its start, a leading `-` in a row that
-  ends with `~` is `dash_needs_zone`, at column 0.
-- The mirror rule applies to a row that starts with `~`: across the seam, the
-  character before that leading run is the row's last character, and it MUST
-  be a letter (or the last `/` of a fixed-width letter). If it is `?` or a
-  keep key, it is `blend_beside_keep`. If it is `-`, it is
-  `blend_needs_letters`. A row that contains `~` but no letter at all, such
-  as `~~`, is `blend_needs_letters`. All three are reported at column 0, at
-  output. The no-letter check is made first, then the last-character check.
-  On a `linear` layout, `seam_gap_on_linear` comes first.
-- `nothing_to_repeat` for a leading `-` is reported at column 0.
-- `*` and fixed widths are unchanged.
+A row MAY also start with a `-` run. It is its own gap, listed first, and it
+repeats the row's last letter. A `?` or keep key after the last letter is
+skipped: `-R?` repeats R, not leave as is.
+
+On a `linear` layout, a row that starts with `-` or `~`, or ends with `~`, is
+`seam_gap_on_linear` ([section 4](#4-fitting-a-row)), and none of the checks
+below are made. On a `loop`, the row is read as if its end joins its start.
+These checks are made at output, for each row, in this order:
+
+1. A row that contains `~` but no letter at all, such as `~~` or `~-`, is
+   `blend_needs_letters`, at column 0.
+2. In a row that starts with `~`, the character before that run, across the
+   seam, is the row's last character. It MUST be a letter, the last `/` of a
+   fixed-width letter, or the end of a trailing `~` run. A `?` or a keep key
+   there is `blend_beside_keep`, and a `-` there is `blend_needs_letters`,
+   both at column 0. A `-` straight after the leading run is
+   `dash_needs_zone`, at that `-`. (A `?` or a keep key straight after it is
+   `blend_beside_keep` at parse time, by [section 3.3](#33-rules).)
+3. In a row that starts with `-`: if the row ends with `~`, the `-` follows
+   that `~` across the seam, and it is `dash_needs_zone`, at column 0.
+   Otherwise, if the row has no letter, it is `nothing_to_repeat`, at
+   column 0.
+4. In a row that ends with `~` and starts with neither `~` nor `-`, the first
+   character MUST be a letter. A `?` or a keep key there is
+   `blend_beside_keep`, at the row's last `~`, which touches it across the
+   seam.
+
+The character before a trailing `~` run is checked at parse time, by
+[section 3.3](#33-rules). These errors are `NotationError`s. `*` and fixed
+widths are unchanged on a loop.
 
 Example: `~R~~G~~B~` on a `9x1` loop has F = 3, L = 6 and three gaps, each of
 weight 2: R to G, G to B, and the seam gap B to R (a = 1, b = 1). Each gets
 2 zones. The seam gap's 2 zones split 1 and 1: the last zone of the row is the
 blend of B and R at 1/3, and the first zone is the blend at 2/3.
 
-On a `linear` layout, a row that starts with `-` or `~`, or ends with `~`, is
-`seam_gap_on_linear`.
+Example: `-R--B` on a `5x1` loop has F = 2, L = 3 and two gaps: the leading
+`-` (weight 1), which repeats B, and the `--` after R (weight 2). They get 1
+and 2 zones, so the row is B, R, R, R, B.
 
 ### 5.2 `gradient`
 

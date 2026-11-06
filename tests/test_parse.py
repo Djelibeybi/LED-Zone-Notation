@@ -519,7 +519,6 @@ def test_tokenize_row(row: str, expected: tuple[object, ...]) -> None:
         ("A~/", "slash_needs_letter", 2, None),
         ("-/", "slash_needs_letter", 1, None),
         ("A~-B", "dash_needs_zone", 2, None),
-        ("~-A", "dash_needs_zone", 1, None),
         ("A~?", "blend_beside_keep", 1, None),
         ("A~~K", "blend_beside_keep", 2, None),
         ("?~A", "blend_beside_keep", 1, None),

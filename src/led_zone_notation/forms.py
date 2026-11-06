@@ -135,7 +135,8 @@ def parse_gradient(
     return GradientForm(tuple(parsed))
 
 
-def _invalid_segment(index: int, reason: str) -> NotationError:
+def invalid_segment(index: int, reason: str) -> NotationError:
+    """Build `invalid_segment` for the segment at `index`."""
     return NotationError(
         "invalid_segment",
         f"Segment {index} {reason}.",
@@ -148,11 +149,11 @@ def _invalid_segment(index: int, reason: str) -> NotationError:
 def _bound(segment: Mapping[object, object], name: str, index: int) -> Fraction:
     value = segment.get(name)
     if isinstance(value, bool) or not isinstance(value, int | float):
-        raise _invalid_segment(index, f"needs a numeric {name}")
+        raise invalid_segment(index, f"needs a numeric {name}")
     if isinstance(value, float) and not math.isfinite(value):
-        raise _invalid_segment(index, f"has a {name} that isn't finite")
+        raise invalid_segment(index, f"has a {name} that isn't finite")
     if not 0 <= value <= 100:
-        raise _invalid_segment(index, f"has a {name} outside 0 to 100")
+        raise invalid_segment(index, f"has a {name} outside 0 to 100")
     return Fraction(value)
 
 
@@ -160,17 +161,17 @@ def _segment(
     segment: object, index: int, working: Working, options: ColorOptions
 ) -> Segment:
     if not isinstance(segment, Mapping):
-        raise _invalid_segment(index, "isn't an object")
+        raise invalid_segment(index, "isn't an object")
     fields = cast("Mapping[object, object]", segment)
     rest = {k: v for k, v in fields.items() if k not in ("start", "end")}
     if "color" in rest and len(rest) > 1:
-        raise _invalid_segment(index, "mixes color with inline color keys")
+        raise invalid_segment(index, "mixes color with inline color keys")
     if not rest:
-        raise _invalid_segment(index, "has no color")
+        raise invalid_segment(index, "has no color")
     start = _bound(fields, "start", index)
     end = _bound(fields, "end", index)
     if start == end:
-        raise _invalid_segment(index, "starts where it ends")
+        raise invalid_segment(index, "starts where it ends")
     value = rest["color"] if "color" in rest else rest
     color = parse_color(
         value, working=working, options=options, field="segments", index=index

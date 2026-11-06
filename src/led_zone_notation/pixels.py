@@ -3,7 +3,8 @@
 A row is read one code point at a time, from left to right. Every check that
 doesn't depend on the dimensions or the layout is made here, when its
 character is read. Seam gaps (a row that starts with `-` or `~`, or ends with
-`~`) are accepted, and are checked when the row is fitted.
+`~`) are accepted, and are checked when the row is fitted. So is a `-` right
+after a leading `~` run, which touches the seam gap.
 """
 
 from collections.abc import Mapping
@@ -157,7 +158,9 @@ def tokenize_row(
             assert isinstance(letter, Letter)
             tokens[-1] = replace(letter, width=(letter.width or 0) + 1)
         elif kind == "-" or kind == "~":
-            if kind == "-" and prev == "~":
+            # After a leading ~ run, the - is checked at output with the seam
+            # rules (SPEC.md section 5.1), which need the layout.
+            if kind == "-" and prev == "~" and len(tokens) > 1:
                 raise _error(
                     "dash_needs_zone",
                     f"{where}: - must follow a zone, not ~.",

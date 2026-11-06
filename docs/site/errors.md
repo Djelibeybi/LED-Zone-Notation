@@ -104,8 +104,9 @@ Notes:
   string when the color as a whole is at fault.
 - For `row_too_long` and `row_too_short`, `needed` is the number of fixed zones
   in the row.
-- On a loop, `blend_needs_letters` and `blend_beside_keep` can also be raised
-  at output, for a row that starts with `~`.
+- On a loop, `blend_needs_letters`, `blend_beside_keep`, `dash_needs_zone`
+  and `nothing_to_repeat` can also be raised at output, for a row with a seam
+  gap. See [Loops](notation/loops.md#loop-only-errors).
 - NaN or infinity in a segment bound is `invalid_segment`. `out_of_range` is
   only for color components.
 
