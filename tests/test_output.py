@@ -1,6 +1,8 @@
 """Tests for output: `Zones`, `Pattern.output` and color mode conversion."""
 
+import dataclasses
 import json
+import math
 from typing import Any
 
 import pytest
@@ -178,3 +180,20 @@ def test_xy_input_matches_home_assistant_published_rgb() -> None:
     (zone,) = pat.output(dimensions="1x1").flat()
     assert isinstance(zone, RGB)
     assert all(abs(a - b) <= 1 for a, b in zip(zone.to_list(), (255, 243, 222)))
+
+
+@pytest.mark.parametrize("y", [1e-12, 1e-300, 1e-320, 5e-324])
+@pytest.mark.parametrize("form", ["dict", "xy_color"])
+@pytest.mark.parametrize("color_mode", ["hsbk", "rgb", "xy"])
+def test_tiny_xy_y_gives_finite_output(y: float, form: str, color_mode: str) -> None:
+    color: dict[str, Any] = (
+        {"x": 0.3, "y": y} if form == "dict" else {"xy_color": [0.3, y]}
+    )
+    pat = ZoneNotation("rgb").parse({"colors": [color]})
+    zone = pat.output(dimensions="1x1", color_mode=color_mode).rows[0][0]
+    values = [v for v in dataclasses.astuple(zone) if isinstance(v, (int, float))]
+    assert values and all(math.isfinite(v) for v in values)
+    # Every tiny y lands on the same floor as y == 0.
+    zero = {"x": 0.3, "y": 0} if form == "dict" else {"xy_color": [0.3, 0]}
+    floor = ZoneNotation("rgb").parse({"colors": [zero]})
+    assert zone == floor.output(dimensions="1x1", color_mode=color_mode).rows[0][0]

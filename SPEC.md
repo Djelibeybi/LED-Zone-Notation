@@ -763,7 +763,7 @@ without their rounding and truncation. No lamp gamut is applied.
 **xy to RGB at full brightness:**
 
 ```text
-if y == 0: y = 1e-11
+if y < 1e-11: y = 1e-11
 Y = 1;  X = (Y / y) × x;  Z = (Y / y) × (1 − x − y)
 r =  1.656492 X − 0.354851 Y − 0.255038 Z
 g = −0.707196 X + 1.655397 Y + 0.036152 Z
@@ -773,6 +773,10 @@ each channel c: c = max(0, c)
 if max(r, g, b) > 1: divide each channel by max(r, g, b)
 RGB = 255 × (r, g, b)
 ```
+
+Home Assistant guards only `y == 0`. Raising every `y` below `1e-11` to
+`1e-11` keeps `1 / y` finite for tiny and subnormal `y`, so no channel
+becomes NaN or infinite.
 
 Out-of-gamut colors are brought into range by this procedure itself. The
 "never clamped" rule of [section 7](#7-color-input-forms) applies to input

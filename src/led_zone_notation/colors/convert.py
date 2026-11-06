@@ -136,8 +136,9 @@ def rgbf_to_rgb(c: RGBf) -> RGB:
 
 def xy_to_rgbf(x: float, y: float) -> RGBf:
     """Convert xy chromaticity to RGB at full brightness (Home Assistant's maths)."""
-    if y == 0:
-        y = 1e-11
+    # Home Assistant only guards y == 0. Clamp every tiny y to the same floor,
+    # so 1 / y can't overflow to inf and turn the channels into NaN.
+    y = max(y, 1e-11)
     ratio = 1.0 / y
     xyz = (ratio * x, 1.0, ratio * (1 - x - y))
     r, g, b = (max(0.0, _encode(c)) for c in _apply(_HA_XYZ_TO_RGB, xyz))
