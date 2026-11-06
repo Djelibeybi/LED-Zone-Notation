@@ -1,7 +1,7 @@
 # The pixels form: one string per row, with a palette.
 dimensions: 9x1
 layout: linear
-color_type: rgb
+color_mode: rgb
 data:
   # --8<-- [start:request]
   pixels:

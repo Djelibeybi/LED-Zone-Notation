@@ -1,13 +1,18 @@
 # Models and conversions
 
 A pattern can mix colors written in many forms. The library converts each one
-into a **working model** when it parses the pattern, then does all its
-blending in that model. The working models are HSBK and RGB, and a reader
-chooses one. The output color types are HSBK, RGB and CIE (x, y and
-brightness). The exact formulas are in [SPEC.md section 8](../spec.md).
+into the reader's **color mode** when it parses the pattern, then does all
+its blending in that mode. A reader's color mode is `"hsbk"` or `"rgb"`, and
+output can be in any of three: `"hsbk"`, `"rgb"` or `"xy"` (CIE 1931 xy
+chromaticity and brightness). The exact formulas are in
+[SPEC.md section 8](../spec.md).
+
+The name follows Home Assistant's color modes: here it is the form you ask the
+library for. `"hsbk"` is the LIFX-native form and isn't one of Home
+Assistant's modes.
 
 Only the final output is rounded: HSBK stays real-valued, RGB is rounded to
-integers (half to even), and CIE stays real-valued.
+integers (half to even), and xy stays real-valued.
 
 ## HSBK and RGB
 
@@ -40,33 +45,33 @@ zero, encoded, divided channel by channel by the same result for
 `rgb_white_kelvin` must be 1904 or more. Below that the blue channel of the
 kelvin white is zero and it can't be used to normalize.
 
-## CIE output
+## xy output
 
-CIE conversion follows Home Assistant's `color_xy_brightness_to_RGB` and
+xy conversion follows Home Assistant's `color_xy_brightness_to_RGB` and
 `color_RGB_to_xy_brightness`, with their Wide RGB D65 matrices and gamma, but
 without their rounding. No lamp gamut is applied.
 
 - **xy to RGB** gives the color at full brightness. Out-of-gamut colors are
   brought into range by dividing by the largest channel.
-- **RGB to CIE** gives x and y, and the brightness is the brightest channel
+- **RGB to xy** gives x and y, and the brightness is the brightest channel
   as a percentage, not luminance. Black gives the D65 white point
   (0.3127, 0.3290) at brightness 0.
 
-## Round trips between models
+## Round trips between color modes
 
 Converting HSBK to RGB and back is exact for saturated colors only. These
 cases lose information:
 
 - A white with a kelvin other than `rgb_white_kelvin` returns with
   `rgb_white_kelvin`.
-- CIE has no kelvin, so it returns with `rgb_white_kelvin` too.
+- xy has no kelvin, so it returns with `rgb_white_kelvin` too.
 - RGB output is rounded to integers, so a round trip is within one step.
-- CIE brightness is the brightest channel, which reads back as the same
+- xy brightness is the brightest channel, which reads back as the same
   color within tolerance.
 
 ## Blending
 
-A blend runs in the working model, at an exact fraction position t. Only the
+A blend runs in the reader's color mode, at an exact fraction position t. Only the
 final component values become floating point.
 
 **HSBK.** Hue goes the short way round and is always in [0, 360), so a blend
@@ -100,7 +105,7 @@ red to {hue: 240, saturation: 100, brightness: 0} at 1/2
 
 | Option | Default | Meaning |
 |---|---|---|
-| `rgb_white_kelvin` | 6500 | The kelvin given to colors converted from RGB or CIE. Also the kelvin that is neutral white. At least 1904. |
+| `rgb_white_kelvin` | 6500 | The kelvin given to colors converted from RGB or xy. Also the kelvin that is neutral white. At least 1904. |
 | `white_kelvin` | 4000 | The color temperature of the W channel of RGBW input. |
 | `cold_white_kelvin` | 6500 | The color temperature of the cold white channel of RGBWW input. |
 | `warm_white_kelvin` | 2700 | The color temperature of the warm white channel of RGBWW input. |

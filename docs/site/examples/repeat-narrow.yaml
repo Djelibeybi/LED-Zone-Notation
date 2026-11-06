@@ -1,7 +1,7 @@
 # The same row on three zones.
 dimensions: 3x1
 layout: linear
-color_type: rgb
+color_mode: rgb
 data:
   # --8<-- [start:request]
   pixels: ["R--B"]

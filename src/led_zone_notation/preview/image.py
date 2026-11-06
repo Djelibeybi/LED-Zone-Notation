@@ -15,9 +15,9 @@ from xml.sax.saxutils import escape
 
 from led_zone_notation.colors.convert import hsbk_to_rgbf
 from led_zone_notation.colors.inputs import ColorOptions
-from led_zone_notation.colors.types import HSBK, RGBf, WorkingColor
+from led_zone_notation.colors.types import HSBK, ReadColor, ReadMode, RGBf
 from led_zone_notation.dimensions import Layout
-from led_zone_notation.output import ColorType, Zones, check_choice
+from led_zone_notation.output import ColorMode, Zones, check_choice
 from led_zone_notation.preview.text import (
     check_choices,
     prepare_zones,
@@ -123,7 +123,7 @@ def _geometry(width: int, height: int, layout: Layout, *, captions: bool) -> _Ge
     return _Geometry(block, bottom, tuple(dots), tuple(notes))
 
 
-def _rgbf(c: WorkingColor, rgb_white_kelvin: int) -> RGBf:
+def _rgbf(c: ReadColor, rgb_white_kelvin: int) -> RGBf:
     return hsbk_to_rgbf(c, rgb_white_kelvin) if isinstance(c, HSBK) else c
 
 
@@ -151,7 +151,7 @@ def _legend_value(value: object) -> str:
     """Write a palette value as the YAML a person would type."""
     if isinstance(value, str):  # "#rrggbb"
         return str([int(value[i : i + 2], 16) for i in (1, 3, 5)])
-    fields = cast("Mapping[str, object]", value)  # an HSBK or CIE mapping
+    fields = cast("Mapping[str, object]", value)  # an HSBK or xy mapping
     return "{" + ", ".join(f"{k}: {_number(v)}" for k, v in fields.items()) + "}"
 
 
@@ -305,21 +305,21 @@ def render_image(
     *,
     dimensions: str | tuple[int, int] | None,
     layout: Layout,
-    color_type: ColorType | None,
+    color_mode: ColorMode | None,
     image: ImageType,
     annotate: bool,
-    working: Literal["hsbk", "rgb"],
+    read_mode: ReadMode,
     options: ColorOptions,
     notation_version: str,
 ) -> str | bytes:
     """Draw zones as an image. See `ZoneNotation.render`."""
     check_choice("image", image, get_args(ImageType))
-    check_choices(layout, color_type)
+    check_choices(layout, color_mode)
     if annotate and image == "png":
         msg = "Annotated PNG is not supported yet; use image='svg'."
         raise ValueError(msg)
     width, height, flat = prepare_zones(
-        zones, dimensions=dimensions, working=working, options=options
+        zones, dimensions=dimensions, read_mode=read_mode, options=options
     )
     white = options.rgb_white_kelvin
     colors = [None if c is None else _rgbf(c, white) for c in flat]
@@ -331,8 +331,8 @@ def render_image(
             width,
             height,
             flat,
-            color_type=color_type,
-            working=working,
+            color_mode=color_mode,
+            read_mode=read_mode,
             options=options,
             notation_version=notation_version,
         )

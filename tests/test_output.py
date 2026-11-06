@@ -1,4 +1,4 @@
-"""Tests for output: `Zones`, `Pattern.output` and color type conversion."""
+"""Tests for output: `Zones`, `Pattern.output` and color mode conversion."""
 
 import json
 from typing import Any
@@ -16,11 +16,11 @@ PALETTE: dict[str, Any] = {
 def test_output_python_and_json() -> None:
     pat = ZoneNotation("hsbk").parse({"pixels": ["R~~B"], "palette": PALETTE})
     zones = pat.output(dimensions="4x1")
-    assert zones.color_type == "hsbk"
+    assert zones.color_mode == "hsbk"
     assert [z.hue for z in zones.flat()] == [0, 320, 280, 240]
-    rgb = pat.output(dimensions="4x1", color_type="rgb")
+    rgb = pat.output(dimensions="4x1", color_mode="rgb")
     assert rgb.flat()[0] == RGB(255, 0, 0)
-    text = pat.output(dimensions="4x1", color_type="rgb", format="json")
+    text = pat.output(dimensions="4x1", color_mode="rgb", format="json")
     assert json.loads(text) == rgb.to_dict()
     assert json.loads(text)["rows"][0][0] == [255, 0, 0]
     assert json.loads(text)["notation_version"] == "1.0"
@@ -31,7 +31,7 @@ def test_zones_fields_and_flat() -> None:
     pat = ZoneNotation("rgb").parse({"colors": ["red", "lime", "blue", "use_current"]})
     zones = pat.output(dimensions=(2, 2))
     assert (zones.width, zones.height) == (2, 2)
-    assert zones.color_type == "rgb"
+    assert zones.color_mode == "rgb"
     assert zones.rows == ((RGB(255, 0, 0), RGB(0, 255, 0)), (RGB(0, 0, 255), None))
     assert zones.flat() == (RGB(255, 0, 0), RGB(0, 255, 0), RGB(0, 0, 255), None)
     assert isinstance(zones, Zones)
@@ -39,11 +39,11 @@ def test_zones_fields_and_flat() -> None:
 
 def test_turn_off_and_keep_output() -> None:
     pat = ZoneNotation("rgb").parse({"colors": ["turn_off", "use_current"]})
-    assert pat.output(dimensions="2x1", color_type="hsbk").flat() == (
+    assert pat.output(dimensions="2x1", color_mode="hsbk").flat() == (
         HSBK(0, 0, 0, 3500),
         None,
     )
-    assert pat.output(dimensions="2x1", color_type="cie").flat()[0] == XY(
+    assert pat.output(dimensions="2x1", color_mode="xy").flat()[0] == XY(
         0.3127, 0.3290, 0.0
     )
     assert json.loads(pat.output(dimensions="2x1", format="json"))["rows"] == [
@@ -53,8 +53,8 @@ def test_turn_off_and_keep_output() -> None:
 
 def test_turn_off_json_shapes() -> None:
     pat = ZoneNotation("hsbk").parse({"colors": ["turn_off"]})
-    cie = json.loads(pat.output(dimensions="1x1", color_type="cie", format="json"))
-    assert cie["rows"] == [[{"x": 0.3127, "y": 0.329, "brightness": 0.0}]]
+    xy = json.loads(pat.output(dimensions="1x1", color_mode="xy", format="json"))
+    assert xy["rows"] == [[{"x": 0.3127, "y": 0.329, "brightness": 0.0}]]
     hsbk = pat.output(dimensions="1x1", format="python").to_dict()
     assert hsbk["rows"] == [
         [{"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500}]
@@ -79,7 +79,7 @@ def test_hsbk_round_trip_is_exact() -> None:
 
 def test_unblended_turn_off_in_a_blend_with_turn_off_ends() -> None:
     pat = ZoneNotation("hsbk").parse({"pixels": ["O~~O"], "palette": {"O": "turn_off"}})
-    zones = pat.output(dimensions="4x1", color_type="rgb")
+    zones = pat.output(dimensions="4x1", color_mode="rgb")
     assert zones.flat() == (RGB(0, 0, 0),) * 4
 
 
@@ -99,26 +99,26 @@ def test_turn_off_blend_dims_in_hsbk_and_goes_to_black_in_rgb() -> None:
     )
 
 
-def test_output_defaults_to_the_working_model() -> None:
+def test_output_defaults_to_the_pattern_color_mode() -> None:
     assert (
         ZoneNotation("rgb")
         .parse({"colors": ["red"]})
         .output(dimensions="1x1")
-        .color_type
+        .color_mode
         == "rgb"
     )
     assert (
         ZoneNotation("hsbk")
         .parse({"colors": ["red"]})
         .output(dimensions="1x1")
-        .color_type
+        .color_mode
         == "hsbk"
     )
 
 
 def test_rgb_to_hsbk_uses_rgb_white_kelvin_option() -> None:
     pat = ZoneNotation("rgb", rgb_white_kelvin=5000).parse({"colors": ["#ff0000"]})
-    assert pat.output(dimensions="1x1", color_type="hsbk").flat() == (
+    assert pat.output(dimensions="1x1", color_mode="hsbk").flat() == (
         HSBK(0, 100, 100, 5000),
     )
 
@@ -141,7 +141,7 @@ def test_dimension_and_fit_errors_come_from_output() -> None:
     ("kwargs", "word"),
     [
         ({"layout": "ring"}, "layout"),
-        ({"color_type": "lab"}, "color_type"),
+        ({"color_mode": "lab"}, "color_mode"),
         ({"format": "yaml"}, "format"),
     ],
 )
@@ -165,7 +165,7 @@ def test_cie_output_matches_home_assistant_published_values(
     color: str, x: float, y: float
 ) -> None:
     pat = ZoneNotation("rgb").parse({"colors": [color]})
-    (zone,) = pat.output(dimensions="1x1", color_type="cie").flat()
+    (zone,) = pat.output(dimensions="1x1", color_mode="xy").flat()
     assert isinstance(zone, XY)
     assert (round(zone.x, 3), round(zone.y, 3)) == (x, y)
     assert zone.brightness == 100.0

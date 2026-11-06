@@ -1,4 +1,4 @@
-"""Color types and conversions."""
+"""Color classes and conversions."""
 
 from led_zone_notation.colors.types import HSBK, RGB, XY
 

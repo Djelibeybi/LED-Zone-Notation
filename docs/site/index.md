@@ -37,8 +37,8 @@ text that is easy to read and has exactly one meaning.
 - **People writing patterns** get a picture in text: in YAML, a pattern looks
   like the light.
 - **Developers** get one parser that accepts many common ways of writing a
-  color (hex, CSS names, HSBK, RGB, CIE xy and Home Assistant's light keys)
-  and gives the same zones every time.
+  color (hex, CSS names, HSBK, RGB, CIE 1931 xy and Home Assistant's light
+  keys) and gives the same zones every time.
 - **Other readers** get a language-neutral specification and conformance
   cases, so a reader in C or JavaScript gives the same result as this one.
 

@@ -1,13 +1,13 @@
-"""Blending in the working model (SPEC section 8.3)."""
+"""Blending in the color mode (SPEC section 8.3)."""
 
 from fractions import Fraction
 
 from led_zone_notation.colors.types import (
     HSBK,
     TURN_OFF_RGBF,
+    ReadColor,
     RGBf,
     Special,
-    WorkingColor,
 )
 
 
@@ -44,9 +44,9 @@ def _lerp(a: float, b: float, t: Fraction) -> float:
 
 
 def blend(
-    a: WorkingColor | Special, b: WorkingColor | Special, t: Fraction
-) -> WorkingColor | Special:
-    """Blend from `a` to `b` at position `t` in the working model.
+    a: ReadColor | Special, b: ReadColor | Special, t: Fraction
+) -> ReadColor | Special:
+    """Blend from `a` to `b` at position `t` in their color mode.
 
     `Special.TURN_OFF` against an HSBK color only dims it; it is returned
     only when both ends are `TURN_OFF`. Against RGB it is (0, 0, 0).

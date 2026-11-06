@@ -1,4 +1,4 @@
-"""Conversions between HSBK, RGB, CIE xy and CIELAB.
+"""Conversions between HSBK, RGB, CIE 1931 xy and CIELAB.
 
 Every constant and formula here is defined in SPEC.md section 8.
 """
@@ -6,7 +6,7 @@ Every constant and formula here is defined in SPEC.md section 8.
 import colorsys
 import math
 
-from led_zone_notation.colors.types import HSBK, RGB, XY, RGBf, WorkingColor
+from led_zone_notation.colors.types import HSBK, RGB, XY, ReadColor, RGBf
 
 # Linear sRGB to XYZ (M) and back (M inverse), D65.
 _M = (
@@ -135,7 +135,7 @@ def rgbf_to_rgb(c: RGBf) -> RGB:
 
 
 def xy_to_rgbf(x: float, y: float) -> RGBf:
-    """Convert CIE x and y to RGB at full brightness (Home Assistant's maths)."""
+    """Convert xy chromaticity to RGB at full brightness (Home Assistant's maths)."""
     if y == 0:
         y = 1e-11
     ratio = 1.0 / y
@@ -146,7 +146,7 @@ def xy_to_rgbf(x: float, y: float) -> RGBf:
 
 
 def rgbf_to_xy(c: RGBf) -> XY:
-    """Convert real-valued RGB to CIE x, y and a brightness percentage."""
+    """Convert real-valued RGB to xy chromaticity and a brightness percentage."""
     brightness = max(c.red, c.green, c.blue) / 255 * 100
     linear = (
         _decode(c.red / 255),
@@ -246,8 +246,8 @@ def delta_e_2000(
     return math.sqrt(tl**2 + tc**2 + th**2 + rt * tc * th)
 
 
-def to_lab(c: WorkingColor, rgb_white_kelvin: int) -> tuple[float, float, float]:
-    """Convert a working color (HSBK or RGB) to CIELAB."""
+def to_lab(c: ReadColor, rgb_white_kelvin: int) -> tuple[float, float, float]:
+    """Convert a read color (HSBK or RGB) to CIELAB."""
     if isinstance(c, HSBK):
         c = hsbk_to_rgbf(c, rgb_white_kelvin)
     return rgbf_to_lab(c)

@@ -1,7 +1,7 @@
 # `*` repeats the row until it is full.
 dimensions: 7x1
 layout: linear
-color_type: rgb
+color_mode: rgb
 data:
   # --8<-- [start:request]
   pixels: ["RG//*"]

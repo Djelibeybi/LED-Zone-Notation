@@ -13,7 +13,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Literal, cast, get_args
+from typing import cast, get_args
 
 from led_zone_notation.colors.blend import blend
 from led_zone_notation.colors.convert import delta_e_2000, to_lab
@@ -24,16 +24,17 @@ from led_zone_notation.colors.types import (
     TURN_OFF_HSBK,
     TURN_OFF_RGBF,
     XY,
+    ReadColor,
+    ReadMode,
     Special,
-    WorkingColor,
 )
 from led_zone_notation.dimensions import Layout, parse_dimensions
 from led_zone_notation.errors import FitError
 from led_zone_notation.output import (
-    ColorType,
+    ColorMode,
     Zones,
     check_choice,
-    to_color_type,
+    to_color_mode,
 )
 from led_zone_notation.preview.keys import KEYS, assign_keys, color_initial
 
@@ -55,8 +56,8 @@ class Preview:
             `"1.0"`.
         pixels: One row of characters per row of zones, one per zone.
         palette: Each key used in `pixels`, in order of first appearance,
-            with its color in the preview's color type: an HSBK mapping, a
-            `"#rrggbb"` string or a CIE mapping. It is read-only, as are the
+            with its color in the preview's color mode: an HSBK mapping, a
+            `"#rrggbb"` string or an xy mapping. It is read-only, as are the
             mappings in it; `to_dict()` gives plain dicts.
 
     A preview is immutable, and it compares equal to another preview with
@@ -99,23 +100,23 @@ class Preview:
 
 
 class _Colors:
-    """Working colors with their CIELAB values, computed once each."""
+    """Read colors with their CIELAB values, computed once each."""
 
     __slots__ = ("_labs", "_white")
 
     def __init__(self, rgb_white_kelvin: int) -> None:
         self._white = rgb_white_kelvin
-        self._labs: dict[WorkingColor, Lab] = {}
+        self._labs: dict[ReadColor, Lab] = {}
 
-    def lab(self, c: WorkingColor) -> Lab:
+    def lab(self, c: ReadColor) -> Lab:
         if c not in self._labs:
             self._labs[c] = to_lab(c, self._white)
         return self._labs[c]
 
-    def distance(self, zone: WorkingColor, reference: WorkingColor) -> float:
+    def distance(self, zone: ReadColor, reference: ReadColor) -> float:
         return delta_e_2000(self.lab(zone), self.lab(reference))
 
-    def distance_once(self, zone: WorkingColor, reference: WorkingColor) -> float:
+    def distance_once(self, zone: ReadColor, reference: ReadColor) -> float:
         """Like `distance`, without keeping the CIELAB of `reference`.
 
         For blends, which are each used once, so the cache doesn't grow with
@@ -124,13 +125,13 @@ class _Colors:
         return delta_e_2000(self.lab(zone), to_lab(reference, self._white))
 
 
-def _working(
+def _to_read_color(
     value: object,
     index: int,
-    working: Literal["hsbk", "rgb"],
+    read_mode: ReadMode,
     options: ColorOptions,
-) -> WorkingColor | None:
-    """Convert one zone or color input into the working model."""
+) -> ReadColor | None:
+    """Convert one zone or color input into `read_mode`."""
     if value is None:
         return None
     if isinstance(value, HSBK | XY):
@@ -138,16 +139,16 @@ def _working(
     elif isinstance(value, RGB):
         value = value.to_list()
     color = parse_color(
-        value, working=working, options=options, field="colors", index=index
+        value, read_mode=read_mode, options=options, field="colors", index=index
     )
     if color is Special.USE_CURRENT:
         return None
     if color is Special.TURN_OFF:
-        return _TURN_OFF[working]
+        return _TURN_OFF[read_mode]
     return color
 
 
-def _fade_end(row: list[WorkingColor | None], a: int, colors: _Colors) -> int | None:
+def _fade_end(row: list[ReadColor | None], a: int, colors: _Colors) -> int | None:
     """Return the zone a fade from zone `a` ends on, if there is one.
 
     The search is greedy: it extends the end zone by zone while the fade stays
@@ -155,7 +156,7 @@ def _fade_end(row: list[WorkingColor | None], a: int, colors: _Colors) -> int | 
     of W zones. An end close to the start isn't a fade, but the search goes
     on past it, so a slow fade is still found.
     """
-    start = cast("WorkingColor", row[a])
+    start = cast("ReadColor", row[a])
     found: int | None = None
     for j in range(a + 2, len(row)):
         end = row[j]
@@ -165,8 +166,8 @@ def _fade_end(row: list[WorkingColor | None], a: int, colors: _Colors) -> int | 
             continue
         if not all(
             colors.distance_once(
-                cast("WorkingColor", row[k]),
-                cast("WorkingColor", blend(start, end, Fraction(k - a, j - a))),
+                cast("ReadColor", row[k]),
+                cast("ReadColor", blend(start, end, Fraction(k - a, j - a))),
             )
             <= _CLOSE
             for k in range(a + 1, j)
@@ -177,14 +178,14 @@ def _fade_end(row: list[WorkingColor | None], a: int, colors: _Colors) -> int | 
 
 
 def _describe_row(
-    row: list[WorkingColor | None], colors: _Colors
-) -> list[str | WorkingColor]:
-    """Return one item per zone: an operator, or a working color for a letter.
+    row: list[ReadColor | None], colors: _Colors
+) -> list[str | ReadColor]:
+    """Return one item per zone: an operator, or a read color for a letter.
 
     A `-` run is compared against its anchor letter, not the zone before it,
     so slow drift can't build up and parsing back repeats the anchor exactly.
     """
-    out: list[str | WorkingColor] = ["?" if row[0] is None else row[0]]
+    out: list[str | ReadColor] = ["?" if row[0] is None else row[0]]
     a = 0
     while a < len(row) - 1:
         here, after = row[a], row[a + 1]
@@ -197,7 +198,7 @@ def _describe_row(
             if out[a] == "-":  # a fade can't follow `-`, so write the anchor
                 out[a] = here
             out.extend(["~"] * (end - a - 1))
-            out.append(cast("WorkingColor", row[end]))
+            out.append(cast("ReadColor", row[end]))
             a = end
         elif colors.distance(after, here) <= _CLOSE:
             out.append("-")
@@ -220,8 +221,8 @@ def _tolerances() -> Iterator[float]:
 
 
 def _merge(
-    letters: list[WorkingColor], colors: _Colors
-) -> tuple[list[WorkingColor], dict[WorkingColor, int]]:
+    letters: list[ReadColor], colors: _Colors
+) -> tuple[list[ReadColor], dict[ReadColor, int]]:
     """Group the letter colors so that they fit in the 62 keys.
 
     Returns each group's color and the group of every letter color. Groups
@@ -236,8 +237,8 @@ def _merge(
     """
     distinct = list(dict.fromkeys(letters))  # identical colors are one entry
     for tolerance in _tolerances():
-        groups: list[WorkingColor] = []
-        member: dict[WorkingColor, int] = {}
+        groups: list[ReadColor] = []
+        member: dict[ReadColor, int] = {}
         for c in distinct:
             if len(groups) > len(KEYS):
                 break
@@ -258,28 +259,28 @@ def _merge(
 
 
 def _palette_value(
-    c: WorkingColor, color_type: ColorType, rgb_white_kelvin: int
+    c: ReadColor, color_mode: ColorMode, rgb_white_kelvin: int
 ) -> object:
-    value = to_color_type(c, color_type, rgb_white_kelvin)
+    value = to_color_mode(c, color_mode, rgb_white_kelvin)
     if isinstance(value, RGB):
         return value.to_hex()
     return value.to_dict()
 
 
-def check_choices(layout: object, color_type: object) -> None:
-    """Raise `ValueError` for a `layout` or `color_type` that isn't a choice."""
+def check_choices(layout: object, color_mode: object) -> None:
+    """Raise `ValueError` for a `layout` or `color_mode` that isn't a choice."""
     check_choice("layout", layout, get_args(Layout))
-    check_choice("color_type", color_type, (*get_args(ColorType), None))
+    check_choice("color_mode", color_mode, (*get_args(ColorMode), None))
 
 
 def prepare_zones(
     zones: Zones | Sequence[object | None],
     *,
     dimensions: str | tuple[int, int] | None,
-    working: Literal["hsbk", "rgb"],
+    read_mode: ReadMode,
     options: ColorOptions,
-) -> tuple[int, int, list[WorkingColor | None]]:
-    """Return the width, the height and the zones as working colors.
+) -> tuple[int, int, list[ReadColor | None]]:
+    """Return the width, the height and the zones as read colors.
 
     Shared by the text and image previews, so both reject the same inputs. A
     `Zones` gives its own dimensions; given `dimensions` must match them.
@@ -311,17 +312,17 @@ def prepare_zones(
             field="colors",
             placeholders={"expected": expected, "actual": actual},
         )
-    flat = [_working(v, i, working, options) for i, v in enumerate(items)]
+    flat = [_to_read_color(v, i, read_mode, options) for i, v in enumerate(items)]
     return width, height, flat
 
 
 def preview_zones(
     width: int,
     height: int,
-    flat: list[WorkingColor | None],
+    flat: list[ReadColor | None],
     *,
-    color_type: ColorType | None,
-    working: Literal["hsbk", "rgb"],
+    color_mode: ColorMode | None,
+    read_mode: ReadMode,
     options: ColorOptions,
     notation_version: str,
 ) -> Preview:
@@ -334,7 +335,7 @@ def preview_zones(
     groups, member = _merge(letters, colors)
     white = options.rgb_white_kelvin
     keys = assign_keys([color_initial(c, white) for c in groups])
-    chosen = working if color_type is None else color_type
+    chosen = read_mode if color_mode is None else color_mode
     return Preview(
         notation_version,
         tuple(
@@ -353,8 +354,8 @@ def describe(
     *,
     dimensions: str | tuple[int, int] | None,
     layout: Layout,
-    color_type: ColorType | None,
-    working: Literal["hsbk", "rgb"],
+    color_mode: ColorMode | None,
+    read_mode: ReadMode,
     options: ColorOptions,
     notation_version: str,
 ) -> Preview:
@@ -363,9 +364,9 @@ def describe(
     `notation_version` is used when `zones` is a sequence; a `Zones` carries
     its own.
     """
-    check_choices(layout, color_type)
+    check_choices(layout, color_mode)
     width, height, flat = prepare_zones(
-        zones, dimensions=dimensions, working=working, options=options
+        zones, dimensions=dimensions, read_mode=read_mode, options=options
     )
     if isinstance(zones, Zones):
         notation_version = zones.notation_version
@@ -373,8 +374,8 @@ def describe(
         width,
         height,
         flat,
-        color_type=color_type,
-        working=working,
+        color_mode=color_mode,
+        read_mode=read_mode,
         options=options,
         notation_version=notation_version,
     )

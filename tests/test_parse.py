@@ -172,7 +172,7 @@ def test_root_exports() -> None:
 
 def test_defaults() -> None:
     reader = ZoneNotation()
-    assert reader.color_type == "hsbk"
+    assert reader.color_mode == "hsbk"
     assert reader.options == ColorOptions()
 
 
@@ -193,14 +193,14 @@ def test_options_are_kept_on_the_pattern() -> None:
     )
     assert reader.options == ColorOptions(5000, 3000, 7000, 2000)
     pattern = reader.parse({"colors": ["red"]})
-    assert pattern.working == "rgb"
+    assert pattern.color_mode == "rgb"
     assert pattern.options is reader.options
 
 
 def test_pattern_is_frozen() -> None:
     pattern = zn.parse({"colors": ["red"]})
     with pytest.raises(AttributeError):
-        pattern.working = "hsbk"  # type: ignore[misc]
+        pattern.color_mode = "hsbk"  # type: ignore[misc]
     with pytest.raises(AttributeError):
         pattern.options = ColorOptions()  # type: ignore[misc]
     with pytest.raises(AttributeError):
@@ -210,14 +210,14 @@ def test_pattern_is_frozen() -> None:
 def test_reader_is_read_only() -> None:
     reader = ZoneNotation("rgb")
     with pytest.raises(AttributeError):
-        reader.color_type = "hsbk"  # type: ignore[misc]
+        reader.color_mode = "hsbk"  # type: ignore[misc]
     with pytest.raises(AttributeError):
         reader.options = ColorOptions()  # type: ignore[misc]
     with pytest.raises(AttributeError):
         reader.options.rgb_white_kelvin = 5000  # type: ignore[misc]
     with pytest.raises(AttributeError):
         reader.sparkle = 1  # type: ignore[attr-defined]
-    assert reader.color_type == "rgb"
+    assert reader.color_mode == "rgb"
 
 
 def test_color_options_is_public() -> None:
@@ -225,10 +225,10 @@ def test_color_options_is_public() -> None:
     assert "ColorOptions" in led_zone_notation.__all__
 
 
-@pytest.mark.parametrize("color_type", ["cie", "HSBK", "", None])
-def test_bad_color_type(color_type: Any) -> None:
-    with pytest.raises(ValueError, match="color_type") as info:
-        ZoneNotation(color_type)
+@pytest.mark.parametrize("color_mode", ["xy", "HSBK", "", None])
+def test_bad_color_mode(color_mode: Any) -> None:
+    with pytest.raises(ValueError, match="color_mode") as info:
+        ZoneNotation(color_mode)
     assert not isinstance(info.value, ZoneNotationError)
 
 

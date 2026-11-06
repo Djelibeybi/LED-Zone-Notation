@@ -1,12 +1,12 @@
 # API reference
 
 The public API is `ZoneNotation`, `Pattern`, `Zones`, `Preview`,
-`ColorOptions`, the three color types and the errors. Everything is importable
+`ColorOptions`, the three color classes and the errors. Everything is importable
 from `led_zone_notation`, and every object it returns is immutable.
 
 ## Typical use
 
-Configure a reader with a working model, parse a request, then output the
+Configure a reader with a color mode, parse a request, then output the
 pattern at the dimensions of your lights.
 
 ```python
@@ -22,7 +22,7 @@ pattern at the dimensions of your lights.
 >>> zones = pattern.output(dimensions="4x1")
 >>> [zone.hue for zone in zones.flat()]
 [0.0, 320.0, 280.0, 240.0]
->>> pattern.output(dimensions="4x1", color_type="rgb").flat()[0]
+>>> pattern.output(dimensions="4x1", color_mode="rgb").flat()[0]
 RGB(red=255, green=0, blue=0)
 
 ```
@@ -31,17 +31,17 @@ Ask for JSON text instead of Python objects with `format="json"`. The text is
 `json.dumps(zones.to_dict())`:
 
 ```python
->>> pattern.output(dimensions="2x1", color_type="rgb", format="json")
-'{"notation_version": "1.0", "width": 2, "height": 1, "color_type": "rgb", "rows": [[[255, 0, 0], [0, 0, 255]]]}'
+>>> pattern.output(dimensions="2x1", color_mode="rgb", format="json")
+'{"notation_version": "1.0", "width": 2, "height": 1, "color_mode": "rgb", "rows": [[[255, 0, 0], [0, 0, 255]]]}'
 
 ```
 
 A zone that a pattern leaves as it is comes out as `None`, and `turn_off`
-comes out as black in the color type you ask for:
+comes out as black in the color mode you ask for:
 
 ```python
 >>> off = ZoneNotation("rgb").parse({"colors": ["turn_off", "use_current"]})
->>> off.output(dimensions="2x1", color_type="hsbk").flat()
+>>> off.output(dimensions="2x1", color_mode="hsbk").flat()
 (HSBK(hue=0.0, saturation=0.0, brightness=0.0, kelvin=3500), None)
 
 ```
@@ -58,14 +58,14 @@ invalid_dimensions dimensions
 
 ```
 
-A bad `layout`, `color_type` or `format` is a mistake in the program, so it
+A bad `layout`, `color_mode` or `format` is a mistake in the program, so it
 raises a plain `ValueError` instead.
 
 Turn zones back into a readable `pixels` and `palette` with `describe`. See
 [Previews](previews.md):
 
 ```python
->>> pattern.describe(dimensions="4x1", color_type="rgb").to_dict()
+>>> pattern.describe(dimensions="4x1", color_mode="rgb").to_dict()
 {'notation_version': '1.0', 'pixels': ['R~~B'], 'palette': {'R': '#ff0000', 'B': '#0000ff'}}
 
 ```
@@ -117,7 +117,7 @@ True
     options:
       heading_level: 3
 
-## Color types
+## Color classes
 
 ::: led_zone_notation.HSBK
     options:

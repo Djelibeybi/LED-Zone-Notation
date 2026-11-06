@@ -1,4 +1,4 @@
-"""Tests for blending in the working model."""
+"""Tests for blending in the color mode."""
 
 from fractions import Fraction
 

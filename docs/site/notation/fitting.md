@@ -140,7 +140,7 @@ On 5 zones the gap gets all 3 leftover zones, so n = 3 and the zones sit at
 
 The gap's size comes from the same largest remainder sharing as a `-` gap. The
 same row on 8 zones has 6 blended zones, from 1/7 to 6/7. The position is an
-exact fraction until the blend itself is computed, in the working color model.
+exact fraction until the blend itself is computed, in the reader's color mode.
 
 A blend can fill zero zones: `R~~B` on 2 zones is R, B.
 

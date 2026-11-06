@@ -4,9 +4,10 @@ from dataclasses import dataclass
 from typing import Literal, overload
 
 from led_zone_notation.colors.inputs import ColorOptions
+from led_zone_notation.colors.types import ReadMode
 from led_zone_notation.dimensions import Layout
 from led_zone_notation.forms import Form
-from led_zone_notation.output import ColorType, OutputFormat, Zones, render
+from led_zone_notation.output import ColorMode, OutputFormat, Zones, render
 from led_zone_notation.preview.image import render_image
 from led_zone_notation.preview.text import Preview, describe
 
@@ -18,13 +19,14 @@ class Pattern:
     It is immutable. Make one with `ZoneNotation.parse`.
 
     Attributes:
-        working: The working model the colors were converted into.
+        color_mode: The color mode the colors were converted into, `"hsbk"` or
+            `"rgb"`. Outputs default to it.
         options: The model options the pattern was read with.
         notation_version: The version the request declared, or `"1.0"`.
     """
 
     _form: Form
-    working: Literal["hsbk", "rgb"]
+    color_mode: ReadMode
     options: ColorOptions
     notation_version: str
 
@@ -34,7 +36,7 @@ class Pattern:
         *,
         dimensions: str | tuple[int, int],
         layout: Layout = "linear",
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
         format: Literal["python"] = "python",
     ) -> Zones: ...
 
@@ -44,7 +46,7 @@ class Pattern:
         *,
         dimensions: str | tuple[int, int],
         layout: Layout = "linear",
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
         format: Literal["json"],
     ) -> str: ...
 
@@ -53,7 +55,7 @@ class Pattern:
         *,
         dimensions: str | tuple[int, int],
         layout: Layout = "linear",
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
         format: OutputFormat = "python",
     ) -> Zones | str:
         """Fit the pattern to dimensions and output its zones.
@@ -62,8 +64,8 @@ class Pattern:
             dimensions: `"WxH"` (the separator is `x`, `X` or `×`) or a
                 `(width, height)` pair, each at least 1.
             layout: `"linear"` or `"loop"`.
-            color_type: The color type of the zones, `"hsbk"`, `"rgb"` or
-                `"cie"`. The default is the working model of the pattern.
+            color_mode: The color mode of the zones, `"hsbk"`, `"rgb"` or
+                `"xy"`. The default is the pattern's `color_mode`.
             format: `"python"` for a `Zones`, or `"json"` for the text of
                 `json.dumps(zones.to_dict())`.
 
@@ -74,14 +76,14 @@ class Pattern:
             NotationError: The dimensions are invalid, a loop seam rule is
                 broken, or a segment wraps on a linear layout.
             FitError: The pattern doesn't fit the dimensions.
-            ValueError: `layout`, `color_type` or `format` is not one of its
+            ValueError: `layout`, `color_mode` or `format` is not one of its
                 choices. This is a mistake in the program, not in a pattern.
         """
         return render(
             self,
             dimensions=dimensions,
             layout=layout,
-            color_type=color_type,
+            color_mode=color_mode,
             format=format,
         )
 
@@ -90,7 +92,7 @@ class Pattern:
         *,
         dimensions: str | tuple[int, int],
         layout: Layout = "linear",
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> Preview:
         """Output the pattern, then describe its zones as a preview.
 
@@ -101,8 +103,8 @@ class Pattern:
         Args:
             dimensions: `"WxH"` or a `(width, height)` pair.
             layout: `"linear"` or `"loop"`.
-            color_type: The color type of the palette values. The default is
-                the working model.
+            color_mode: The color mode of the palette values. The default is
+                the pattern's `color_mode`.
 
         Returns:
             A `Preview` that carries the pattern's notation version.
@@ -111,15 +113,15 @@ class Pattern:
             NotationError: The dimensions are invalid, or a loop seam rule is
                 broken.
             FitError: The pattern doesn't fit the dimensions.
-            ValueError: `layout` or `color_type` is not one of its choices.
+            ValueError: `layout` or `color_mode` is not one of its choices.
         """
         zones = self.output(dimensions=dimensions, layout=layout)
         return describe(
             zones,
             dimensions=dimensions,
             layout=layout,
-            color_type=color_type,
-            working=self.working,
+            color_mode=color_mode,
+            read_mode=self.color_mode,
             options=self.options,
             notation_version=self.notation_version,
         )
@@ -132,7 +134,7 @@ class Pattern:
         layout: Layout = "linear",
         image: Literal["svg"] = "svg",
         annotate: bool = False,
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> str: ...
 
     @overload
@@ -143,7 +145,7 @@ class Pattern:
         layout: Layout = "linear",
         image: Literal["png"],
         annotate: Literal[False] = False,
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> bytes: ...
 
     def render(
@@ -153,7 +155,7 @@ class Pattern:
         layout: Layout = "linear",
         image: Literal["svg", "png"] = "svg",
         annotate: bool = False,
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> str | bytes:
         """Output the pattern, then draw its zones as an SVG or a PNG.
 
@@ -166,8 +168,8 @@ class Pattern:
             layout: `"linear"` or `"loop"`.
             image: `"svg"` (text) or `"png"` (bytes, plain dots only).
             annotate: SVG only. Add each row's `pixels` and a legend.
-            color_type: The color type of the legend values. The default is
-                the working model.
+            color_mode: The color mode of the legend values. The default is
+                the pattern's `color_mode`.
 
         Returns:
             The SVG document as a string, or the PNG file as bytes.
@@ -176,7 +178,7 @@ class Pattern:
             NotationError: The dimensions are invalid, or a loop seam rule is
                 broken.
             FitError: The pattern doesn't fit the dimensions.
-            ValueError: `layout`, `image` or `color_type` is not one of its
+            ValueError: `layout`, `image` or `color_mode` is not one of its
                 choices, `annotate` is set with `image="png"`, or a PNG would
                 be over 16,777,216 pixels (4096 × 4096).
         """
@@ -185,10 +187,10 @@ class Pattern:
             zones,
             dimensions=dimensions,
             layout=layout,
-            color_type=color_type,
+            color_mode=color_mode,
             image=image,
             annotate=annotate,
-            working=self.working,
+            read_mode=self.color_mode,
             options=self.options,
             notation_version=self.notation_version,
         )

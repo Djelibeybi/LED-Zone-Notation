@@ -33,11 +33,11 @@ def _load() -> list[Any]:
 
 def _run(case: dict[str, Any]) -> Any:
     spec = case["input"]
-    pattern = ZoneNotation(spec["color_type"], **spec["options"]).parse(spec["data"])
+    pattern = ZoneNotation(spec["color_mode"], **spec["options"]).parse(spec["data"])
     return pattern.output(
         dimensions=spec["dimensions"],
         layout=spec["layout"],
-        color_type=spec["output_color_type"],
+        color_mode=spec["output_color_mode"],
     )
 
 

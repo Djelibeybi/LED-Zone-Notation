@@ -1,11 +1,11 @@
-"""Parse every supported color input form into a working color."""
+"""Parse every supported color input form into a read color."""
 
 import math
 import re
 import string
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Literal, cast
+from typing import cast
 
 from led_zone_notation.colors.convert import (
     hsbk_to_rgbf,
@@ -14,7 +14,7 @@ from led_zone_notation.colors.convert import (
     xy_to_rgbf,
 )
 from led_zone_notation.colors.css import NAMED_COLORS
-from led_zone_notation.colors.types import HSBK, RGBf, Special, WorkingColor
+from led_zone_notation.colors.types import HSBK, ReadColor, ReadMode, RGBf, Special
 from led_zone_notation.errors import ColorError, shown
 
 _HEX = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
@@ -306,7 +306,7 @@ _FORMS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
     "rgb": (frozenset(_RGB_NAMES), frozenset(_RGB_NAMES)),
     "rgbw": (frozenset(_RGBW_NAMES), frozenset(_RGBW_NAMES)),
     "rgbww": (frozenset(_RGBWW_NAMES), frozenset(_RGBWW_NAMES)),
-    "cie": (frozenset({"x", "y", "brightness"}), frozenset({"x", "y"})),
+    "xy": (frozenset({"x", "y", "brightness"}), frozenset({"x", "y"})),
     "white": (frozenset({"mireds", "brightness"}), frozenset({"mireds"})),
     "home_assistant": (_HA_KEYS, frozenset()),  # needs one color key: see below
 }
@@ -366,7 +366,7 @@ def _hsv_dict(
     )
 
 
-def _cie_dict(data: Mapping[object, object], where: _Where) -> RGBf:
+def _xy_dict(data: Mapping[object, object], where: _Where) -> RGBf:
     x = _number(data["x"], where, "x", 0, 1)
     y = _number(data["y"], where, "y", 0, 1)
     brightness = _get(data, "brightness", 100.0, _percent, where)
@@ -381,7 +381,7 @@ def _white_dict(data: Mapping[object, object], where: _Where) -> HSBK:
 
 def _home_assistant(
     data: Mapping[object, object], where: _Where, options: ColorOptions
-) -> WorkingColor:
+) -> ReadColor:
     colors = _HA_COLOR_KEYS & set(data)
     if len(colors) > 1 and colors != frozenset({"hs_color", "color_temp_kelvin"}):
         raise where.error(
@@ -456,14 +456,14 @@ def _ha_rgb(
 
 def _parse_dict(
     data: Mapping[object, object], where: _Where, options: ColorOptions
-) -> WorkingColor:
+) -> ReadColor:
     form = _match_form(set(data), data, where)
     if form == "hsbk":
         return _hsbk_dict(data, where)
     if form == "hsv":
         return _hsv_dict(data, where, options)
-    if form == "cie":
-        return _cie_dict(data, where)
+    if form == "xy":
+        return _xy_dict(data, where)
     if form == "white":
         return _white_dict(data, where)
     if form == "home_assistant":
@@ -479,17 +479,17 @@ def _parse_dict(
 def parse_color(
     value: object,
     *,
-    working: Literal["hsbk", "rgb"],
+    read_mode: ReadMode,
     options: ColorOptions,
     field: str,
     key: str | None = None,
     index: int | None = None,
-) -> WorkingColor | Special:
-    """Parse any supported color input into the `working` model.
+) -> ReadColor | Special:
+    """Parse any supported color input into the `read_mode` color mode.
 
     Args:
         value: A string, a list or tuple, or a dict (SPEC.md section 7).
-        working: The working model, `hsbk` or `rgb`.
+        read_mode: The color mode to read into, `hsbk` or `rgb`.
         options: The model options.
         field: The request field the color is in, for errors.
         key: The palette key the color belongs to, for errors.
@@ -497,14 +497,14 @@ def parse_color(
             becomes the error's `column`.
 
     Returns:
-        An `HSBK` or `RGBf` in the working model, or a `Special` for the
+        An `HSBK` or `RGBf` in `read_mode`, or a `Special` for the
         `turn_off` and `use_current` keywords.
 
     Raises:
         ColorError: The color is invalid, unknown, ambiguous or out of range.
     """
     where = _Where(field, key, index)
-    native: WorkingColor | Special
+    native: ReadColor | Special
     if isinstance(value, str):
         native = _parse_string(value, where)
     elif isinstance(value, list | tuple):
@@ -515,8 +515,8 @@ def parse_color(
         raise where.invalid(value, "", "A color is a string, an array or a dict.")
     if isinstance(native, Special):
         return native
-    if working == "hsbk" and isinstance(native, RGBf):
+    if read_mode == "hsbk" and isinstance(native, RGBf):
         return rgbf_to_hsbk(native, options.rgb_white_kelvin)
-    if working == "rgb" and isinstance(native, HSBK):
+    if read_mode == "rgb" and isinstance(native, HSBK):
         return hsbk_to_rgbf(native, options.rgb_white_kelvin)
     return native

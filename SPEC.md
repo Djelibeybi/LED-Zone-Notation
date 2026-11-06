@@ -56,14 +56,15 @@ Layout
   zone sits next to the first, as on a ring or round a cylinder. The default
   is `linear`.
 
-Working model
-: The color model a reader is configured with: `hsbk` or `rgb`. Every color
-  in a pattern is converted into the working model when the pattern is read,
-  and every blend is computed in it.
+Color mode
+: The form a reader is configured with: `hsbk` or `rgb`. Every color in a
+  pattern is converted into the reader's color mode when the pattern is
+  read, and every blend is computed in it. The name follows Home Assistant's
+  color modes; `hsbk` is the LIFX-native form and is not one of them.
 
-Output color type
-: The color model the zones are written in: `hsbk`, `rgb` or `cie`. It
-  defaults to the working model.
+Output color mode
+: The color mode the zones are written in: `hsbk`, `rgb` or `xy` (CIE 1931
+  xy chromaticity and brightness). It defaults to the reader's color mode.
 
 Leave as is
 : A zone the pattern does not change. Its output is `null`.
@@ -73,9 +74,9 @@ Pattern
   dimensions. Fitting a pattern to dimensions gives the zones.
 
 Reading a pattern has two stages. **Parsing** takes the request and the
-working model and checks everything that does not depend on the dimensions
+color mode and checks everything that does not depend on the dimensions
 or the layout. **Output** takes the dimensions, the layout and the output
-color type, fits the pattern and converts the colors. Each error in
+color mode, fits the pattern and converts the colors. Each error in
 [section 10](#10-errors) says which stage raises it.
 
 ## 2. Requests
@@ -434,7 +435,7 @@ Every row gets the same colors.
 
 Every palette value, `colors` entry, `gradient` stop and segment color MAY use
 any of these forms. Each form is **HSBK-native** or **RGB-native**, which
-decides how it is converted into the working model
+decides how it is converted into the reader's color mode
 ([section 8.4](#84-input-conversion)).
 
 Out-of-range values are errors (`out_of_range`) and are never clamped. A
@@ -488,7 +489,7 @@ A dict is recognized by its keys. Each form has **allowed** keys and
 | RGB | `red`, `green`, `blue` | all three | 0–255 each | RGB |
 | RGBW | `red`, `green`, `blue`, `white` | all four | 0–255 each | RGB |
 | RGBWW | `red`, `green`, `blue`, `cold_white`, `warm_white` | all five | 0–255 each | RGB |
-| CIE | `x`, `y`, `brightness` | `x`, `y` | x and y 0–1, brightness 0–100 percent, default 100 | RGB |
+| xy | `x`, `y`, `brightness` | `x`, `y` | x and y 0–1, brightness 0–100 percent, default 100 | RGB |
 | White | `mireds`, `brightness` | `mireds` | mireds 100–1000, brightness 0–100 percent, default 100 | HSBK |
 | Home Assistant | `rgb_color`, `rgbw_color`, `rgbww_color`, `hs_color`, `xy_color`, `color_temp_kelvin`, `color_name`, `brightness`, `brightness_pct` | at least one color key | see [section 7.3](#73-home-assistant-keys) | see 7.3 |
 
@@ -569,11 +570,11 @@ A color that is not a string, a dict or an array (a number, a boolean,
 | Model | Components | Units |
 |---|---|---|
 | HSBK | hue, saturation, brightness, kelvin | hue degrees 0–360, saturation and brightness percent 0–100, kelvin whole 1000–10000 |
-| RGB | red, green, blue | 0–255. In the working model these are real numbers; in output they are integers. |
-| CIE | x, y, brightness | x and y chromaticity, brightness percent 0–100 |
+| RGB | red, green, blue | 0–255. In the `rgb` color mode these are real numbers; in output they are integers. |
+| xy | x, y, brightness | CIE 1931 x and y chromaticity, brightness percent 0–100 |
 
-The working models are HSBK and RGB. The output color types are HSBK, RGB and
-CIE. HSBK output is not rounded. RGB output is rounded to integers, half to
+A reader's color mode is `hsbk` or `rgb`. The output color modes are `hsbk`,
+`rgb` and `xy`. HSBK output is not rounded. RGB output is rounded to integers, half to
 even, only at output.
 
 ### 8.2 Model options
@@ -582,7 +583,7 @@ A reader takes these options, each with a default:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `rgb_white_kelvin` | 6500 | The kelvin given to colors converted from RGB or CIE into HSBK. It also defines which kelvin is neutral white: W(`rgb_white_kelvin`) = (1, 1, 1). This is separate from the HSBK dict's own missing-kelvin default of 3500. |
+| `rgb_white_kelvin` | 6500 | The kelvin given to colors converted from RGB or xy into HSBK. It also defines which kelvin is neutral white: W(`rgb_white_kelvin`) = (1, 1, 1). This is separate from the HSBK dict's own missing-kelvin default of 3500. |
 | `white_kelvin` | 4000 | The color temperature of the W channel of RGBW input. |
 | `cold_white_kelvin` | 6500 | The color temperature of the cold white channel of RGBWW input. |
 | `warm_white_kelvin` | 2700 | The color temperature of the warm white channel of RGBWW input. |
@@ -596,7 +597,7 @@ error code.
 
 ### 8.3 Blending
 
-Blends are computed in the working model, at the exact position t from
+Blends are computed in the reader's color mode, at the exact position t from
 [section 4.3](#43-blend-positions) or [section 6.2](#62-gradient). A reader
 SHOULD compute with t as an exact fraction and convert to floating point only
 for the final component values. Blended kelvin is rounded from the exact
@@ -638,19 +639,19 @@ distinct from concrete colors until blending.
 c = A.c + (B.c − A.c) × t      for c in red, green, blue
 ```
 
-With an RGB working model, `turn_off` is (0, 0, 0).
+In the `rgb` color mode, `turn_off` is (0, 0, 0).
 
 **Unblended `turn_off`.** A `turn_off` that is not blended (a letter, a
 `colors` entry, a gradient of one stop, or a column outside every segment) is
 output as HSBK `{hue: 0, saturation: 0, brightness: 0, kelvin: 3500}`, RGB
-`[0, 0, 0]`, or CIE `{x: 0.3127, y: 0.3290, brightness: 0}`.
+`[0, 0, 0]`, or xy `{x: 0.3127, y: 0.3290, brightness: 0}`.
 
 ### 8.4 Input conversion
 
-Each input color is converted into the working model when the pattern is
-parsed:
+Each input color is converted into the reader's color mode when the pattern
+is parsed:
 
-| Native | Working model HSBK | Working model RGB |
+| Native | Color mode `hsbk` | Color mode `rgb` |
 |---|---|---|
 | HSBK | unchanged | HSBK to RGB ([8.6](#86-hsbk-and-rgb)) |
 | RGB | RGB to HSBK ([8.6](#86-hsbk-and-rgb)) | unchanged |
@@ -661,9 +662,9 @@ RGB-native forms give real-valued RGB on 0–255:
   channels, where k is the channel's kelvin option and W is the kelvin white
   of [section 8.5](#85-kelvin-white). If any channel then exceeds 255, every
   channel is multiplied by 255 / (the largest channel).
-- **CIE and `xy_color`.** The RGB of x and y at full brightness
-  ([section 8.7](#87-cie)), with every channel then scaled by the brightness:
-  brightness / 100 for the CIE dict, and as in
+- **xy and `xy_color`.** The RGB of x and y at full brightness
+  ([section 8.7](#87-xy)), with every channel then scaled by the brightness:
+  brightness / 100 for the xy dict, and as in
   [section 7.3](#73-home-assistant-keys) for `xy_color`. Brightness scales the
   brightest channel; it is not luminance Y.
 
@@ -738,12 +739,12 @@ hue = 0 if v == m, else 60 × h' mod 360, where
   h' = 4 + (r − g) / (v − m)   otherwise
 ```
 
-**RGB to CIE and CIE to RGB.** See [section 8.7](#87-cie).
+**RGB to xy and xy to RGB.** See [section 8.7](#87-xy).
 
-Output conversions go through real-valued RGB: HSBK to CIE is HSBK to RGB,
-then RGB to CIE.
+Output conversions go through real-valued RGB: HSBK to xy is HSBK to RGB,
+then RGB to xy.
 
-### 8.7 CIE
+### 8.7 xy
 
 These conversions follow Home Assistant's `color_xy_brightness_to_RGB` and
 `color_RGB_to_xy_brightness`, with their Wide RGB D65 matrices and gamma, and
@@ -767,7 +768,7 @@ Out-of-gamut colors are brought into range by this procedure itself. The
 "never clamped" rule of [section 7](#7-color-input-forms) applies to input
 ranges, not to this.
 
-**RGB to CIE:**
+**RGB to xy:**
 
 ```text
 R, G, B = the red, green and blue values / 255, each decoded:
@@ -780,8 +781,8 @@ brightness = max(red, green, blue) / 255 × 100
 ```
 
 Black (X + Y + Z = 0) is output as the D65 white point, x = 0.3127 and
-y = 0.3290, at brightness 0. Because CIE brightness is the brightest channel,
-CIE output reads back as the same color within tolerance.
+y = 0.3290, at brightness 0. Because xy brightness is the brightest channel,
+xy output reads back as the same color within tolerance.
 
 ### 8.8 Constants
 
@@ -937,7 +938,7 @@ string when the color as a whole is at fault. For `row_too_long` and
 ## 11. Conformance
 
 A conforming reader gives the same layout as every other conforming reader for
-the same request, dimensions, layout and working model: which zone gets which
+the same request, dimensions, layout and color mode: which zone gets which
 color, which gets a blend, and which is left as is. It raises the same error
 codes, with the same `field`, `row` and `column`.
 
@@ -972,11 +973,11 @@ Each case is:
   "description": "A--B----C shares 13 leftover zones 4:9 by largest remainder",
   "input": {
     "data": {"pixels": ["A--B----C"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
-    "color_type": "rgb",
+    "color_mode": "rgb",
     "options": {},
     "dimensions": "16x1",
     "layout": "linear",
-    "output_color_type": "rgb"
+    "output_color_mode": "rgb"
   },
   "expect": {"rows": [[[255, 0, 0], [255, 0, 0], "..."]]}
 }
@@ -984,19 +985,19 @@ Each case is:
 
 - `name` is unique within its file.
 - `input.data` is the request.
-- `input.color_type` is the working model, and `input.options` holds model
+- `input.color_mode` is the reader's color mode, and `input.options` holds model
   options by name ([section 8.2](#82-model-options)); an empty object means
   the defaults.
 - `input.dimensions` is `WxH`, `input.layout` is `linear` or `loop`, and
-  `input.output_color_type` is `hsbk`, `rgb` or `cie`.
+  `input.output_color_mode` is `hsbk`, `rgb` or `xy`.
 - `expect` is either:
   - `{"rows": [...]}`: the zones, one array per row, each zone written as an
     HSBK object `{"hue", "saturation", "brightness", "kelvin"}`, an RGB array
-    `[r, g, b]`, a CIE object `{"x", "y", "brightness"}`, or `null` for leave
+    `[r, g, b]`, an xy object `{"x", "y", "brightness"}`, or `null` for leave
     as is; or
   - `{"error": {"code", "field", "row", "column"}}`: the error, from either
     stage, where `field`, `row` and `column` may be `null`.
 
-A reader runs a case by configuring itself with the working model and the
+A reader runs a case by configuring itself with the color mode and the
 options, parsing `data`, and outputting at the dimensions, layout and output
-color type. Every case in every file MUST pass.
+color mode. Every case in every file MUST pass.

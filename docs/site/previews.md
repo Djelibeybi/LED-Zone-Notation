@@ -27,7 +27,7 @@ Here is the same pattern in Python, and the text preview of its zones:
 ...     "pixels": ["R~~~~~~B", "R/G/??B-"],
 ...     "palette": {"R": "red", "G": "lime", "B": "blue"},
 ... })
->>> preview = pattern.describe(dimensions="8x2", color_type="rgb")
+>>> preview = pattern.describe(dimensions="8x2", color_mode="rgb")
 >>> preview.pixels
 ('R~~~~~~B', 'RG??B---')
 >>> dict(preview.palette)
@@ -41,7 +41,7 @@ row-major order. Each color is any [color input](colors/inputs.md), an
 
 ```python
 >>> zn.describe(["red", "red", None, "blue", "turn_off"], dimensions="5x1",
-...             color_type="rgb").pixels
+...             color_mode="rgb").pixels
 ('R-?BK',)
 
 ```
@@ -63,14 +63,14 @@ optional with one; if you give them anyway, they must match the zones, or
 The preview writes one character per zone, so parsing it back at the same
 dimensions gives every gap exactly its own length. `preview.to_dict()` is a
 request that `parse` reads, and it carries `notation_version`. The palette
-values are in `color_type`: HSBK mappings, `"#rrggbb"` strings for RGB, or CIE
-mappings. The default is the working model. A preview is immutable: its
+values are in `color_mode`: HSBK mappings, `"#rrggbb"` strings for RGB, or xy
+mappings. The default is the reader's color mode. A preview is immutable: its
 `palette` and the mappings in it are read-only, and `to_dict()` returns plain
 dicts. The same zones always give the same preview.
 
 ### How zones become characters
 
-Every zone is first converted into the working model of the `ZoneNotation`,
+Every zone is first converted into the color mode of the `ZoneNotation`,
 and closeness is ΔE CIEDE2000 ([SPEC.md section 8.9](spec.md)). "Close"
 below means within ΔE 1.0. Each row is read from left to right, from an
 **anchor**, the last zone written as a letter.
@@ -79,7 +79,7 @@ below means within ΔE 1.0. Each row is read from left to right, from an
 - **Fades.** From an anchor, the preview tries each later zone in turn as the
   end of a fade. A zone close to the anchor isn't an end, and the search goes
   on past it. Any other zone is an end when every zone between it and the
-  anchor is close to the working model's blend of the two, at the same
+  anchor is close to the color mode's blend of the two, at the same
   positions a `~` gap uses. The search stops at the first zone that isn't an
   end, or at a zone left as it is, and the fade ends on the last end it found.
   If it found one, it writes the `~`s and that zone's letter, and carries on
@@ -137,7 +137,7 @@ colors keep their own keys:
 
 ```python
 >>> dict(zn.describe(["red", "blue", {"hue": 0.5, "saturation": 100}],
-...                  dimensions="3x1", color_type="rgb").palette)
+...                  dimensions="3x1", color_mode="rgb").palette)
 {'R': '#ff0000', 'B': '#0000ff', 'r': '#ff0200'}
 
 ```
@@ -191,8 +191,8 @@ When the letter colors fit in the 62 keys, merging never loosens. Parsing the
 preview back onto the same dimensions then gives every zone within ΔE 1.0 of
 the original: letters are exact, a run repeats its anchor exactly, and each
 fade zone is within ΔE 1.0 of its blend. `None` comes back as `None`. This
-holds when the palette is written in the working model, which is the default.
-Palette values in another color type are rounded, so `"#rrggbb"`, for
+holds when the palette is written in the reader's color mode, which is the
+default. Palette values in another color mode are rounded, so `"#rrggbb"`, for
 example, can move a zone a little further.
 
 When merging loosens, letters and runs are within the final tolerance, and
@@ -207,7 +207,7 @@ Errors:
 - `invalid_dimensions`: the dimensions aren't valid.
 - A color in the list that isn't valid raises a `ColorError`, with `field`
   set to `colors` and `column` set to its index.
-- A bad `layout` or `color_type` raises a plain `ValueError`, as do a `str`
+- A bad `layout` or `color_mode` raises a plain `ValueError`, as do a `str`
   for the zones, a list without `dimensions`, and `dimensions` that don't
   match a `Zones`.
 
@@ -239,7 +239,7 @@ zones.
 
 ```python
 >>> svg = zn.render(["red", None, "blue"], dimensions="3x1",
-...                 annotate=True, color_type="rgb")
+...                 annotate=True, color_mode="rgb")
 >>> "R: [255, 0, 0]" in svg and "? leave as is" in svg
 True
 
@@ -254,10 +254,10 @@ below:
 
 ![Three zones: red, one left as it is, blue, with a legend](examples/annotate-keep.svg)
 
-The legend writes each value in `color_type`, so it reads like the YAML you
+The legend writes each value in `color_mode`, so it reads like the YAML you
 would type: an HSBK dict (`{hue: 0, saturation: 100, brightness: 100, kelvin:
-6500}`), an RGB list (`[255, 0, 0]`) or a CIE dict. The default is the working
-model of the `ZoneNotation`. Named colors show `kelvin: 6500` in an HSBK
+6500}`), an RGB list (`[255, 0, 0]`) or an xy dict. The default is the color
+mode of the `ZoneNotation`. Named colors show `kelvin: 6500` in an HSBK
 legend, because that is the default `rgb_white_kelvin`. The image grows wider
 when a legend line is longer than the dots.
 
@@ -281,5 +281,5 @@ A PNG can be at most 16,777,216 pixels (4096 × 4096), because a loop's ring
 grows with its width. A larger one raises `ValueError` before anything is
 drawn; use `image="svg"`, which has no limit.
 
-Bad `layout`, `image` and `color_type` values raise a plain `ValueError`. A
+Bad `layout`, `image` and `color_mode` values raise a plain `ValueError`. A
 wrong number of zones or bad dimensions raise the same errors as `describe`.

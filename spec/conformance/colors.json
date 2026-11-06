@@ -10,11 +10,11 @@
             "#f80"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -37,11 +37,11 @@
             "#FF8000"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -64,11 +64,11 @@
             "RebeccaPurple"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -91,11 +91,11 @@
             "rgb(255, 128,0)"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -118,11 +118,11 @@
             "hsl(30 100% 50%)"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -145,11 +145,11 @@
             "hsl(\u0663 100% 50%)"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -173,11 +173,11 @@
             ]
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -204,11 +204,11 @@
             ]
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -234,11 +234,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -255,7 +255,7 @@
     },
     {
       "name": "color-hsbk-into-rgb",
-      "description": "HSBK is converted to RGB for an RGB working model",
+      "description": "HSBK is converted to RGB in the rgb color mode",
       "input": {
         "data": {
           "colors": [
@@ -267,11 +267,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -298,11 +298,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -329,11 +329,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -359,11 +359,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -391,11 +391,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -425,11 +425,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -459,11 +459,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -489,11 +489,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -519,11 +519,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -546,11 +546,11 @@
             "turn_off"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -573,11 +573,11 @@
             "use_current"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -596,11 +596,11 @@
             "#ff8000c0"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -620,11 +620,11 @@
             "#ggg"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -644,11 +644,11 @@
             "rgb(1 2)"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -668,11 +668,11 @@
             "sparkly"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -692,11 +692,11 @@
             "Turn_Off"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -719,11 +719,11 @@
             ]
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -746,11 +746,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -772,11 +772,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -801,11 +801,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -827,11 +827,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -855,11 +855,11 @@
             ]
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -881,11 +881,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -907,11 +907,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -933,11 +933,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -959,11 +959,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -985,11 +985,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -1017,11 +1017,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -1051,11 +1051,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "error": {
@@ -1080,11 +1080,11 @@
             ]
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -1112,11 +1112,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -1144,11 +1144,11 @@
             ]
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -1177,11 +1177,11 @@
             ]
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -1210,11 +1210,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -1229,8 +1229,8 @@
       }
     },
     {
-      "name": "color-cie",
-      "description": "CIE x, y and brightness 50, read out as HSBK",
+      "name": "color-xy",
+      "description": "an xy dict with brightness 50, read out as HSBK",
       "input": {
         "data": {
           "colors": [
@@ -1241,11 +1241,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -1276,11 +1276,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -1311,11 +1311,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -1344,11 +1344,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [

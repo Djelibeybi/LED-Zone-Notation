@@ -30,7 +30,7 @@ def test_every_doc_example_parses_and_renders() -> None:
     for path in examples:
         ex = yaml.safe_load(path.read_text())
         svg = (
-            ZoneNotation(ex["color_type"])
+            ZoneNotation(ex["color_mode"])
             .parse(ex["data"])
             .render(
                 dimensions=ex["dimensions"],

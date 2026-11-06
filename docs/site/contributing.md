@@ -63,7 +63,7 @@ every case through `tests/test_conformance.py`.
    `expect`. The test ids are `<file>-<name>`, so a repeated name inside one
    file is a bug.
 3. Use `expect.rows` for a layout, with one array per row. Each zone is an
-   HSBK object, an RGB array, a CIE object, or `null` for leave as is. Use
+   HSBK object, an RGB array, an xy object, or `null` for leave as is. Use
    `expect.error` with `code`, `field`, `row` and `column` for a failure.
 4. Run `uv run pytest tests/test_conformance.py`.
 

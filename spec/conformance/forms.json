@@ -13,11 +13,11 @@
             "B": {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           }
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "9x1",
         "layout": "loop",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -47,11 +47,11 @@
             "B": {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           }
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "5x1",
         "layout": "loop",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -76,11 +76,11 @@
             {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "5x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -105,11 +105,11 @@
             {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "6x1",
         "layout": "loop",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -135,11 +135,11 @@
             {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "3x2",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -167,11 +167,11 @@
             {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {"rows": [[{"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500}]]}
     },
@@ -192,11 +192,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "10x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -231,11 +231,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "10x1",
         "layout": "loop",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -270,11 +270,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "10x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
     },
@@ -290,11 +290,11 @@
             {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "2x2",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -318,11 +318,11 @@
             {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "3x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {"error": {"code": "wrong_color_count", "field": "colors", "row": null, "column": null}}
     },
@@ -338,11 +338,11 @@
             "B": {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
           }
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "loop",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {"rows": [[{"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500}]]}
     },
@@ -362,11 +362,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {"rows": [[{"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500}]]}
     },
@@ -381,11 +381,11 @@
             "G": {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500}
           }
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "4x1",
         "layout": "loop",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [

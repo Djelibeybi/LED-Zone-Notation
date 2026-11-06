@@ -61,23 +61,23 @@ def test_svg_plain_and_annotated() -> None:
     assert "<text" not in svg and 'fill="#111"' in svg
     assert svg.count('fill="url(#hatch)"') == 1
     assert zn.render(["red", "blue"], dimensions="2x1").count("url(#hatch)") == 0
-    ann = zn.render(colors, dimensions="3x1", annotate=True, color_type="rgb")
+    ann = zn.render(colors, dimensions="3x1", annotate=True, color_mode="rgb")
     captions = [t.text for t in ET.fromstring(ann).iter() if t.tag.endswith("text")]
     assert captions[:3] == ["R", "?", "B"]
     assert "R: [255, 0, 0]" in ann and "? leave as is" in ann
 
 
-def test_legend_in_each_color_type() -> None:
+def test_legend_in_each_color_mode() -> None:
     hsbk = zn.render(["red"], dimensions="1x1", annotate=True)
     assert "R: {hue: 0, saturation: 100, brightness: 100, kelvin: 6500}" in hsbk
-    cie = zn.render(["red"], dimensions="1x1", annotate=True, color_type="cie")
-    assert re.search(r"R: \{x: 0\.7006, y: 0\.2993, brightness: 100\}", cie)
+    xy = zn.render(["red"], dimensions="1x1", annotate=True, color_mode="xy")
+    assert re.search(r"R: \{x: 0\.7006, y: 0\.2993, brightness: 100\}", xy)
 
 
 def test_annotation_matches_the_text_preview() -> None:
     zones = ["red"] * 4 + [None] * 2 + ["blue"] * 2
-    preview = zn.describe(zones, dimensions="8x1", color_type="rgb")
-    svg = zn.render(zones, dimensions="8x1", annotate=True, color_type="rgb")
+    preview = zn.describe(zones, dimensions="8x1", color_mode="rgb")
+    svg = zn.render(zones, dimensions="8x1", annotate=True, color_mode="rgb")
     texts = [t.text for t in ET.fromstring(svg).iter() if _tag(t) == "text"]
     assert "".join(t or "" for t in texts[:8]) == preview.pixels[0]
     for key, value in preview.palette.items():
@@ -164,7 +164,7 @@ def test_annotated_png_not_supported() -> None:
     [
         ({"image": "gif"}, "image"),
         ({"layout": "ring"}, "layout"),
-        ({"color_type": "lab"}, "color_type"),
+        ({"color_mode": "lab"}, "color_mode"),
     ],
 )
 def test_bad_choices_are_value_errors(kwargs: dict[str, str], name: str) -> None:
@@ -179,7 +179,7 @@ def test_wrong_zone_count() -> None:
 
 def test_pattern_render() -> None:
     pattern = zn.parse({"pixels": ["R~~~B"], "palette": {"R": "red", "B": "blue"}})
-    svg = pattern.render(dimensions="5x1", annotate=True, color_type="rgb")
+    svg = pattern.render(dimensions="5x1", annotate=True, color_mode="rgb")
     assert "R: [255, 0, 0]" in svg and "B: [0, 0, 255]" in svg
     texts = [t.text for t in ET.fromstring(svg).iter() if _tag(t) == "text"]
     assert "".join(t or "" for t in texts[:5]) == "R~~~B"
@@ -263,7 +263,7 @@ def test_geometry_of_annotated_svgs() -> None:
         zn.render(["red"] * 82, dimensions="82x1", layout="loop", annotate=True)
     )
     _check_geometry(
-        zn.render(["red"] * 3, dimensions="3x1", annotate=True, color_type="cie")
+        zn.render(["red"] * 3, dimensions="3x1", annotate=True, color_mode="xy")
     )
 
 
@@ -306,23 +306,23 @@ def test_annotated_render_checks_and_converts_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[str] = []
-    working = text._working  # pyright: ignore[reportPrivateUsage]
+    convert = text._to_read_color  # pyright: ignore[reportPrivateUsage]
     choice = text.check_choice
 
-    def count_working(*args: Any) -> Any:
+    def count_conversions(*args: Any) -> Any:
         calls.append("zone")
-        return working(*args)
+        return convert(*args)
 
     def count_choice(*args: Any) -> None:
         calls.append(f"choice {args[0]}")
         choice(*args)
 
-    monkeypatch.setattr(text, "_working", count_working)
+    monkeypatch.setattr(text, "_to_read_color", count_conversions)
     monkeypatch.setattr(text, "check_choice", count_choice)
     monkeypatch.setattr(image, "check_choice", count_choice)
     zn.render(["red", None, "blue"], dimensions="3x1", annotate=True)
     assert sorted(calls) == [
-        "choice color_type",
+        "choice color_mode",
         "choice image",
         "choice layout",
         "zone",

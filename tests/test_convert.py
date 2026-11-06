@@ -1,4 +1,4 @@
-"""Tests for color types and conversions."""
+"""Tests for color classes and conversions."""
 
 import math
 

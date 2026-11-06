@@ -1,7 +1,7 @@
 """Render every docs example to an SVG with the library's own previews.
 
 Each `docs/site/examples/<name>.yaml` holds a request (`data`) plus the
-`dimensions`, `layout` and `color_type` to fit it to. This script writes
+`dimensions`, `layout` and `color_mode` to fit it to. This script writes
 `docs/site/examples/<name>.svg` next to it, drawn with `annotate=True`. The
 SVGs are generated, so they are not committed: run this script before
 `zensical build`.
@@ -23,7 +23,7 @@ def render_example(path: Path) -> str:
     """Return the annotated SVG for one example file."""
     try:
         example = yaml.safe_load(path.read_text(encoding="utf-8"))
-        pattern = ZoneNotation(example["color_type"]).parse(example["data"])
+        pattern = ZoneNotation(example["color_mode"]).parse(example["data"])
         return pattern.render(
             dimensions=example["dimensions"],
             layout=example.get("layout", "linear"),

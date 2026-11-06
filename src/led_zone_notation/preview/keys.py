@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from typing import Final
 
 from led_zone_notation.colors.convert import hsbk_to_rgbf
-from led_zone_notation.colors.types import HSBK, WorkingColor
+from led_zone_notation.colors.types import HSBK, ReadColor
 
 # Every key a preview may use, in fallback order. None of them is an operator.
 KEYS: Final[str] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -25,7 +25,7 @@ _HUE_BANDS: Final = (
 )
 
 
-def color_initial(c: WorkingColor, rgb_white_kelvin: int) -> str:
+def color_initial(c: ReadColor, rgb_white_kelvin: int) -> str:
     """Return the uppercase initial of a color's name.
 
     `K` for black (the largest channel under 5% of 255), `W` for white (HSV

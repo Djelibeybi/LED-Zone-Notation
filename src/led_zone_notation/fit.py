@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from led_zone_notation.colors.types import Special, WorkingColor
+from led_zone_notation.colors.types import ReadColor, Special
 from led_zone_notation.dimensions import Layout
 from led_zone_notation.errors import FitError, NotationError
 from led_zone_notation.forms import (
@@ -37,13 +37,13 @@ class Blend:
         t: Where the zone sits between them, as an exact fraction.
     """
 
-    start: WorkingColor | Special
-    end: WorkingColor | Special
+    start: ReadColor | Special
+    end: ReadColor | Special
     t: Fraction
 
 
 # None is leave as is. A Special here is only `Special.TURN_OFF`.
-Cell = WorkingColor | Special | Blend | None
+Cell = ReadColor | Special | Blend | None
 
 
 def largest_remainder(total: int, weights: Sequence[int]) -> list[int]:
@@ -296,7 +296,7 @@ def _fit_colors(
 
 
 def _gradient_row(
-    stops: tuple[WorkingColor | Special, ...], width: int, layout: Layout
+    stops: tuple[ReadColor | Special, ...], width: int, layout: Layout
 ) -> tuple[Cell, ...]:
     """Lay out a gradient (SPEC.md section 6.2), with stop k at k / span."""
     count = len(stops)

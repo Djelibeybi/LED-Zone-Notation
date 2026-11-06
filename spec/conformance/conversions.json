@@ -3,7 +3,7 @@
   "cases": [
     {
       "name": "hsbk-to-rgb-red",
-      "description": "saturated red, parsed into the HSBK working model and output as RGB",
+      "description": "saturated red, parsed in the hsbk color mode and output as rgb",
       "input": {
         "data": {
           "colors": [
@@ -15,11 +15,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -35,7 +35,7 @@
     },
     {
       "name": "hsbk-to-rgb-blue-half",
-      "description": "blue at 50% brightness, parsed into the HSBK working model and output as RGB",
+      "description": "blue at 50% brightness, parsed in the hsbk color mode and output as rgb",
       "input": {
         "data": {
           "colors": [
@@ -47,11 +47,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -67,7 +67,7 @@
     },
     {
       "name": "hsbk-to-rgb-white-2700",
-      "description": "a 2700 K white, parsed into the HSBK working model and output as RGB",
+      "description": "a 2700 K white, parsed in the hsbk color mode and output as rgb",
       "input": {
         "data": {
           "colors": [
@@ -79,11 +79,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -99,7 +99,7 @@
     },
     {
       "name": "hsbk-to-rgb-white-4000",
-      "description": "a 4000 K white, parsed into the HSBK working model and output as RGB",
+      "description": "a 4000 K white, parsed in the hsbk color mode and output as rgb",
       "input": {
         "data": {
           "colors": [
@@ -111,11 +111,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -131,7 +131,7 @@
     },
     {
       "name": "hsbk-to-rgb-white-6500",
-      "description": "a 6500 K white, parsed into the HSBK working model and output as RGB",
+      "description": "a 6500 K white, parsed in the hsbk color mode and output as rgb",
       "input": {
         "data": {
           "colors": [
@@ -143,11 +143,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -163,18 +163,18 @@
     },
     {
       "name": "hsbk-to-rgb-hex-ff8000",
-      "description": "hex #ff8000, parsed into the HSBK working model and output as RGB",
+      "description": "hex #ff8000, parsed in the hsbk color mode and output as rgb",
       "input": {
         "data": {
           "colors": [
             "#ff8000"
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -189,8 +189,8 @@
       }
     },
     {
-      "name": "hsbk-to-rgb-cie-035",
-      "description": "CIE x 0.35, y 0.35 at full brightness, parsed into the HSBK working model and output as RGB",
+      "name": "hsbk-to-rgb-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the hsbk color mode and output as rgb",
       "input": {
         "data": {
           "colors": [
@@ -201,11 +201,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "rgb"
+        "output_color_mode": "rgb"
       },
       "expect": {
         "rows": [
@@ -220,8 +220,8 @@
       }
     },
     {
-      "name": "hsbk-to-cie-red",
-      "description": "saturated red, parsed into the HSBK working model and output as CIE",
+      "name": "hsbk-to-xy-red",
+      "description": "saturated red, parsed in the hsbk color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -233,11 +233,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -252,8 +252,8 @@
       }
     },
     {
-      "name": "hsbk-to-cie-blue-half",
-      "description": "blue at 50% brightness, parsed into the HSBK working model and output as CIE",
+      "name": "hsbk-to-xy-blue-half",
+      "description": "blue at 50% brightness, parsed in the hsbk color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -265,11 +265,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -284,8 +284,8 @@
       }
     },
     {
-      "name": "hsbk-to-cie-white-2700",
-      "description": "a 2700 K white, parsed into the HSBK working model and output as CIE",
+      "name": "hsbk-to-xy-white-2700",
+      "description": "a 2700 K white, parsed in the hsbk color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -297,11 +297,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -316,8 +316,8 @@
       }
     },
     {
-      "name": "hsbk-to-cie-white-4000",
-      "description": "a 4000 K white, parsed into the HSBK working model and output as CIE",
+      "name": "hsbk-to-xy-white-4000",
+      "description": "a 4000 K white, parsed in the hsbk color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -329,11 +329,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -348,8 +348,8 @@
       }
     },
     {
-      "name": "hsbk-to-cie-white-6500",
-      "description": "a 6500 K white, parsed into the HSBK working model and output as CIE",
+      "name": "hsbk-to-xy-white-6500",
+      "description": "a 6500 K white, parsed in the hsbk color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -361,11 +361,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -380,19 +380,19 @@
       }
     },
     {
-      "name": "hsbk-to-cie-hex-ff8000",
-      "description": "hex #ff8000, parsed into the HSBK working model and output as CIE",
+      "name": "hsbk-to-xy-hex-ff8000",
+      "description": "hex #ff8000, parsed in the hsbk color mode and output as xy",
       "input": {
         "data": {
           "colors": [
             "#ff8000"
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -407,8 +407,8 @@
       }
     },
     {
-      "name": "hsbk-to-cie-cie-035",
-      "description": "CIE x 0.35, y 0.35 at full brightness, parsed into the HSBK working model and output as CIE",
+      "name": "hsbk-to-xy-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the hsbk color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -419,11 +419,11 @@
             }
           ]
         },
-        "color_type": "hsbk",
+        "color_mode": "hsbk",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -439,7 +439,7 @@
     },
     {
       "name": "rgb-to-hsbk-red",
-      "description": "saturated red, parsed into the RGB working model and output as HSBK",
+      "description": "saturated red, parsed in the rgb color mode and output as hsbk",
       "input": {
         "data": {
           "colors": [
@@ -451,11 +451,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -472,7 +472,7 @@
     },
     {
       "name": "rgb-to-hsbk-blue-half",
-      "description": "blue at 50% brightness, parsed into the RGB working model and output as HSBK",
+      "description": "blue at 50% brightness, parsed in the rgb color mode and output as hsbk",
       "input": {
         "data": {
           "colors": [
@@ -484,11 +484,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -505,7 +505,7 @@
     },
     {
       "name": "rgb-to-hsbk-white-2700",
-      "description": "a 2700 K white, parsed into the RGB working model and output as HSBK",
+      "description": "a 2700 K white, parsed in the rgb color mode and output as hsbk",
       "input": {
         "data": {
           "colors": [
@@ -517,11 +517,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -538,7 +538,7 @@
     },
     {
       "name": "rgb-to-hsbk-white-4000",
-      "description": "a 4000 K white, parsed into the RGB working model and output as HSBK",
+      "description": "a 4000 K white, parsed in the rgb color mode and output as hsbk",
       "input": {
         "data": {
           "colors": [
@@ -550,11 +550,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -571,7 +571,7 @@
     },
     {
       "name": "rgb-to-hsbk-white-6500",
-      "description": "a 6500 K white, parsed into the RGB working model and output as HSBK",
+      "description": "a 6500 K white, parsed in the rgb color mode and output as hsbk",
       "input": {
         "data": {
           "colors": [
@@ -583,11 +583,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -604,18 +604,18 @@
     },
     {
       "name": "rgb-to-hsbk-hex-ff8000",
-      "description": "hex #ff8000, parsed into the RGB working model and output as HSBK",
+      "description": "hex #ff8000, parsed in the rgb color mode and output as hsbk",
       "input": {
         "data": {
           "colors": [
             "#ff8000"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -631,8 +631,8 @@
       }
     },
     {
-      "name": "rgb-to-hsbk-cie-035",
-      "description": "CIE x 0.35, y 0.35 at full brightness, parsed into the RGB working model and output as HSBK",
+      "name": "rgb-to-hsbk-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the rgb color mode and output as hsbk",
       "input": {
         "data": {
           "colors": [
@@ -643,11 +643,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "hsbk"
+        "output_color_mode": "hsbk"
       },
       "expect": {
         "rows": [
@@ -663,8 +663,8 @@
       }
     },
     {
-      "name": "rgb-to-cie-red",
-      "description": "saturated red, parsed into the RGB working model and output as CIE",
+      "name": "rgb-to-xy-red",
+      "description": "saturated red, parsed in the rgb color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -676,11 +676,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -695,8 +695,8 @@
       }
     },
     {
-      "name": "rgb-to-cie-blue-half",
-      "description": "blue at 50% brightness, parsed into the RGB working model and output as CIE",
+      "name": "rgb-to-xy-blue-half",
+      "description": "blue at 50% brightness, parsed in the rgb color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -708,11 +708,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -727,8 +727,8 @@
       }
     },
     {
-      "name": "rgb-to-cie-white-2700",
-      "description": "a 2700 K white, parsed into the RGB working model and output as CIE",
+      "name": "rgb-to-xy-white-2700",
+      "description": "a 2700 K white, parsed in the rgb color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -740,11 +740,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -759,8 +759,8 @@
       }
     },
     {
-      "name": "rgb-to-cie-white-4000",
-      "description": "a 4000 K white, parsed into the RGB working model and output as CIE",
+      "name": "rgb-to-xy-white-4000",
+      "description": "a 4000 K white, parsed in the rgb color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -772,11 +772,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -791,8 +791,8 @@
       }
     },
     {
-      "name": "rgb-to-cie-white-6500",
-      "description": "a 6500 K white, parsed into the RGB working model and output as CIE",
+      "name": "rgb-to-xy-white-6500",
+      "description": "a 6500 K white, parsed in the rgb color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -804,11 +804,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -823,19 +823,19 @@
       }
     },
     {
-      "name": "rgb-to-cie-hex-ff8000",
-      "description": "hex #ff8000, parsed into the RGB working model and output as CIE",
+      "name": "rgb-to-xy-hex-ff8000",
+      "description": "hex #ff8000, parsed in the rgb color mode and output as xy",
       "input": {
         "data": {
           "colors": [
             "#ff8000"
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [
@@ -850,8 +850,8 @@
       }
     },
     {
-      "name": "rgb-to-cie-cie-035",
-      "description": "CIE x 0.35, y 0.35 at full brightness, parsed into the RGB working model and output as CIE",
+      "name": "rgb-to-xy-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the rgb color mode and output as xy",
       "input": {
         "data": {
           "colors": [
@@ -862,11 +862,11 @@
             }
           ]
         },
-        "color_type": "rgb",
+        "color_mode": "rgb",
         "options": {},
         "dimensions": "1x1",
         "layout": "linear",
-        "output_color_type": "cie"
+        "output_color_mode": "xy"
       },
       "expect": {
         "rows": [

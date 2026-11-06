@@ -1,7 +1,8 @@
-"""Color types shared across the library."""
+"""Color classes shared across the library."""
 
 import enum
 from dataclasses import dataclass
+from typing import Literal
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,7 +48,7 @@ class RGB:
 
 @dataclass(frozen=True, slots=True)
 class XY:
-    """A color as CIE x and y chromaticity plus a brightness percentage."""
+    """A color as CIE 1931 xy chromaticity plus a brightness percentage."""
 
     x: float
     y: float
@@ -60,7 +61,7 @@ class XY:
 
 @dataclass(frozen=True, slots=True)
 class RGBf:
-    """Real-valued RGB on 0-255, the RGB working value (private)."""
+    """Real-valued RGB on 0-255, a color read in the `"rgb"` mode (private)."""
 
     red: float
     green: float
@@ -74,7 +75,9 @@ class Special(enum.Enum):
     USE_CURRENT = "use_current"
 
 
-WorkingColor = HSBK | RGBf
+# The color modes a reader can read colors into, and a color read into one.
+ReadMode = Literal["hsbk", "rgb"]
+ReadColor = HSBK | RGBf
 
 # `turn_off` as a concrete color: black, at the default kelvin.
 TURN_OFF_HSBK = HSBK(0.0, 0.0, 0.0, 3500)

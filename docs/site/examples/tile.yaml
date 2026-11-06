@@ -1,7 +1,7 @@
 # The Tile: a Halloween scene in purple and orange.
 dimensions: 8x4
 layout: linear
-color_type: hsbk
+color_mode: hsbk
 data:
   # --8<-- [start:request]
   pixels:

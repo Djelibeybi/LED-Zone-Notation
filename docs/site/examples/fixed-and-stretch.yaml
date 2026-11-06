@@ -1,7 +1,7 @@
 # Red is pinned to two zones and the green stretches.
 dimensions: 6x1
 layout: linear
-color_type: rgb
+color_mode: rgb
 data:
   # --8<-- [start:request]
   pixels: ["R//G--B"]

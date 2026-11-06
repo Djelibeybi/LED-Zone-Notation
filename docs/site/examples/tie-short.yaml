@@ -1,7 +1,7 @@
 # A tie goes to the leftmost gap.
 dimensions: 4x1
 layout: linear
-color_type: rgb
+color_mode: rgb
 data:
   # --8<-- [start:request]
   pixels: ["R-G-B"]

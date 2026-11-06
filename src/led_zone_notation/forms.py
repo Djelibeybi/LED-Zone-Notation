@@ -4,10 +4,10 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Literal, cast
+from typing import cast
 
 from led_zone_notation.colors.inputs import ColorOptions, parse_color
-from led_zone_notation.colors.types import Special, WorkingColor
+from led_zone_notation.colors.types import ReadColor, ReadMode, Special
 from led_zone_notation.errors import NotationError, shown, shown_text
 from led_zone_notation.pixels import Token, tokenize_row
 
@@ -28,14 +28,14 @@ class ColorsForm:
     An entry may be `Special.USE_CURRENT`, which leaves its zone as is.
     """
 
-    colors: tuple[WorkingColor | Special, ...]
+    colors: tuple[ReadColor | Special, ...]
 
 
 @dataclass(frozen=True, slots=True)
 class GradientForm:
     """`gradient`: one or more stops, never `Special.USE_CURRENT`."""
 
-    stops: tuple[WorkingColor | Special, ...]
+    stops: tuple[ReadColor | Special, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +51,7 @@ class Segment:
 
     start: Fraction
     end: Fraction
-    color: WorkingColor | Special
+    color: ReadColor | Special
     index: int
 
 
@@ -64,17 +64,15 @@ class SegmentsForm:
 
 Form = PixelsForm | ColorsForm | GradientForm | SegmentsForm
 
-Working = Literal["hsbk", "rgb"]
-
 
 def parse_pixels(
     rows: Sequence[str],
     palette: Mapping[object, object],
-    working: Working,
+    read_mode: ReadMode,
     options: ColorOptions,
 ) -> PixelsForm:
     """Check the palette in key order, then tokenize the rows in order."""
-    colors: dict[str, WorkingColor | Special] = {}
+    colors: dict[str, ReadColor | Special] = {}
     for key, value in palette.items():
         if not isinstance(key, str) or len(key) != 1 or key in _RESERVED:
             name = shown_text(key)
@@ -87,7 +85,7 @@ def parse_pixels(
                 placeholders={"key": name},
             )
         colors[key] = parse_color(
-            value, working=working, options=options, field="palette", key=key
+            value, read_mode=read_mode, options=options, field="palette", key=key
         )
     return PixelsForm(
         tuple(tokenize_row(row, colors, row_index=i) for i, row in enumerate(rows))
@@ -95,13 +93,13 @@ def parse_pixels(
 
 
 def parse_colors(
-    entries: Sequence[object], working: Working, options: ColorOptions
+    entries: Sequence[object], read_mode: ReadMode, options: ColorOptions
 ) -> ColorsForm:
     """Parse each `colors` entry in order."""
     return ColorsForm(
         tuple(
             parse_color(
-                entry, working=working, options=options, field="colors", index=i
+                entry, read_mode=read_mode, options=options, field="colors", index=i
             )
             for i, entry in enumerate(entries)
         )
@@ -109,7 +107,7 @@ def parse_colors(
 
 
 def parse_gradient(
-    stops: Sequence[object], working: Working, options: ColorOptions
+    stops: Sequence[object], read_mode: ReadMode, options: ColorOptions
 ) -> GradientForm:
     """Parse each `gradient` stop in order, rejecting `use_current`."""
     if not stops:
@@ -118,10 +116,10 @@ def parse_gradient(
             "A gradient needs at least one stop.",
             field="gradient",
         )
-    parsed: list[WorkingColor | Special] = []
+    parsed: list[ReadColor | Special] = []
     for i, stop in enumerate(stops):
         color = parse_color(
-            stop, working=working, options=options, field="gradient", index=i
+            stop, read_mode=read_mode, options=options, field="gradient", index=i
         )
         if color is Special.USE_CURRENT:
             raise NotationError(
@@ -158,7 +156,7 @@ def _bound(segment: Mapping[object, object], name: str, index: int) -> Fraction:
 
 
 def _segment(
-    segment: object, index: int, working: Working, options: ColorOptions
+    segment: object, index: int, read_mode: ReadMode, options: ColorOptions
 ) -> Segment:
     if not isinstance(segment, Mapping):
         raise invalid_segment(index, "isn't an object")
@@ -174,13 +172,13 @@ def _segment(
         raise invalid_segment(index, "starts where it ends")
     value = rest["color"] if "color" in rest else rest
     color = parse_color(
-        value, working=working, options=options, field="segments", index=index
+        value, read_mode=read_mode, options=options, field="segments", index=index
     )
     return Segment(start, end, color, index)
 
 
 def parse_segments(
-    segments: Sequence[object], working: Working, options: ColorOptions
+    segments: Sequence[object], read_mode: ReadMode, options: ColorOptions
 ) -> SegmentsForm:
     """Check and parse each segment in order.
 
@@ -189,6 +187,7 @@ def parse_segments(
     """
     return SegmentsForm(
         tuple(
-            _segment(segment, i, working, options) for i, segment in enumerate(segments)
+            _segment(segment, i, read_mode, options)
+            for i, segment in enumerate(segments)
         )
     )

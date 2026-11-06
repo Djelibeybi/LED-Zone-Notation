@@ -16,7 +16,7 @@ ValueError
 ```
 
 - `ZoneNotationError` is the base class. It is also a `ValueError`, so existing
-  `except ValueError` handlers keep working.
+  `except ValueError` handlers still catch it.
 - `NotationError`: bad syntax or structure in the request, `pixels`,
   `gradient`, `segments` or the dimensions.
 - `ColorError`: a color that is unknown, ambiguous, invalid or out of range.
@@ -120,7 +120,7 @@ Notes:
 
 When a request has several problems, the library reports one, always the same
 one for the same input. A bad argument choice comes first: a `layout`,
-`color_type`, `format` or `image` that isn't one of its choices raises a plain
+`color_mode`, `format` or `image` that isn't one of its choices raises a plain
 `ValueError` before anything in the request or the zones is looked at. Then
 the library checks in this order:
 

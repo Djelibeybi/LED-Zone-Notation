@@ -18,10 +18,10 @@ def test_every_case_file_is_well_formed() -> None:
             assert set(case) >= {"name", "description", "input", "expect"}
             assert set(case["input"]) == {
                 "data",
-                "color_type",
+                "color_mode",
                 "options",
                 "dimensions",
                 "layout",
-                "output_color_type",
+                "output_color_mode",
             }
             assert set(case["expect"]) in ({"rows"}, {"error"})

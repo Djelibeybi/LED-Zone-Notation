@@ -27,7 +27,7 @@ def test_fade_and_run() -> None:
     zones = zn.parse(
         {"pixels": ["R~~~~~~~~~~~~~~B"], "palette": {"R": "red", "B": "blue"}}
     ).output(dimensions="16x1")
-    prev = zn.describe(zones, dimensions="16x1", color_type="rgb")
+    prev = zn.describe(zones, dimensions="16x1", color_mode="rgb")
     assert prev.pixels == ("R~~~~~~~~~~~~~~B",)
     assert prev.palette == {"R": "#ff0000", "B": "#0000ff"}
     runs = zn.describe(["red"] * 4 + [None] * 2 + ["blue"] * 2, dimensions="8x1")
@@ -116,21 +116,21 @@ def test_turn_off_is_black() -> None:
     assert rgb.palette == {"K": "#000000"}
 
 
-def test_rows_and_color_types() -> None:
+def test_rows_and_color_modes() -> None:
     prev = zn.describe(["red", "red", "blue", "blue"], dimensions="2x2")
     assert prev.pixels == ("R-", "B-")
-    cie = zn.describe(["red"], dimensions=(1, 1), color_type="cie")
-    value: Any = cie.palette["R"]
+    xy = zn.describe(["red"], dimensions=(1, 1), color_mode="xy")
+    value: Any = xy.palette["R"]
     assert set(value) == {"x", "y", "brightness"}
     assert value["brightness"] == 100
 
 
-def test_zones_in_another_color_type() -> None:
+def test_zones_in_another_color_mode() -> None:
     pattern = zn.parse({"pixels": ["RB"], "palette": {"R": "red", "B": "blue"}})
-    rgb = pattern.output(dimensions="2x1", color_type="rgb")
-    cie = pattern.output(dimensions="2x1", color_type="cie")
+    rgb = pattern.output(dimensions="2x1", color_mode="rgb")
+    xy = pattern.output(dimensions="2x1", color_mode="xy")
     assert zn.describe(rgb, dimensions="2x1").pixels == ("RB",)
-    assert zn.describe(cie, dimensions="2x1").pixels == ("RB",)
+    assert zn.describe(xy, dimensions="2x1").pixels == ("RB",)
 
 
 def test_color_objects_are_accepted() -> None:
@@ -145,7 +145,7 @@ def test_pattern_describe() -> None:
     assert prev == zn.describe(pattern.output(dimensions="4x1"), dimensions="4x1")
 
 
-def test_rgb_working_model() -> None:
+def test_rgb_color_mode() -> None:
     zr = ZoneNotation("rgb")
     zones = zr.parse({"pixels": ["R~~B"], "palette": {"R": "red", "B": "blue"}})
     prev = zr.describe(zones.output(dimensions="4x1"), dimensions="4x1")
@@ -165,7 +165,7 @@ def test_to_dict_and_version_from_zones() -> None:
     zones = zn.parse({"notation_version": "1.4", "colors": ["red"]}).output(
         dimensions="1x1"
     )
-    prev = zn.describe(zones, dimensions="1x1", color_type="rgb")
+    prev = zn.describe(zones, dimensions="1x1", color_mode="rgb")
     assert isinstance(prev, Preview)
     assert prev.to_dict() == {
         "notation_version": "1.4",
@@ -187,8 +187,8 @@ def test_errors() -> None:
     assert (color.value.field, color.value.column) == ("colors", 1)
     with pytest.raises(ValueError, match="layout"):
         zn.describe(["red"], dimensions="1x1", layout="ring")  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="color_type"):
-        zn.describe(["red"], dimensions="1x1", color_type="hsv")  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="color_mode"):
+        zn.describe(["red"], dimensions="1x1", color_mode="hsv")  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize(
@@ -227,7 +227,7 @@ def test_a_plain_string_is_not_a_sequence_of_zones() -> None:
 
 def test_a_long_two_color_fade_is_one_fade() -> None:
     zones = zn.parse({"gradient": ["red", "blue"]}).output(dimensions="120x1")
-    prev = zn.describe(zones, dimensions="120x1", color_type="rgb")
+    prev = zn.describe(zones, dimensions="120x1", color_mode="rgb")
     assert prev.pixels == ("R" + "~" * 118 + "B",)
     assert prev.palette == {"R": "#ff0000", "B": "#0000ff"}
 

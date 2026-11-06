@@ -1,20 +1,18 @@
 """Tests for color input parsing."""
 
-from typing import Literal
-
 import pytest
 
 from led_zone_notation import HSBK, RGB, ColorError
 from led_zone_notation.colors.convert import kelvin_white, rgbf_to_rgb, xy_to_rgbf
 from led_zone_notation.colors.css import NAMED_COLORS
 from led_zone_notation.colors.inputs import ColorOptions, parse_color
-from led_zone_notation.colors.types import RGBf, Special, WorkingColor
+from led_zone_notation.colors.types import ReadColor, ReadMode, RGBf, Special
 
 O = ColorOptions()  # noqa: E741
 
 
-def p(value: object, working: Literal["hsbk", "rgb"] = "rgb") -> WorkingColor | Special:
-    return parse_color(value, working=working, options=O, field="palette", key="A")
+def p(value: object, read_mode: ReadMode = "rgb") -> ReadColor | Special:
+    return parse_color(value, read_mode=read_mode, options=O, field="palette", key="A")
 
 
 def as_rgb(value: object) -> RGB:
@@ -114,7 +112,7 @@ def test_cie() -> None:
 def test_options_change_white_kelvins() -> None:
     options = ColorOptions(white_kelvin=6500, rgb_white_kelvin=6500)
     got = parse_color(
-        [0, 0, 0, 255], working="rgb", options=options, field="colors", index=2
+        [0, 0, 0, 255], read_mode="rgb", options=options, field="colors", index=2
     )
     assert got == RGBf(255, 255, 255)
 
@@ -155,7 +153,7 @@ def test_hsbk_native_into_rgb_and_back() -> None:
 
 def test_error_location_uses_index_as_column() -> None:
     with pytest.raises(ColorError) as info:
-        parse_color("sparkly", working="rgb", options=O, field="colors", index=4)
+        parse_color("sparkly", read_mode="rgb", options=O, field="colors", index=4)
     assert info.value.column == 4 and info.value.field == "colors"
     assert info.value.key is None
 

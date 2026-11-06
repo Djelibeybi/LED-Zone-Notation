@@ -16,7 +16,7 @@ def main() -> None:
     """Parse, output, describe and render one pattern, and check one error."""
     zn = ZoneNotation("hsbk")
     pattern = zn.parse({"pixels": ["R~~B"], "palette": {"R": "red", "B": "blue"}})
-    zones = pattern.output(dimensions="4x1", color_type="rgb")
+    zones = pattern.output(dimensions="4x1", color_mode="rgb")
     assert [zone is not None for zone in zones.flat()] == [True] * 4
     text = pattern.output(dimensions="4x1", format="json")
     assert json.loads(text)["width"] == 4

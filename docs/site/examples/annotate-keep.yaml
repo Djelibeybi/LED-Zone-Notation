@@ -1,7 +1,7 @@
 # Zones as colors, with one left as it is.
 dimensions: 3x1
 layout: linear
-color_type: rgb
+color_mode: rgb
 data:
   # --8<-- [start:request]
   colors: [red, use_current, blue]

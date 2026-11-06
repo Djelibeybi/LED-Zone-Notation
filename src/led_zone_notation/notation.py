@@ -19,7 +19,7 @@ from led_zone_notation.forms import (
     parse_pixels,
     parse_segments,
 )
-from led_zone_notation.output import ColorType, Zones
+from led_zone_notation.output import ColorMode, Zones
 from led_zone_notation.pattern import Pattern
 from led_zone_notation.preview.image import render_image
 from led_zone_notation.preview.text import Preview, describe
@@ -128,12 +128,12 @@ def _form_name(data: Mapping[object, object]) -> str:
 
 
 class ZoneNotation:
-    """A reader configured with a working model and its model options.
+    """A reader configured with a color mode and its model options.
 
     Args:
-        color_type: The working model, `"hsbk"` or `"rgb"`. Every color is
+        color_mode: The color mode, `"hsbk"` or `"rgb"`. Every color is
             converted into it when a pattern is parsed, and every blend is
-            computed in it.
+            computed in it. Outputs default to it.
         rgb_white_kelvin: The kelvin that RGB white stands for, from 1904 to
             10000.
         white_kelvin: The kelvin of the RGBW white channel, from 1000 to 10000.
@@ -143,27 +143,27 @@ class ZoneNotation:
             1000 to 10000.
 
     Raises:
-        ValueError: `color_type` or an option is not valid. This is a mistake
+        ValueError: `color_mode` or an option is not valid. This is a mistake
             in the program, not in a pattern, so it isn't a
             `ZoneNotationError`.
     """
 
-    __slots__ = ("_color_type", "_options")
+    __slots__ = ("_color_mode", "_options")
 
     def __init__(
         self,
-        color_type: Literal["hsbk", "rgb"] = "hsbk",
+        color_mode: Literal["hsbk", "rgb"] = "hsbk",
         *,
         rgb_white_kelvin: int = 6500,
         white_kelvin: int = 4000,
         cold_white_kelvin: int = 6500,
         warm_white_kelvin: int = 2700,
     ) -> None:
-        given: object = color_type
+        given: object = color_mode
         if given not in ("hsbk", "rgb"):
-            msg = f"color_type must be 'hsbk' or 'rgb', not {shown(given)}"
+            msg = f"color_mode must be 'hsbk' or 'rgb', not {shown(given)}"
             raise ValueError(msg)
-        self._color_type: Literal["hsbk", "rgb"] = color_type
+        self._color_mode: Literal["hsbk", "rgb"] = color_mode
         options: dict[str, object] = {
             "rgb_white_kelvin": rgb_white_kelvin,
             "white_kelvin": white_kelvin,
@@ -175,9 +175,9 @@ class ZoneNotation:
         )
 
     @property
-    def color_type(self) -> Literal["hsbk", "rgb"]:
-        """The working model, `"hsbk"` or `"rgb"`. Read-only."""
-        return self._color_type
+    def color_mode(self) -> Literal["hsbk", "rgb"]:
+        """The color mode, `"hsbk"` or `"rgb"`. Read-only."""
+        return self._color_mode
 
     @property
     def options(self) -> ColorOptions:
@@ -185,7 +185,7 @@ class ZoneNotation:
         return self._options
 
     def __repr__(self) -> str:
-        return f"ZoneNotation({self.color_type!r}, options={self.options!r})"
+        return f"ZoneNotation({self.color_mode!r}, options={self.options!r})"
 
     def parse(self, data: Mapping[str, object]) -> Pattern:
         """Read and check a request, and return its pattern.
@@ -194,7 +194,7 @@ class ZoneNotation:
             data: The request: a mapping holding exactly one form.
 
         Returns:
-            An immutable `Pattern` with every color in the working model.
+            An immutable `Pattern` with every color in the reader's color mode.
 
         Raises:
             NotationError: The request, a row, the gradient or a segment is
@@ -212,7 +212,7 @@ class ZoneNotation:
                     f"this reader supports {NOTATION_VERSION}."
                 ) from err
             raise
-        return Pattern(form, self.color_type, self.options, declared)
+        return Pattern(form, self.color_mode, self.options, declared)
 
     def describe(
         self,
@@ -220,11 +220,11 @@ class ZoneNotation:
         *,
         dimensions: str | tuple[int, int] | None = None,
         layout: Layout = "linear",
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> Preview:
         """Describe zones as a readable preview: a `pixels` and a `palette`.
 
-        Zones are converted into the working model, and fades are judged with
+        Zones are converted into the reader's color mode, and fades are judged with
         its blend. Parsing the preview back at the same dimensions gives every
         zone within ΔE 1.0 of the original while the letter colors fit in the
         62 keys. A preview is not an exact copy: use `colors` for that.
@@ -243,9 +243,9 @@ class ZoneNotation:
                 match it.
             layout: `"linear"` or `"loop"`. Fades are not looked for across
                 the seam, so the preview is the same for both.
-            color_type: The color type of the palette values: `"hsbk"`
-                (dicts), `"rgb"` (`"#rrggbb"`) or `"cie"` (dicts). The default
-                is the working model.
+            color_mode: The color mode of the palette values: `"hsbk"`
+                (dicts), `"rgb"` (`"#rrggbb"`) or `"xy"` (dicts). The default
+                is the reader's color mode.
 
         Returns:
             A `Preview` that `parse` reads, as `preview.to_dict()`.
@@ -255,7 +255,7 @@ class ZoneNotation:
             FitError: `wrong_color_count`, when the number of zones is not
                 width × height.
             ColorError: A color in the sequence is invalid.
-            ValueError: `layout` or `color_type` is not one of its choices,
+            ValueError: `layout` or `color_mode` is not one of its choices,
                 `zones` is a `str`, `dimensions` is missing for a sequence, or
                 `dimensions` don't match a `Zones`.
         """
@@ -263,8 +263,8 @@ class ZoneNotation:
             zones,
             dimensions=dimensions,
             layout=layout,
-            color_type=color_type,
-            working=self.color_type,
+            color_mode=color_mode,
+            read_mode=self.color_mode,
             options=self.options,
             notation_version=NOTATION_VERSION,
         )
@@ -278,7 +278,7 @@ class ZoneNotation:
         layout: Layout = "linear",
         image: Literal["svg"] = "svg",
         annotate: bool = False,
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> str: ...
 
     @overload
@@ -290,7 +290,7 @@ class ZoneNotation:
         layout: Layout = "linear",
         image: Literal["png"],
         annotate: Literal[False] = False,
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> bytes: ...
 
     def render(
@@ -301,7 +301,7 @@ class ZoneNotation:
         layout: Layout = "linear",
         image: Literal["svg", "png"] = "svg",
         annotate: bool = False,
-        color_type: ColorType | None = None,
+        color_mode: ColorMode | None = None,
     ) -> str | bytes:
         """Draw zones as LED dots in an SVG or a PNG.
 
@@ -322,10 +322,10 @@ class ZoneNotation:
             image: `"svg"` (text) or `"png"` (bytes, plain dots only).
             annotate: SVG only. Write each row's `pixels` under it, one
                 character under each dot, and a legend below with one line per
-                key, `KEY: value` in `color_type`, then `? leave as is`. They
+                key, `KEY: value` in `color_mode`, then `? leave as is`. They
                 are the same `pixels` and `palette` that `describe` returns.
-            color_type: The color type of the legend values. The default is
-                the working model.
+            color_mode: The color mode of the legend values. The default is
+                the reader's color mode.
 
         Returns:
             The SVG document as a string, or the PNG file as bytes.
@@ -335,7 +335,7 @@ class ZoneNotation:
             FitError: `wrong_color_count`, when the number of zones is not
                 width × height.
             ColorError: A color in the sequence is invalid.
-            ValueError: `layout`, `image` or `color_type` is not one of its
+            ValueError: `layout`, `image` or `color_mode` is not one of its
                 choices, `annotate` is set with `image="png"`, `zones` or
                 `dimensions` are wrong as for `describe`, or a PNG would be
                 over 16,777,216 pixels (4096 × 4096).
@@ -344,10 +344,10 @@ class ZoneNotation:
             zones,
             dimensions=dimensions,
             layout=layout,
-            color_type=color_type,
+            color_mode=color_mode,
             image=image,
             annotate=annotate,
-            working=self.color_type,
+            read_mode=self.color_mode,
             options=self.options,
             notation_version=NOTATION_VERSION,
         )
@@ -363,7 +363,7 @@ class ZoneNotation:
                     placeholders={"field": name},
                 )
         name = _form_name(data)
-        working, options = self.color_type, self.options
+        read_mode, options = self.color_mode, self.options
         if name == "pixels":
             rows, palette = data["pixels"], data["palette"]
             if not _is_array(rows) or not all(
@@ -375,7 +375,7 @@ class ZoneNotation:
             return parse_pixels(
                 cast("Sequence[str]", rows),
                 cast("Mapping[object, object]", palette),
-                working,
+                read_mode,
                 options,
             )
         value = data[name]
@@ -383,7 +383,7 @@ class ZoneNotation:
             raise _invalid_request("an array", name)
         entries = cast("Sequence[object]", value)
         if name == "colors":
-            return parse_colors(entries, working, options)
+            return parse_colors(entries, read_mode, options)
         if name == "gradient":
-            return parse_gradient(entries, working, options)
-        return parse_segments(entries, working, options)
+            return parse_gradient(entries, read_mode, options)
+        return parse_segments(entries, read_mode, options)

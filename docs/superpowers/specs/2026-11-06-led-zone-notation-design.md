@@ -7,7 +7,9 @@ Repository: `Djelibeybi/LED-Zone-Notation` (the user's GitHub account, next to l
 Licence: UPL-1.0
 Consumer that drives this work: `lifx.set_zones` (its design lives in a local, git-excluded `docs/superpowers/specs/2026-11-06-lifx-set-zones-design.md` in a home-assistant/core checkout), through lifx-async
 
-Spelling: this document is in Australian English. The library itself is **US English** throughout (code, docstrings, README, `SPEC.md`, docs site), so every name below is spelt the US way (`color`, `colors`, `color_type`).
+Spelling: this document is in Australian English. The library itself is **US English** throughout (code, docstrings, README, `SPEC.md`, docs site), so every name below is spelt the US way (`color`, `colors`, `color_mode`).
+
+Rename note (2026-11-06): at the user's request, `color_type` was renamed to `color_mode` everywhere, its `"cie"` value became `"xy"`, `Pattern.working` became `Pattern.color_mode`, and the concept once called the "working model" is now the reader's colour mode. `color_mode` is Home Assistant's term. This document uses the new names throughout.
 
 ## Intent
 
@@ -36,7 +38,7 @@ There are two products:
 
 ## Non-goals (for now)
 
-- Device adapters, output targets registered by other libraries, binary output, YAML output, RGBW or RGBWW output, and plugin registration of formats or colour types. The design leaves room for each; none ships in the MVP.
+- Device adapters, output targets registered by other libraries, binary output, YAML output, RGBW or RGBWW output, and plugin registration of formats or colour modes. The design leaves room for each; none ships in the MVP.
 - Annotated PNG images (needs a built-in pixel font; later).
 - Animation, frames or timing.
 - Running on a microcontroller (MicroPython or CircuitPython).
@@ -63,25 +65,25 @@ There are two products:
 ```python
 from led_zone_notation import ZoneNotation
 
-zn = ZoneNotation(color_type="hsbk")          # the consumer's working model, plus model options
+zn = ZoneNotation(color_mode="hsbk")          # the consumer's colour mode, plus model options
 pattern = zn.parse({"pixels": [...], "palette": {...}})   # or colors / gradient / segments
-zones = pattern.output(dimensions="25x2", color_type="rgb", format="python")   # -> Zones
-text = pattern.output(dimensions="25x2", format="json")   # -> str (color_type defaults to the working model)
+zones = pattern.output(dimensions="25x2", color_mode="rgb", format="python")   # -> Zones
+text = pattern.output(dimensions="25x2", format="json")   # -> str (color_mode defaults to the pattern's colour mode)
 
 preview = zn.describe(zones, dimensions="25x2")          # -> Preview(pixels, palette)
 svg = zn.render(zones, dimensions="25x2", image="svg", annotate=True)   # -> str
 png = zn.render(zones, dimensions="25x2", image="png")   # -> bytes
 ```
 
-- **`ZoneNotation(color_type, **model_options)`** is a configured, reusable reader. `color_type` is the **working model** the consumer names: what every palette colour is converted into on parse and what blends happen in. MVP working models: `"hsbk"` and `"rgb"`. Model options are listed under "Colour models".
-- **`parse(data)`** takes the request as a dict holding exactly one of: `pixels` with `palette`, `colors`, `gradient`, or `segments`. It takes **no dimensions**. It checks syntax, palette keys and colours, converts every colour into the working model, and returns an immutable `Pattern`.
-- **`Pattern.output(dimensions, color_type=None, format="python")`** fits the pattern to the dimensions, converts to the output colour type, and formats. Dimensions arrive here, so fit errors come from here. All arguments are keyword-only.
+- **`ZoneNotation(color_mode, **model_options)`** is a configured, reusable reader. `color_mode` is the **colour mode** the consumer names: what every palette colour is converted into on parse and what blends happen in. It is read-only as `ZoneNotation.color_mode`, and each `Pattern` carries it as `Pattern.color_mode`. MVP reader colour modes: `"hsbk"` and `"rgb"`. The name follows Home Assistant's colour modes; `"hsbk"` is the LIFX-native form and isn't one of them. Model options are listed under "Colour models".
+- **`parse(data)`** takes the request as a dict holding exactly one of: `pixels` with `palette`, `colors`, `gradient`, or `segments`. It takes **no dimensions**. It checks syntax, palette keys and colours, converts every colour into the reader's colour mode, and returns an immutable `Pattern`.
+- **`Pattern.output(dimensions, color_mode=None, format="python")`** fits the pattern to the dimensions, converts to the output colour mode, and formats. Dimensions arrive here, so fit errors come from here. All arguments are keyword-only.
   - `dimensions`: `"WxH"` (width × height, screen order) or a `(width, height)` tuple. A strip is `"82x1"`; the Mirror's two rings are `"25x2"`; an 8×8 tile is `"8x8"`; chained tiles stacked are `"8x40"`.
   - `layout`: `"linear"` (the default) or `"loop"` (user, 2026-11-06). It says whether each row's last zone sits right next to its first (a ring, such as each Mirror ring, or a cylinder like a lantern) or far from it (a strip). It applies to every row, so `"25x2"` with `"loop"` is two rings, and a looping matrix is a cylinder. `describe` and `render` take it too. See "Loops" under the notation.
-  - `color_type` (MVP): `"hsbk"`, `"rgb"`, `"cie"`. Defaults to the working model.
+  - `color_mode` (MVP): `"hsbk"`, `"rgb"`, `"xy"` (CIE 1931 xy chromaticity plus brightness). Defaults to the pattern's colour mode.
   - `format` (MVP): `"python"` (a `Zones` dataclass, the default) or `"json"` (a string).
-- **`describe(zones, dimensions, color_type=None)`** is the reverse: zones in, a `Preview` (`pixels` plus `palette`) out. `zones` may be a `Zones` or any sequence of colours in any accepted input form (with `None` for "leave as is").
-- **`render(zones, dimensions, image="svg"|"png", annotate=False, color_type=None)`** draws the image preview. `Pattern` has convenience methods `pattern.describe(dimensions)` and `pattern.render(dimensions, ...)` that output then describe or render.
+- **`describe(zones, dimensions, color_mode=None)`** is the reverse: zones in, a `Preview` (`pixels` plus `palette`) out. `zones` may be a `Zones` or any sequence of colours in any accepted input form (with `None` for "leave as is").
+- **`render(zones, dimensions, image="svg"|"png", annotate=False, color_mode=None)`** draws the image preview. `Pattern` has convenience methods `pattern.describe(dimensions)` and `pattern.render(dimensions, ...)` that output then describe or render.
 - Consumers own everything after output: device calls, wiring order (serpentine matrices, the Mirror's buffer map), filling "leave as is" zones from the device's current state.
 
 ### The notation (goes into `SPEC.md`)
@@ -138,7 +140,7 @@ Accept as many known, structured forms as possible (user). Every palette value, 
   - HSBK: `{hue, saturation, brightness, kelvin}`. Hue 0–360 degrees, saturation and brightness 0–100 percent, kelvin 1000–10000 integer. Missing parts default to hue 0, saturation 0, brightness 100, kelvin 3500 (keezppc's defaults).
   - HSV: `{hue, saturation, value}`, same units.
   - RGB / RGBW / RGBWW: `{red, green, blue}`, plus `white`, or plus `cold_white` and `warm_white`. 0–255.
-  - CIE: `{x, y, brightness}`, x and y 0–1, brightness 0–100 percent.
+  - xy: `{x, y, brightness}`, x and y 0–1, brightness 0–100 percent.
   - White: `{kelvin}` or `{mireds}`, optional `brightness` percent.
   - Home Assistant light keys: `rgb_color`, `rgbw_color`, `rgbww_color`, `hs_color`, `xy_color`, `color_temp_kelvin`, `color_name`, `brightness` (0–255), `brightness_pct`. Recognised only when at least one HA-specific key is present, so a lone `brightness` is the HSBK form (percent). `hs_color` plus `color_temp_kelvin` combine into full HSBK.
 - **Bare lists, recognised by length only:** 3 = RGB, 4 = RGBW, 5 = RGBWW (HA's order: red, green, blue, cold white, warm white). `[0.3, 0.6]` could be xy or hs, so two-element lists are rejected; write a dict.
@@ -146,12 +148,12 @@ Accept as many known, structured forms as possible (user). Every palette value, 
 
 ### Colour models
 
-- **MVP working models:** HSBK and RGB. **MVP output colour types:** HSBK, RGB, CIE (xy plus brightness).
-- **Blending happens in the working model** (user agreed: the consumer names it). An HSBK palette output as HSBK is never rounded through RGB, which keeps `lifx.set_zones`' exact round trip.
-  - **HSBK blend:** lifx-async's mood generator `_interpolate` is the reference. A white end (saturation 0) takes the other end's hue; hue goes the short way round; saturation and brightness are linear; kelvin is linear and rounded with round-half-even. **`turn_off` means only "brightness 0"** (user, 2026-11-06). In a blend it takes the other end's hue, saturation and kelvin, and only brightness changes, so `R~~turn_off` fades through dim red. This is the one special case beyond the reference `_interpolate`. It applies only to the `turn_off` keyword: an explicit dark colour such as `{hue: 240, saturation: 100, brightness: 0}` blends by the normal rules, which is how a user fades through a different hue. To make this work, `turn_off` stays a distinct value in the parsed pattern until blending, rather than being converted to concrete HSBK on parse. When `turn_off` isn't blended (a plain letter, a `colors` entry, or the gap outside every segment), it outputs as HSBK `{hue: 0, saturation: 0, brightness: 0, kelvin: 3500}`, RGB `[0, 0, 0]` and CIE (D65 white point, brightness 0). With an RGB working model, `turn_off` is black, and the linear blend to black already keeps the colour.
+- **MVP reader colour modes:** `hsbk` and `rgb`. **MVP output colour modes:** `hsbk`, `rgb` and `xy` (CIE 1931 xy chromaticity plus brightness).
+- **Blending happens in the reader's colour mode** (user agreed: the consumer names it). An HSBK palette output as HSBK is never rounded through RGB, which keeps `lifx.set_zones`' exact round trip.
+  - **HSBK blend:** lifx-async's mood generator `_interpolate` is the reference. A white end (saturation 0) takes the other end's hue; hue goes the short way round; saturation and brightness are linear; kelvin is linear and rounded with round-half-even. **`turn_off` means only "brightness 0"** (user, 2026-11-06). In a blend it takes the other end's hue, saturation and kelvin, and only brightness changes, so `R~~turn_off` fades through dim red. This is the one special case beyond the reference `_interpolate`. It applies only to the `turn_off` keyword: an explicit dark colour such as `{hue: 240, saturation: 100, brightness: 0}` blends by the normal rules, which is how a user fades through a different hue. To make this work, `turn_off` stays a distinct value in the parsed pattern until blending, rather than being converted to concrete HSBK on parse. When `turn_off` isn't blended (a plain letter, a `colors` entry, or the gap outside every segment), it outputs as HSBK `{hue: 0, saturation: 0, brightness: 0, kelvin: 3500}`, RGB `[0, 0, 0]` and xy (D65 white point, brightness 0). In the `rgb` colour mode, `turn_off` is black, and the linear blend to black already keeps the colour.
   - **RGB blend:** linear per channel on the gamma-encoded 0–255 values, as WLED and FastLED do (my call).
 - **Model options** on `ZoneNotation(...)`, each with a documented default:
-  - `rgb_white_kelvin` (6500, sRGB's D65 white): the kelvin given to colours converted from RGB or CIE into HSBK. It also defines which kelvin counts as neutral white, so RGB white → HSBK → RGB comes back as white. This is separate from the HSBK dict's own missing-kelvin default of 3500.
+  - `rgb_white_kelvin` (6500, sRGB's D65 white): the kelvin given to colours converted from RGB or xy into HSBK. It also defines which kelvin counts as neutral white, so RGB white → HSBK → RGB comes back as white. This is separate from the HSBK dict's own missing-kelvin default of 3500.
   - `white_kelvin` (4000): the colour temperature of a single W channel, used when converting RGBW input.
   - `cold_white_kelvin` (6500) and `warm_white_kelvin` (2700): the same, for RGBWW input.
 - **Conversions** (my calls after the builder check; the exact formulas and constants go into `SPEC.md` and are pinned by conformance cases):
@@ -159,30 +161,30 @@ Accept as many known, structured forms as possible (user). Every palette value, 
   - HSBK to RGB: rgb = B × ((1 − S) · W(K) + S · H(h)), all on encoded values. H(h) is the fully saturated sRGB hue at full value. W(K) is the kelvin white, normalised so W(`rgb_white_kelvin`) = (1, 1, 1) and the largest channel is 1 for every other kelvin: the Planckian locus via the Kim et al. cubic approximation for xy, then xy → XYZ → linear sRGB → encoded. With S = 1 this is exactly HSV.
   - RGB to HSBK: through HSV, with kelvin = `rgb_white_kelvin`. It doesn't try to recover any other white temperature.
   - RGBW and RGBWW to RGB: the white channels are added as W(channel kelvin) × value.
-  - **The Home Assistant and CIE forms behave as Home Assistant does,** because that's what those users expect:
+  - **The Home Assistant and xy forms behave as Home Assistant does,** because that's what those users expect:
     - `xy` plus `brightness` scales the brightest channel; brightness is not luminance Y;
     - xy converts to RGB with HA's own `color_xy_to_RGB` maths (its Wide RGB D65 matrix and gamma, at full brightness, with no lamp gamut), which brings out-of-gamut channels into range itself. Corrected while planning: HA uses no gamut triangle when it has no lamp gamut, so this design doesn't either. The "never clamped" rule applies to numeric input ranges such as hue above 360, not to this;
     - `rgb_color` with `brightness` or `brightness_pct` scales the RGB values.
-  - To CIE: xy comes from HA's `color_RGB_to_xy_brightness` maths, unrounded, and brightness is the brightest channel in percent, so CIE output reads back to the same colour within tolerance. Black outputs the D65 white point at brightness 0.
+  - To xy: x and y come from HA's `color_RGB_to_xy_brightness` maths, unrounded, and brightness is the brightest channel in percent, so xy output reads back to the same colour within tolerance. Black outputs the D65 white point at brightness 0.
 - **Round trips across models aren't promised beyond the conformance tolerance** for partly saturated colours. Within one model, round trips are exact.
 - **Closeness** (used by the preview): every model converts to CIELAB through sRGB, and distance is ΔE CIEDE2000. That's one measure for all models.
 
 ### Output
 
 - **`format="python"`** returns frozen, slotted dataclasses:
-  - colour types `HSBK(hue, saturation, brightness, kelvin)`, `RGB(red, green, blue)`, `XY(x, y, brightness)`;
-  - **`Zones`** with `width`, `height`, `color_type` and `rows`: a tuple of rows, each a tuple of colours, with `None` for "leave as is". It also has `flat()` for zone order and `to_dict()`.
-- **`format="json"`** is exactly `json.dumps(zones.to_dict())`, so the two can never disagree. Its shape is `{"notation_version", "width", "height", "color_type", "rows"}`, where each colour is a dict for `hsbk` and `cie`, a `[r, g, b]` list for `rgb`, and `null` for "leave as is".
+  - colour classes `HSBK(hue, saturation, brightness, kelvin)`, `RGB(red, green, blue)`, `XY(x, y, brightness)`;
+  - **`Zones`** with `width`, `height`, `color_mode` and `rows`: a tuple of rows, each a tuple of colours, with `None` for "leave as is". It also has `flat()` for zone order and `to_dict()`.
+- **`format="json"`** is exactly `json.dumps(zones.to_dict())`, so the two can never disagree. Its shape is `{"notation_version", "width", "height", "color_mode", "rows"}`, where each colour is a dict for `hsbk` and `xy`, a `[r, g, b]` list for `rgb`, and `null` for "leave as is".
 - Units follow the input forms: HSBK in degrees, percent and integer kelvin; RGB as integers 0–255; XY as floats plus a brightness percent. HSBK floats are not rounded by the library: lifx-async quantises to device values.
-- `Preview` is a dataclass with `notation_version`, `pixels` (a tuple of strings) and `palette`, plus `to_dict()`. Palette values are written in the output colour type's own form: HSBK dicts, `#rrggbb` hex for RGB (my call, the most readable), CIE dicts.
+- `Preview` is a dataclass with `notation_version`, `pixels` (a tuple of strings) and `palette`, plus `to_dict()`. Palette values are written in the output colour mode's own form: HSBK dicts, `#rrggbb` hex for RGB (my call, the most readable), xy dicts.
 
 ### Text preview
 
 User: they'd want to see fades as `R~~~~B`; plain letters are acceptable when no fade can be resolved from the zones.
 
-- **Model.** Incoming zones are first converted into the `ZoneNotation`'s working model, and fades are judged with that model's blend. `color_type` (for the palette values) defaults to the working model.
+- **Model.** Incoming zones are first converted into the `ZoneNotation`'s colour mode, and fades are judged with that mode's blend. `color_mode` (for the palette values) defaults to the reader's colour mode.
 - **Order (my call after the builder check): fades and runs first, at a fixed ΔE 1.0, on the original zone values; merging afterwards, on the letters only.**
-  1. **Fades** (greedy search, controller ruling R17, 2026-11-06). On each row, scanning left to right from an anchor zone i, try ends j = i + 2, i + 3, … in turn and stop at the first `None`. An end within ΔE 1.0 of zone i isn't a fade, and the search goes on past it. Any other end is valid when every zone strictly between i and j is within ΔE 1.0 of the working model's blend of zones i and j at t = (k − i) / (j − i); the search stops at the first end that isn't valid, and the fade ends on the last valid end. So a fade is extended while it stays valid, rather than searched for at the farthest end, which makes it O(W²) blend checks per row of W zones instead of O(W³). If one is found, write the anchor letter, j − i − 1 `~`s and the end letter, then continue from j. This matches the `~` blend positions exactly: the preview writes one character per zone, so parsing it back at the same dimensions gives each gap exactly its own length.
+  1. **Fades** (greedy search, controller ruling R17, 2026-11-06). On each row, scanning left to right from an anchor zone i, try ends j = i + 2, i + 3, … in turn and stop at the first `None`. An end within ΔE 1.0 of zone i isn't a fade, and the search goes on past it. Any other end is valid when every zone strictly between i and j is within ΔE 1.0 of the colour mode's blend of zones i and j at t = (k − i) / (j − i); the search stops at the first end that isn't valid, and the fade ends on the last valid end. So a fade is extended while it stays valid, rather than searched for at the farthest end, which makes it O(W²) blend checks per row of W zones instead of O(W³). If one is found, write the anchor letter, j − i − 1 `~`s and the end letter, then continue from j. This matches the `~` blend positions exactly: the preview writes one character per zone, so parsing it back at the same dimensions gives each gap exactly its own length.
   2. **Runs.** A zone within ΔE 1.0 of its run's **anchor letter** becomes `-` (corrected during implementation: comparing against the anchor, not the previous zone, stops slow drift building up, and parsing back repeats the anchor exactly). Zones that are `None` become `?`. Anything else, and every fade anchor, is a letter. A fade can't follow `-`, so a fade that starts inside a run writes its start zone as the anchor letter again (`R---R~~~B`).
   3. **Merging letter colours** (controller ruling R3, 2026-11-06). While the distinct letter colours fit in the 62 keys, only identical colours merge (tolerance 0). Only when they don't fit does the tolerance loosen, starting at ΔE 1.0 and stepping through 2, 3, 5, 8, 13, 21, … until there are 62 or fewer groups. Merging at ΔE 1.0 all the time would move run and fade anchors by up to 1.0 and break the promise below. Colours are taken in order of first appearance and each joins the first group whose colour is within the tolerance. Each group is represented by its first-seen colour, unaveraged, so the values are real device values. Groups only grow during a pass, so a pass stops as soon as it holds more than 62 groups (R17): each colour is compared with at most 62 groups, so a pass is O(62 N) for N distinct letter colours, and the result is the same as a full pass.
 - **Keys.** A–Z, a–z, 0–9 (62 keys; nothing that needs YAML quoting). A key starts with the colour's initial: K for black (largest channel under 5% of 255), W for white (HSV saturation under 20%), and otherwise by hue: R [345°, 15°), O [15°, 45°), Y [45°, 75°), G [75°, 165°), C [165°, 195°), B [195°, 255°), P [255°, 285°), M [285°, 345°). If the uppercase initial is taken, try the lowercase one; otherwise use the next free key in A–Z, a–z, 0–9 order, assigned in order of first appearance.
@@ -195,7 +197,7 @@ User: they'd want to see fades as `R~~~~B`; plain letters are acceptable when no
 Chosen with mockups on 2026-11-06.
 
 - **LED dots:** round LEDs with a soft glow on a dark background, one per zone, laid out at the dimensions. `?` zones are hatched.
-- **`annotate=True`:** under each row of LEDs, that row's preview `pixels` text runs character for character in a monospaced caption, like the YAML. Below the image, a palette legend lists each key with its swatch and its value in the requested colour type (for example `R: {hue: 0, saturation: 100, brightness: 100, kelvin: 3500}` or `R: [255, 0, 0]`), plus "? leave as is". The legend is drawn inside the SVG, so the image stands on its own.
+- **`annotate=True`:** under each row of LEDs, that row's preview `pixels` text runs character for character in a monospaced caption, like the YAML. Below the image, a palette legend lists each key with its swatch and its value in the requested colour mode (for example `R: {hue: 0, saturation: 100, brightness: 100, kelvin: 3500}` or `R: [255, 0, 0]`), plus "? leave as is". The legend is drawn inside the SVG, so the image stands on its own.
 - **Displayed colours** are converted to sRGB. Dim zones look dim; kelvin whites use W(K).
 - **SVG** is plain text and supports `annotate`. **PNG** is written with `zlib` and `struct` from the standard library; in the MVP it is plain only, and `annotate=True` with `image="png"` raises an error that says annotated PNG is not supported yet.
 - Images are not part of the `lifx.set_zones` response; a consumer may ask the library for one.
@@ -238,7 +240,7 @@ The user's requirement: the docs stay front and centre during implementation and
 
 - `Djelibeybi/LED-Zone-Notation`. Hatchling build, uv for development, the same lint, type-check and CI style as lifx-async.
 - **Releases go through a release PR (user: python-semantic-release left alone releases far too often, and running it by hand is not wanted either; changed while planning, 2026-11-06).** release-please keeps one open PR that collects the conventional commits since the last release, with the next version and changelog. Merging to `main` builds and tests but never releases on its own; merging the release PR, when a batch is ready, tags, creates the GitHub release and publishes to PyPI through trusted publishing. The package version is dynamic (`__version__` in the package), so a release never has to touch `uv.lock`.
-- Versions start at 0.1.0. 1.0.0 comes when lifx-async and the `lifx.set_zones` PR are working against it, and at that point the notation spec drops `-draft`.
+- Versions start at 0.1.0. 1.0.0 comes when lifx-async and the `lifx.set_zones` PR are built against it, and at that point the notation spec drops `-draft`.
 
 ### Testing
 
@@ -248,9 +250,9 @@ The user's requirement: the docs stay front and centre during implementation and
   - the layout (which zone gets which colour, blend or "leave as is") and the error codes must match exactly.
 
   Colour values are floating point, and `pow` and matrix maths can differ in the last bit between languages. So the conformance cases compare colours within a fixed tolerance: hue, saturation and brightness ±0.01, kelvin ±1, RGB ±1, xy ±0.0001. The Python reference reader is bit-for-bit deterministic on its own.
-- **Conformance cases** under `spec/conformance/` as language-neutral JSON. Each case gives the input (notation, dimensions, working model, model options, output colour type) and either the expected zones or the expected error `code`, `field`, `row` and `column`. They cover every operator, the stretching and rounding, `colors`, `gradient` and `segments`, every colour input form, every conversion, and every error code. The Python suite runs every case, and other readers can run the same files.
+- **Conformance cases** under `spec/conformance/` as language-neutral JSON. Each case gives the input (notation, dimensions, colour mode, model options, output colour mode) and either the expected zones or the expected error `code`, `field`, `row` and `column`. They cover every operator, the stretching and rounding, `colors`, `gradient` and `segments`, every colour input form, every conversion, and every error code. The Python suite runs every case, and other readers can run the same files.
 - **Python-only tests** cover the API surface, the dataclasses, the JSON output, the preview (fade spotting, merging, key choice, determinism) and the images (SVG structure; a PNG that decodes).
-- **Property tests** (Hypothesis, as a dev dependency) cover the round trip within one working model: when merging never loosened, describe, then parse the preview, then output at the same dimensions gives every zone within ΔE 1.0. A pattern of only letters and fixed widths round-trips exactly. HSBK ↔ RGB round trips are tested exact for fully saturated colours and for `rgb_white_kelvin` whites.
+- **Property tests** (Hypothesis, as a dev dependency) cover the round trip within one colour mode: when merging never loosened, describe, then parse the preview, then output at the same dimensions gives every zone within ΔE 1.0. A pattern of only letters and fixed widths round-trips exactly. HSBK ↔ RGB round trips are tested exact for fully saturated colours and for `rgb_white_kelvin` whites.
 - Doctests for every code sample in the docs.
 - Tests check behaviour from outside (input in, output out), not private helpers. This is the "Seam 1" of the `lifx.set_zones` spec.
 
@@ -262,7 +264,7 @@ None of these are edited without the user's go-ahead. What users see doesn't cha
 2. **"Where the logic lives", item 1 (the library):**
    - "against a shape given as rows and row widths" becomes width × height;
    - "laid along an axis the caller supplies" becomes left to right across every row;
-   - "the caller supplies how to blend two colours and how close two colours are" becomes "the caller names its working model (HSBK or RGB) and the library supplies blending and CIEDE2000 closeness";
+   - "the caller supplies how to blend two colours and how close two colours are" becomes "the caller names its colour mode (HSBK or RGB) and the library supplies blending and CIEDE2000 closeness";
    - errors carry a `code` and `placeholders` that map to translation keys.
 3. **"Where the logic lives", item 2 (lifx-async) now explicitly owns:**
    - Mirror `gradient` and `segments` along the long side: fit a `13x1` pattern with the library, then copy each colour onto the matching zones of both rings;
@@ -289,4 +291,4 @@ None of these are edited without the user's go-ahead. What users see doesn't cha
 
 ## Glossary candidates
 
-Zone, Pattern, Palette, Working model, Dimensions, Preview, Fit. Consider a `GLOSSARY.md` in this repository once the names settle.
+Zone, Pattern, Palette, Colour mode, Dimensions, Preview, Fit. Consider a `GLOSSARY.md` in this repository once the names settle.

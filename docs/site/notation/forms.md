@@ -17,9 +17,9 @@ A request may also carry `notation_version`. Any other top-level field is
 
 ## Reading a request
 
-`ZoneNotation` is a reader configured with a working model, `hsbk` or `rgb`
+`ZoneNotation` is a reader configured with a color mode, `hsbk` or `rgb`
 (see [Models and conversions](../colors/models.md)). Its `parse` method checks
-the request and converts every color into the working model. It doesn't need
+the request and converts every color into that color mode. It doesn't need
 the dimensions of the light: those come later, when the pattern is fitted.
 
 ```python
@@ -28,7 +28,7 @@ the dimensions of the light: those come later, when the pattern is fitted.
 >>> pattern = zn.parse({"gradient": ["red", "blue"]})
 >>> pattern.notation_version
 '1.0'
->>> pattern.working
+>>> pattern.color_mode
 'rgb'
 
 ```
@@ -36,7 +36,7 @@ the dimensions of the light: those come later, when the pattern is fitted.
 The model options are keyword arguments: `rgb_white_kelvin` (default 6500),
 `white_kelvin` (4000), `cold_white_kelvin` (6500) and `warm_white_kelvin`
 (2700). Each is a whole number of kelvin from 1000 to 10000, and
-`rgb_white_kelvin` must be at least 1904. A bad `color_type` or option raises
+`rgb_white_kelvin` must be at least 1904. A bad `color_mode` or option raises
 a plain `ValueError`, because it is a mistake in the program, not in a
 pattern.
 

@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Literal
 
-from led_zone_notation.colors.types import Special, WorkingColor
+from led_zone_notation.colors.types import ReadColor, Special
 from led_zone_notation.errors import NotationError
 
 
@@ -20,13 +20,13 @@ class Letter:
     """A palette key that paints zones with its color.
 
     Attributes:
-        color: The key's color in the working model, or `Special.TURN_OFF`.
+        color: The key's color in the color mode, or `Special.TURN_OFF`.
         width: The number of `/` after the letter, or None for a plain letter
             (one zone, plus any share of a following gap).
         column: The letter's column in the row.
     """
 
-    color: WorkingColor | Special
+    color: ReadColor | Special
     width: int | None
     column: int
 
@@ -89,7 +89,7 @@ def _error(
 
 
 def _kind(
-    char: str, palette: Mapping[str, WorkingColor | Special], row: int, column: int
+    char: str, palette: Mapping[str, ReadColor | Special], row: int, column: int
 ) -> _Kind:
     if char in palette:
         return "keep" if palette[char] is Special.USE_CURRENT else "letter"
@@ -113,13 +113,13 @@ def _kind(
 
 
 def tokenize_row(
-    row: str, palette: Mapping[str, WorkingColor | Special], *, row_index: int
+    row: str, palette: Mapping[str, ReadColor | Special], *, row_index: int
 ) -> tuple[Token, ...]:
     """Split one `pixels` row into tokens, checking it from left to right.
 
     Args:
         row: The row as written.
-        palette: The palette, with every value already in the working model.
+        palette: The palette, with every value already in the color mode.
         row_index: The row's index, for errors.
 
     Returns:

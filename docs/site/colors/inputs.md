@@ -75,7 +75,7 @@ kelvin is 1000 to 10000. Use any of the four keys, at least one. A missing hue
 or saturation is 0, a missing brightness is 100 and a missing kelvin is
 3500. A kelvin given alone is a white (saturation 0).
 
-HSBK dicts are HSBK-native: with an HSBK working model they pass through
+HSBK dicts are HSBK-native: in the `hsbk` color mode they pass through
 unchanged.
 
 ### HSV
@@ -103,7 +103,7 @@ add the white of their kelvin option (`white_kelvin`, `cold_white_kelvin`,
 a channel then goes over 255, every channel is scaled down by the same factor,
 so the color keeps its balance.
 
-### CIE x and y
+### CIE 1931 x and y
 
 ```yaml
 palette:
@@ -169,6 +169,6 @@ The notation refuses to guess. These all give an error instead:
   that only misses keys of one form (`{red: 1, green: 2}`) is
   `invalid_color`, and so is any unknown key.
 - **A lone `brightness`** is read as HSBK, so `{brightness: 50}` is white at
-  half brightness. It can't be a CIE or white dict, because those need `x`
+  half brightness. It can't be an xy or white dict, because those need `x`
   and `y`, or `mireds`. A lone `brightness_pct` has no color, so it is
   `invalid_color`.
