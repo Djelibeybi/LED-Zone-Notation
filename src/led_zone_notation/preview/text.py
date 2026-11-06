@@ -9,9 +9,10 @@ O(W²) per row of W zones, and each merge pass stops once it has more groups
 than keys, O(62 N) for N distinct letter colors.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from types import MappingProxyType
 from typing import Literal, cast, get_args
 
 from led_zone_notation.colors.blend import blend
@@ -54,20 +55,46 @@ class Preview:
             `"1.0"`.
         pixels: One row of characters per row of zones, one per zone.
         palette: Each key used in `pixels`, in order of first appearance,
-            with its color in the preview's color type: an HSBK dict, a
-            `"#rrggbb"` string or a CIE dict.
+            with its color in the preview's color type: an HSBK mapping, a
+            `"#rrggbb"` string or a CIE mapping. It is read-only, as are the
+            mappings in it; `to_dict()` gives plain dicts.
+
+    A preview is immutable, and it compares equal to another preview with
+    the same values. It isn't hashable.
     """
 
     notation_version: str
     pixels: tuple[str, ...]
-    palette: dict[str, object]
+    palette: Mapping[str, object]
+
+    # The palette can't be hashed, so neither can a preview. Compare them.
+    __hash__ = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        palette = {
+            key: MappingProxyType(dict(cast("Mapping[str, object]", value)))
+            if isinstance(value, Mapping)
+            else value
+            for key, value in self.palette.items()
+        }
+        object.__setattr__(self, "pixels", tuple(self.pixels))
+        object.__setattr__(self, "palette", MappingProxyType(palette))
 
     def to_dict(self) -> dict[str, object]:
-        """Return the preview as a request that `ZoneNotation.parse` reads."""
+        """Return the preview as a request that `ZoneNotation.parse` reads.
+
+        The result is plain data, a new copy each time, that `json.dumps`
+        accepts.
+        """
         return {
             "notation_version": self.notation_version,
             "pixels": list(self.pixels),
-            "palette": dict(self.palette),
+            "palette": {
+                key: dict(cast("Mapping[str, object]", value))
+                if isinstance(value, Mapping)
+                else value
+                for key, value in self.palette.items()
+            },
         }
 
 
@@ -239,26 +266,43 @@ def _palette_value(
     return value.to_dict()
 
 
+def check_choices(layout: object, color_type: object) -> None:
+    """Raise `ValueError` for a `layout` or `color_type` that isn't a choice."""
+    check_choice("layout", layout, get_args(Layout))
+    check_choice("color_type", color_type, (*get_args(ColorType), None))
+
+
 def prepare_zones(
     zones: Zones | Sequence[object | None],
     *,
-    dimensions: str | tuple[int, int],
-    layout: Layout,
-    color_type: ColorType | None,
+    dimensions: str | tuple[int, int] | None,
     working: Literal["hsbk", "rgb"],
     options: ColorOptions,
 ) -> tuple[int, int, list[WorkingColor | None]]:
-    """Check the arguments, then return the width, height and working colors.
+    """Return the width, the height and the zones as working colors.
 
-    Shared by the text and image previews, so both reject the same inputs.
+    Shared by the text and image previews, so both reject the same inputs. A
+    `Zones` gives its own dimensions; given `dimensions` must match them.
     """
-    check_choice("layout", layout, get_args(Layout))
-    check_choice("color_type", color_type, (*get_args(ColorType), None))
     if isinstance(zones, str):
         msg = "zones must be a sequence of colors, not a str; pass [color] for one"
         raise ValueError(msg)
-    width, height = parse_dimensions(dimensions)
-    items = zones.flat() if isinstance(zones, Zones) else zones
+    if isinstance(zones, Zones):
+        own = (zones.width, zones.height)
+        width, height = own if dimensions is None else parse_dimensions(dimensions)
+        if (width, height) != own:
+            msg = (
+                f"dimensions {width}x{height} don't match the zones, which are "
+                f"{own[0]}x{own[1]}; leave dimensions out to use the zones' own"
+            )
+            raise ValueError(msg)
+        items: Sequence[object | None] = zones.flat()
+    else:
+        if dimensions is None:
+            msg = "dimensions is required unless zones is a Zones"
+            raise ValueError(msg)
+        width, height = parse_dimensions(dimensions)
+        items = zones
     expected, actual = width * height, len(items)
     if actual != expected:
         raise FitError(
@@ -271,31 +315,17 @@ def prepare_zones(
     return width, height, flat
 
 
-def describe(
-    zones: Zones | Sequence[object | None],
+def preview_zones(
+    width: int,
+    height: int,
+    flat: list[WorkingColor | None],
     *,
-    dimensions: str | tuple[int, int],
-    layout: Layout,
     color_type: ColorType | None,
     working: Literal["hsbk", "rgb"],
     options: ColorOptions,
     notation_version: str,
 ) -> Preview:
-    """Describe zones as a preview. See `ZoneNotation.describe`.
-
-    `notation_version` is used when `zones` is a sequence; a `Zones` carries
-    its own.
-    """
-    width, height, flat = prepare_zones(
-        zones,
-        dimensions=dimensions,
-        layout=layout,
-        color_type=color_type,
-        working=working,
-        options=options,
-    )
-    if isinstance(zones, Zones):
-        notation_version = zones.notation_version
+    """Describe zones that `prepare_zones` has already checked and converted."""
     colors = _Colors(options.rgb_white_kelvin)
     rows = [
         _describe_row(flat[r * width : (r + 1) * width], colors) for r in range(height)
@@ -315,4 +345,36 @@ def describe(
             key: _palette_value(c, chosen, white)
             for key, c in zip(keys, groups, strict=True)
         },
+    )
+
+
+def describe(
+    zones: Zones | Sequence[object | None],
+    *,
+    dimensions: str | tuple[int, int] | None,
+    layout: Layout,
+    color_type: ColorType | None,
+    working: Literal["hsbk", "rgb"],
+    options: ColorOptions,
+    notation_version: str,
+) -> Preview:
+    """Describe zones as a preview. See `ZoneNotation.describe`.
+
+    `notation_version` is used when `zones` is a sequence; a `Zones` carries
+    its own.
+    """
+    check_choices(layout, color_type)
+    width, height, flat = prepare_zones(
+        zones, dimensions=dimensions, working=working, options=options
+    )
+    if isinstance(zones, Zones):
+        notation_version = zones.notation_version
+    return preview_zones(
+        width,
+        height,
+        flat,
+        color_type=color_type,
+        working=working,
+        options=options,
+        notation_version=notation_version,
     )

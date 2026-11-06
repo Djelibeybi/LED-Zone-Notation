@@ -366,7 +366,7 @@ def fit(
             wraps on a linear layout (`invalid_segment`).
         FitError: A row count, a color count, or a row, that doesn't fit.
     """
-    form = pattern.form
+    form = pattern._form  # pyright: ignore[reportPrivateUsage]
     if isinstance(form, PixelsForm):
         return _fit_pixels(form, width, height, layout)
     if isinstance(form, ColorsForm):

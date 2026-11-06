@@ -15,14 +15,15 @@ from led_zone_notation.preview.text import Preview, describe
 class Pattern:
     """A request that has been read and checked, ready to fit to dimensions.
 
+    It is immutable. Make one with `ZoneNotation.parse`.
+
     Attributes:
-        form: The request's form, with every color in the working model.
         working: The working model the colors were converted into.
         options: The model options the pattern was read with.
         notation_version: The version the request declared, or `"1.0"`.
     """
 
-    form: Form
+    _form: Form
     working: Literal["hsbk", "rgb"]
     options: ColorOptions
     notation_version: str

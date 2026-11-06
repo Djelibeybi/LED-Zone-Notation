@@ -37,9 +37,9 @@ def fail(data: Any) -> ZoneNotationError:
 
 
 def test_parses_each_form() -> None:
-    assert isinstance(zn.parse({"pixels": ["A-B"], "palette": PAL}).form, PixelsForm)
-    assert isinstance(zn.parse({"colors": ["#ff0000"]}).form, ColorsForm)
-    assert isinstance(zn.parse({"gradient": ["red", "blue"]}).form, GradientForm)
+    assert isinstance(zn.parse({"pixels": ["A-B"], "palette": PAL})._form, PixelsForm)
+    assert isinstance(zn.parse({"colors": ["#ff0000"]})._form, ColorsForm)
+    assert isinstance(zn.parse({"gradient": ["red", "blue"]})._form, GradientForm)
     seg = zn.parse(
         {
             "segments": [
@@ -48,12 +48,12 @@ def test_parses_each_form() -> None:
             ]
         }
     )
-    assert isinstance(seg.form, SegmentsForm)
-    assert [s.start for s in seg.form.segments] == [Fraction(0), Fraction(50)]
+    assert isinstance(seg._form, SegmentsForm)
+    assert [s.start for s in seg._form.segments] == [Fraction(0), Fraction(50)]
 
 
 def test_tokens() -> None:
-    form = zn.parse({"pixels": ["A//B--?", "~A~~B"], "palette": PAL}).form
+    form = zn.parse({"pixels": ["A//B--?", "~A~~B"], "palette": PAL})._form
     assert isinstance(form, PixelsForm)
     assert form.rows[0] == (
         Letter(RED, 2, 0),
@@ -152,8 +152,8 @@ def test_newer_minor_is_accepted_and_noted() -> None:
 def test_default_version_and_palette_conversion() -> None:
     pat = ZoneNotation("hsbk").parse({"pixels": ["A"], "palette": {"A": [255, 0, 0]}})
     assert pat.notation_version == "1.0"
-    assert isinstance(pat.form, PixelsForm)
-    first = pat.form.rows[0][0]
+    assert isinstance(pat._form, PixelsForm)
+    first = pat._form.rows[0][0]
     assert isinstance(first, Letter)
     assert first.color == HSBK(0.0, 100.0, 100.0, 6500)
 
@@ -201,6 +201,28 @@ def test_pattern_is_frozen() -> None:
     pattern = zn.parse({"colors": ["red"]})
     with pytest.raises(AttributeError):
         pattern.working = "hsbk"  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        pattern.options = ColorOptions()  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        pattern.options.white_kelvin = 3000  # type: ignore[misc]
+
+
+def test_reader_is_read_only() -> None:
+    reader = ZoneNotation("rgb")
+    with pytest.raises(AttributeError):
+        reader.color_type = "hsbk"  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        reader.options = ColorOptions()  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        reader.options.rgb_white_kelvin = 5000  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        reader.sparkle = 1  # type: ignore[attr-defined]
+    assert reader.color_type == "rgb"
+
+
+def test_color_options_is_public() -> None:
+    assert led_zone_notation.ColorOptions is ColorOptions
+    assert "ColorOptions" in led_zone_notation.__all__
 
 
 @pytest.mark.parametrize("color_type", ["cie", "HSBK", "", None])
@@ -415,9 +437,9 @@ def test_pixels_type_is_checked_before_palette_type() -> None:
 
 def test_tuples_are_arrays() -> None:
     pattern = zn.parse({"pixels": ("A", "B"), "palette": PAL})
-    assert isinstance(pattern.form, PixelsForm)
-    assert len(pattern.form.rows) == 2
-    assert zn.parse({"colors": ("red",)}).form == ColorsForm((RED,))
+    assert isinstance(pattern._form, PixelsForm)
+    assert len(pattern._form.rows) == 2
+    assert zn.parse({"colors": ("red",)})._form == ColorsForm((RED,))
 
 
 # --- the palette ---------------------------------------------------------------
@@ -454,8 +476,8 @@ def test_rows_are_checked_top_to_bottom() -> None:
 
 def test_single_code_point_keys() -> None:
     pattern = zn.parse({"pixels": ["🎃é"], "palette": {"🎃": "orange", "é": "red"}})
-    assert isinstance(pattern.form, PixelsForm)
-    assert [t.column for t in pattern.form.rows[0]] == [0, 1]
+    assert isinstance(pattern._form, PixelsForm)
+    assert [t.column for t in pattern._form.rows[0]] == [0, 1]
 
 
 def test_special_palette_values() -> None:
@@ -465,8 +487,8 @@ def test_special_palette_values() -> None:
             "palette": {"A": "red", "K": "use_current", "O": "turn_off"},
         }
     )
-    assert isinstance(pattern.form, PixelsForm)
-    assert pattern.form.rows[0] == (
+    assert isinstance(pattern._form, PixelsForm)
+    assert pattern._form.rows[0] == (
         Letter(RED, None, 0),
         Keep(1),
         Gap("-", 1, 2),
@@ -588,13 +610,13 @@ def test_tokenize_row_errors(
 
 def test_colors_entries() -> None:
     pattern = zn.parse({"colors": ["red", "use_current", "turn_off", [0, 0, 255]]})
-    assert pattern.form == ColorsForm(
+    assert pattern._form == ColorsForm(
         (RED, Special.USE_CURRENT, Special.TURN_OFF, BLUE)
     )
 
 
 def test_empty_colors_is_accepted_at_parse() -> None:
-    assert zn.parse({"colors": []}).form == ColorsForm(())
+    assert zn.parse({"colors": []})._form == ColorsForm(())
 
 
 def test_colors_error_location() -> None:
@@ -607,7 +629,7 @@ def test_colors_error_location() -> None:
 
 def test_gradient_stops() -> None:
     pattern = zn.parse({"gradient": ["red", "turn_off"]})
-    assert pattern.form == GradientForm((RED, Special.TURN_OFF))
+    assert pattern._form == GradientForm((RED, Special.TURN_OFF))
 
 
 def test_gradient_errors() -> None:
@@ -632,18 +654,18 @@ def test_segments() -> None:
             ]
         }
     )
-    assert pattern.form == SegmentsForm(
+    assert pattern._form == SegmentsForm(
         (
             Segment(Fraction(90), Fraction(10.5), Special.USE_CURRENT, 0),
             Segment(Fraction(0.1), Fraction(100), RED, 1),
         )
     )
-    first = pattern.form.segments[1].start  # type: ignore[union-attr]
+    first = pattern._form.segments[1].start  # type: ignore[union-attr]
     assert first == Fraction(3602879701896397, 36028797018963968)
 
 
 def test_empty_segments_is_accepted() -> None:
-    assert zn.parse({"segments": []}).form == SegmentsForm(())
+    assert zn.parse({"segments": []})._form == SegmentsForm(())
 
 
 @pytest.mark.parametrize(
@@ -675,7 +697,7 @@ def test_invalid_segments(segment: object) -> None:
 
 def test_segment_bounds_at_the_limits() -> None:
     pattern = zn.parse({"segments": [{"start": 100, "end": 0.0, "color": "red"}]})
-    assert pattern.form == SegmentsForm((Segment(Fraction(100), Fraction(0), RED, 0),))
+    assert pattern._form == SegmentsForm((Segment(Fraction(100), Fraction(0), RED, 0),))
 
 
 def test_segment_color_errors() -> None:

@@ -1,7 +1,8 @@
 # API reference
 
-The public API is `ZoneNotation`, `Pattern`, `Zones`, `Preview`, the three
-color types and the errors. Everything is importable from `led_zone_notation`.
+The public API is `ZoneNotation`, `Pattern`, `Zones`, `Preview`,
+`ColorOptions`, the three color types and the errors. Everything is importable
+from `led_zone_notation`, and every object it returns is immutable.
 
 ## Typical use
 
@@ -78,11 +79,30 @@ Draw zones as an SVG or PNG with `render`. See
     options:
       heading_level: 3
 
+## ColorOptions
+
+`ZoneNotation.options` and `Pattern.options` are a `ColorOptions`. You don't
+need to make one: pass the options to `ZoneNotation` by name, and it checks
+them.
+
+```python
+>>> from led_zone_notation import ColorOptions
+>>> ZoneNotation(white_kelvin=3000).options == ColorOptions(white_kelvin=3000)
+True
+
+```
+
+::: led_zone_notation.ColorOptions
+    options:
+      heading_level: 3
+
 ## Pattern
 
 ::: led_zone_notation.Pattern
     options:
       heading_level: 3
+      # Its constructor is private: make a pattern with ZoneNotation.parse.
+      show_signature: false
 
 ## Zones
 

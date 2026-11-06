@@ -1,6 +1,7 @@
 """A device-neutral notation for the colors across the zones of LED strips."""
 
 from led_zone_notation.colors import HSBK, RGB, XY
+from led_zone_notation.colors.inputs import ColorOptions
 from led_zone_notation.errors import (
     ColorError,
     FitError,
@@ -20,6 +21,7 @@ __all__ = [
     "RGB",
     "XY",
     "ColorError",
+    "ColorOptions",
     "FitError",
     "NotationError",
     "Pattern",

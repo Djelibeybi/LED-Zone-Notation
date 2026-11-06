@@ -13,6 +13,7 @@ from led_zone_notation import (
     NotationError,
     Preview,
     ZoneNotation,
+    ZoneNotationError,
 )
 from led_zone_notation.colors.convert import delta_e_2000, to_lab
 from led_zone_notation.colors.types import RGBf
@@ -258,3 +259,66 @@ def test_a_random_matrix_describes_quickly() -> None:
     prev = zn.describe(zones, dimensions="32x32")
     assert time.monotonic() - started < 1.0
     assert len(prev.palette) <= 62
+
+
+def test_zones_carry_their_own_dimensions() -> None:
+    zones = zn.parse({"colors": ["red", "blue", "lime", "red"]}).output(
+        dimensions="2x2"
+    )
+    assert zn.describe(zones) == zn.describe(zones, dimensions="2x2")
+    assert zn.describe(zones, dimensions=(2, 2)).pixels == ("RB", "GR")
+    assert zn.render(zones) == zn.render(zones, dimensions="2x2")
+
+
+@pytest.mark.parametrize("dimensions", ["4x1", "1x4", (2, 1)])
+def test_dimensions_must_match_a_zones(dimensions: Any) -> None:
+    zones = zn.parse({"colors": ["red", "blue", "lime", "red"]}).output(
+        dimensions="2x2"
+    )
+    with pytest.raises(ValueError, match="don't match") as info:
+        zn.describe(zones, dimensions=dimensions)
+    assert not isinstance(info.value, ZoneNotationError)
+    with pytest.raises(ValueError, match="don't match"):
+        zn.render(zones, dimensions=dimensions)
+
+
+def test_bad_dimensions_with_a_zones_are_still_notation_errors() -> None:
+    zones = zn.parse({"colors": ["red"]}).output(dimensions="1x1")
+    with pytest.raises(NotationError):
+        zn.describe(zones, dimensions="0x1")
+
+
+def test_a_sequence_needs_dimensions() -> None:
+    with pytest.raises(ValueError, match="dimensions is required"):
+        zn.describe(["red"])
+    with pytest.raises(ValueError, match="dimensions is required"):
+        zn.render(["red"])
+
+
+def test_preview_is_immutable_and_unhashable() -> None:
+    prev = zn.describe(["red", None], dimensions="2x1")
+    with pytest.raises(TypeError):
+        prev.palette["R"] = "#000000"  # type: ignore[index]
+    value: Any = prev.palette["R"]
+    with pytest.raises(TypeError):
+        value["hue"] = 120
+    with pytest.raises(AttributeError):
+        prev.pixels = ("B",)  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        hash(prev)
+    assert prev == zn.describe(["red", None], dimensions="2x1")
+    plain = prev.to_dict()
+    palette: Any = plain["palette"]
+    assert type(palette) is dict and type(palette["R"]) is dict
+    palette["R"]["hue"] = 120
+    assert prev.palette["R"] != palette["R"]
+    assert prev.to_dict() != plain
+
+
+def test_preview_copies_what_it_is_given() -> None:
+    color = {"hue": 0.0}
+    given = {"R": color}
+    prev = Preview("1.0", ("R",), given)
+    given["B"] = "#0000ff"
+    color["hue"] = 120.0
+    assert dict(prev.palette) == {"R": {"hue": 0.0}}

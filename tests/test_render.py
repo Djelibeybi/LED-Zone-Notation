@@ -6,12 +6,13 @@ import subprocess
 import sys
 import time
 import zlib
+from typing import Any
 from xml.etree import ElementTree as ET
 
 import pytest
 
 from led_zone_notation import ZoneNotation
-from led_zone_notation.preview import image
+from led_zone_notation.preview import image, text
 
 zn = ZoneNotation("hsbk")
 colors = ["red", None, "blue"]
@@ -299,3 +300,32 @@ def test_legend_does_not_overlap_the_dots_and_wide_values_fit() -> None:
     assert float(legend[0].get("y", 0)) - 12 > float(dot.get("cy", 0)) + 6
     longest = max(len(t.text or "") for t in legend)
     assert 10 + 16 + longest * 12 * 0.6 + 10 <= width
+
+
+def test_annotated_render_checks_and_converts_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    working = text._working  # pyright: ignore[reportPrivateUsage]
+    choice = text.check_choice
+
+    def count_working(*args: Any) -> Any:
+        calls.append("zone")
+        return working(*args)
+
+    def count_choice(*args: Any) -> None:
+        calls.append(f"choice {args[0]}")
+        choice(*args)
+
+    monkeypatch.setattr(text, "_working", count_working)
+    monkeypatch.setattr(text, "check_choice", count_choice)
+    monkeypatch.setattr(image, "check_choice", count_choice)
+    zn.render(["red", None, "blue"], dimensions="3x1", annotate=True)
+    assert sorted(calls) == [
+        "choice color_type",
+        "choice image",
+        "choice layout",
+        "zone",
+        "zone",
+        "zone",
+    ]

@@ -30,7 +30,7 @@ Here is the same pattern in Python, and the text preview of its zones:
 >>> preview = pattern.describe(dimensions="8x2", color_type="rgb")
 >>> preview.pixels
 ('R~~~~~~B', 'RG??B---')
->>> preview.palette
+>>> dict(preview.palette)
 {'R': '#ff0000', 'B': '#0000ff', 'G': '#00ff00'}
 
 ```
@@ -46,15 +46,27 @@ row-major order. Each color is any [color input](colors/inputs.md), an
 
 ```
 
+A list needs `dimensions`. A `Zones` carries its own, so `dimensions` is
+optional with one; if you give them anyway, they must match the zones, or
+`describe` raises `ValueError`:
+
+```python
+>>> zones = zn.parse({"colors": ["red", "blue"]}).output(dimensions="2x1")
+>>> zn.describe(zones).pixels
+('RB',)
+
+```
+
 `Pattern.describe(dimensions=...)` is the same as describing
 `pattern.output(dimensions=...)`.
 
 The preview writes one character per zone, so parsing it back at the same
 dimensions gives every gap exactly its own length. `preview.to_dict()` is a
 request that `parse` reads, and it carries `notation_version`. The palette
-values are in `color_type`: HSBK dicts, `"#rrggbb"` strings for RGB, or CIE
-dicts. The default is the working model. The same zones always give the same
-preview.
+values are in `color_type`: HSBK mappings, `"#rrggbb"` strings for RGB, or CIE
+mappings. The default is the working model. A preview is immutable: its
+`palette` and the mappings in it are read-only, and `to_dict()` returns plain
+dicts. The same zones always give the same preview.
 
 ### How zones become characters
 
@@ -124,8 +136,8 @@ letter colors fit, only identical colors share a key, so two near-identical
 colors keep their own keys:
 
 ```python
->>> zn.describe(["red", "blue", {"hue": 0.5, "saturation": 100}],
-...             dimensions="3x1", color_type="rgb").palette
+>>> dict(zn.describe(["red", "blue", {"hue": 0.5, "saturation": 100}],
+...                  dimensions="3x1", color_type="rgb").palette)
 {'R': '#ff0000', 'B': '#0000ff', 'r': '#ff0200'}
 
 ```
@@ -195,7 +207,9 @@ Errors:
 - `invalid_dimensions`: the dimensions aren't valid.
 - A color in the list that isn't valid raises a `ColorError`, with `field`
   set to `colors` and `column` set to its index.
-- A bad `layout` or `color_type` raises a plain `ValueError`.
+- A bad `layout` or `color_type` raises a plain `ValueError`, as do a `str`
+  for the zones, a list without `dimensions`, and `dimensions` that don't
+  match a `Zones`.
 
 ## Image previews
 

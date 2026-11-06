@@ -4,7 +4,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Final, Literal, cast, overload
 
-from led_zone_notation.colors.inputs import ColorOptions
+from led_zone_notation.colors.inputs import KELVIN_MAX, KELVIN_MIN, ColorOptions
 from led_zone_notation.dimensions import Layout
 from led_zone_notation.errors import (
     NotationError,
@@ -31,8 +31,6 @@ _VERSION = re.compile(r"([0-9]{1,9})\.([0-9]{1,9})")
 _FIELDS = ("pixels", "palette", "colors", "gradient", "segments", "notation_version")
 _FORMS = ("pixels", "colors", "gradient", "segments")
 
-_KELVIN_MIN = 1000
-_KELVIN_MAX = 10000
 # Below this, the kelvin white for RGB white has a zero channel (SPEC.md 8.2).
 _RGB_WHITE_KELVIN_MIN = 1904
 
@@ -62,9 +60,9 @@ def _check_option(name: str, value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         msg = f"{name} must be a whole number of kelvin, not {shown(value)}"
         raise ValueError(msg)
-    low = _RGB_WHITE_KELVIN_MIN if name == "rgb_white_kelvin" else _KELVIN_MIN
-    if not low <= value <= _KELVIN_MAX:
-        msg = f"{name} must be from {low} to {_KELVIN_MAX} kelvin, not {value}"
+    low = _RGB_WHITE_KELVIN_MIN if name == "rgb_white_kelvin" else KELVIN_MIN
+    if not low <= value <= KELVIN_MAX:
+        msg = f"{name} must be from {low} to {KELVIN_MAX} kelvin, not {value}"
         raise ValueError(msg)
     return value
 
@@ -150,10 +148,7 @@ class ZoneNotation:
             `ZoneNotationError`.
     """
 
-    __slots__ = ("color_type", "options")
-
-    color_type: Literal["hsbk", "rgb"]
-    options: ColorOptions
+    __slots__ = ("_color_type", "_options")
 
     def __init__(
         self,
@@ -168,16 +163,26 @@ class ZoneNotation:
         if given not in ("hsbk", "rgb"):
             msg = f"color_type must be 'hsbk' or 'rgb', not {shown(given)}"
             raise ValueError(msg)
-        self.color_type = color_type
+        self._color_type: Literal["hsbk", "rgb"] = color_type
         options: dict[str, object] = {
             "rgb_white_kelvin": rgb_white_kelvin,
             "white_kelvin": white_kelvin,
             "cold_white_kelvin": cold_white_kelvin,
             "warm_white_kelvin": warm_white_kelvin,
         }
-        self.options = ColorOptions(
+        self._options = ColorOptions(
             **{name: _check_option(name, value) for name, value in options.items()}
         )
+
+    @property
+    def color_type(self) -> Literal["hsbk", "rgb"]:
+        """The working model, `"hsbk"` or `"rgb"`. Read-only."""
+        return self._color_type
+
+    @property
+    def options(self) -> ColorOptions:
+        """The checked model options, as an immutable `ColorOptions`."""
+        return self._options
 
     def __repr__(self) -> str:
         return f"ZoneNotation({self.color_type!r}, options={self.options!r})"
@@ -213,7 +218,7 @@ class ZoneNotation:
         self,
         zones: Zones | Sequence[object | None],
         *,
-        dimensions: str | tuple[int, int],
+        dimensions: str | tuple[int, int] | None = None,
         layout: Layout = "linear",
         color_type: ColorType | None = None,
     ) -> Preview:
@@ -233,7 +238,9 @@ class ZoneNotation:
             zones: A `Zones`, or one color per zone in row-major order. Each
                 is any color input, an `HSBK`, `RGB` or `XY`, `"turn_off"`,
                 or `None` (or `"use_current"`) to leave it as it is.
-            dimensions: `"WxH"` or a `(width, height)` pair.
+            dimensions: `"WxH"` or a `(width, height)` pair. Optional for a
+                `Zones`, which carries its own; given with one, they must
+                match it.
             layout: `"linear"` or `"loop"`. Fades are not looked for across
                 the seam, so the preview is the same for both.
             color_type: The color type of the palette values: `"hsbk"`
@@ -248,7 +255,9 @@ class ZoneNotation:
             FitError: `wrong_color_count`, when the number of zones is not
                 width × height.
             ColorError: A color in the sequence is invalid.
-            ValueError: `layout` or `color_type` is not one of its choices.
+            ValueError: `layout` or `color_type` is not one of its choices,
+                `zones` is a `str`, `dimensions` is missing for a sequence, or
+                `dimensions` don't match a `Zones`.
         """
         return describe(
             zones,
@@ -265,7 +274,7 @@ class ZoneNotation:
         self,
         zones: Zones | Sequence[object | None],
         *,
-        dimensions: str | tuple[int, int],
+        dimensions: str | tuple[int, int] | None = None,
         layout: Layout = "linear",
         image: Literal["svg"] = "svg",
         annotate: bool = False,
@@ -277,7 +286,7 @@ class ZoneNotation:
         self,
         zones: Zones | Sequence[object | None],
         *,
-        dimensions: str | tuple[int, int],
+        dimensions: str | tuple[int, int] | None = None,
         layout: Layout = "linear",
         image: Literal["png"],
         annotate: Literal[False] = False,
@@ -288,7 +297,7 @@ class ZoneNotation:
         self,
         zones: Zones | Sequence[object | None],
         *,
-        dimensions: str | tuple[int, int],
+        dimensions: str | tuple[int, int] | None = None,
         layout: Layout = "linear",
         image: Literal["svg", "png"] = "svg",
         annotate: bool = False,
@@ -307,7 +316,8 @@ class ZoneNotation:
         Args:
             zones: A `Zones`, or one color per zone in row-major order, as for
                 `describe`.
-            dimensions: `"WxH"` or a `(width, height)` pair.
+            dimensions: `"WxH"` or a `(width, height)` pair, as for
+                `describe`.
             layout: `"linear"` or `"loop"`.
             image: `"svg"` (text) or `"png"` (bytes, plain dots only).
             annotate: SVG only. Write each row's `pixels` under it, one
@@ -326,7 +336,8 @@ class ZoneNotation:
                 width × height.
             ColorError: A color in the sequence is invalid.
             ValueError: `layout`, `image` or `color_type` is not one of its
-                choices, or `annotate` is set with `image="png"`.
+                choices, `annotate` is set with `image="png"`, or `zones` or
+                `dimensions` are wrong as for `describe`.
         """
         return render_image(
             zones,

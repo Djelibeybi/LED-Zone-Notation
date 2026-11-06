@@ -28,13 +28,16 @@ _SPLIT = re.compile(f"[{_SPACE}]+")
 _ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 
 _DEFAULT_KELVIN = 3500
-_KELVIN_MIN = 1000
-_KELVIN_MAX = 10000
+KELVIN_MIN = 1000  # the kelvin range of colors and model options
+KELVIN_MAX = 10000
 
 
 @dataclass(frozen=True, slots=True)
 class ColorOptions:
     """Model options that decide how white and RGB-space colors convert.
+
+    Immutable. A `ZoneNotation` checks its options and keeps them here, as
+    `ZoneNotation.options`, and every `Pattern` it parses carries them.
 
     Attributes:
         rgb_white_kelvin: The kelvin that RGB white (255, 255, 255) stands for.
@@ -107,7 +110,7 @@ def _number(
 
 
 def _kelvin(value: object, where: _Where, component: str) -> int:
-    return int(_number(value, where, component, _KELVIN_MIN, _KELVIN_MAX, whole=True))
+    return int(_number(value, where, component, KELVIN_MIN, KELVIN_MAX, whole=True))
 
 
 def _channel(value: object, where: _Where, component: str) -> float:
