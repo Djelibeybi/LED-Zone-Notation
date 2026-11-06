@@ -1,0 +1,134 @@
+[project]
+site_name = "LED Zone Notation"
+site_description = "A device-neutral notation for the colors across the zones of LED strips and matrices"
+site_author = "Avi Miller <me@dje.li>"
+site_url = "https://djelibeybi.github.io/LED-Zone-Notation/"
+repo_name = "Djelibeybi/LED-Zone-Notation"
+repo_url = "https://github.com/Djelibeybi/LED-Zone-Notation"
+edit_uri = "edit/main/docs/site/"
+docs_dir = "docs/site"
+copyright = "Copyright &copy; 2026 Avi Miller"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Tutorial" = "tutorial.md" },
+  { "Notation" = [
+    { "Forms" = "notation/forms.md" },
+    { "Operators" = "notation/operators.md" },
+    { "Fitting" = "notation/fitting.md" },
+    { "Loops" = "notation/loops.md" },
+  ] },
+  { "Colors" = [
+    { "Input forms" = "colors/inputs.md" },
+    { "Models and conversions" = "colors/models.md" },
+  ] },
+  { "Previews" = "previews.md" },
+  { "Errors" = "errors.md" },
+  { "API reference" = "api.md" },
+  { "Specification" = "spec.md" },
+  { "Changelog" = "changelog.md" },
+]
+
+[project.theme]
+name = "material"
+features = [
+  "navigation.tracking",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.sections",
+  "navigation.path",
+  "navigation.indexes",
+  "navigation.top",
+  "toc.follow",
+  "search.suggest",
+  "search.highlight",
+  "content.code.copy",
+  "content.code.annotate",
+  "content.tabs.link",
+]
+
+[project.theme.icon]
+repo = "fontawesome/brands/github"
+logo = "material/lightbulb"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "indigo"
+accent = "blue"
+toggle.icon = "material/brightness-7"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "indigo"
+accent = "blue"
+toggle.icon = "material/brightness-4"
+toggle.name = "Switch to light mode"
+
+[project.plugins.search]
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+inventories = ["https://docs.python.org/3/objects.inv"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_options = { ignore_init_summary = true }
+docstring_style = "google"
+docstring_section_style = "spacy"
+show_root_heading = true
+show_root_full_path = false
+show_root_members_full_path = false
+show_object_full_path = false
+show_category_heading = true
+heading_level = 2
+show_signature = true
+show_signature_annotations = true
+separate_signature = true
+signature_crossrefs = true
+members_order = "source"
+group_by_category = true
+show_if_no_docstring = false
+show_docstring_attributes = true
+show_docstring_functions = true
+show_docstring_classes = true
+show_docstring_modules = true
+show_source = true
+show_bases = true
+show_inheritance_diagram = false
+merge_init_into_class = true
+show_labels = true
+annotations_path = "brief"
+line_length = 80
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+summary = true
+
+[project.markdown_extensions]
+admonition = {}
+"pymdownx.details" = {}
+"pymdownx.superfences".custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+"pymdownx.highlight" = { anchor_linenums = true, line_spans = "__span", pygments_lang_class = true }
+"pymdownx.inlinehilite" = {}
+"pymdownx.snippets" = { check_paths = true, base_path = ["."] }
+"pymdownx.tabbed" = { alternate_style = true }
+"pymdownx.tasklist" = { custom_checkbox = true }
+attr_list = {}
+md_in_html = {}
+tables = {}
+footnotes = {}
+def_list = {}
+"pymdownx.emoji" = { emoji_index = "zensical.extensions.emoji.twemoji", emoji_generator = "zensical.extensions.emoji.to_svg" }
+"pymdownx.critic" = {}
+"pymdownx.caret" = {}
+"pymdownx.keys" = {}
+"pymdownx.mark" = {}
+"pymdownx.tilde" = {}
+toc = { permalink = true, toc_depth = 3 }
+
+[project.extra]
+social = [
+  { icon = "fontawesome/brands/github", link = "https://github.com/Djelibeybi/LED-Zone-Notation" },
+  { icon = "fontawesome/brands/python", link = "https://pypi.org/project/led-zone-notation/" },
+]

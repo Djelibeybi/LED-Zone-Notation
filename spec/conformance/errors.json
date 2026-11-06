@@ -1,0 +1,57 @@
+{
+  "notation_version": "1.0",
+  "cases": [
+    {
+      "name": "row-too-short",
+      "description": "A//B// has four fixed zones and no gap, so 5 zones is too many",
+      "input": {
+        "data": {"pixels": ["A//B//"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_short", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "row-too-long",
+      "description": "ABC needs three zones but the row has two",
+      "input": {
+        "data": {"pixels": ["ABC"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "2x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_long", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "unknown-key",
+      "description": "X in AXB is not a palette key",
+      "input": {
+        "data": {"pixels": ["AXB"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_palette_key", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "two-forms",
+      "description": "A request with both colors and gradient holds two forms",
+      "input": {
+        "data": {"colors": ["#ff0000"], "gradient": ["#ff0000", "#0000ff"]},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "multiple_forms", "field": null, "row": null, "column": null}}
+    }
+  ]
+}

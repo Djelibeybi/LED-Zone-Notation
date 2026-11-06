@@ -1,0 +1,374 @@
+{
+  "notation_version": "1.0",
+  "cases": [
+    {
+      "name": "loop-seam-blend",
+      "description": "~R~~G~~B~ on a 9-zone loop: the seam gap blends B to R across the seam, 1/3 at the end and 2/3 at the start",
+      "input": {
+        "data": {
+          "pixels": ["~R~~G~~B~"],
+          "palette": {
+            "R": {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "G": {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "B": {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          }
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "9x1",
+        "layout": "loop",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 320, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 40, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 80, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 160, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 200, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 280, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "loop-leading-dash",
+      "description": "-R--B on a 5-zone loop: the leading dash repeats the last letter; gaps of weight 1 and 2 share 3 zones as 1 and 2",
+      "input": {
+        "data": {
+          "pixels": ["-R--B"],
+          "palette": {
+            "R": {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "G": {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "B": {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          }
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "loop",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "gradient-linear",
+      "description": "R, G, B on 5 linear zones lands the first and last zones on the first and last stops",
+      "input": {
+        "data": {
+          "gradient": [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 60, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 180, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "gradient-loop",
+      "description": "R, G, B on a 6-zone loop spreads the stops round the ring and blends B back to R",
+      "input": {
+        "data": {
+          "gradient": [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "6x1",
+        "layout": "loop",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 60, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 180, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 300, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "gradient-every-row",
+      "description": "A gradient gives every row of a matrix the same colors",
+      "input": {
+        "data": {
+          "gradient": [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "3x2",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ],
+          [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "gradient-width-one",
+      "description": "A width-1 linear gradient takes the first stop",
+      "input": {
+        "data": {
+          "gradient": [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {"rows": [[{"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500}]]}
+    },
+    {
+      "name": "segments-overlap",
+      "description": "Later segments win where they overlap; columns outside every segment are turn_off",
+      "input": {
+        "data": {
+          "segments": [
+            {"start": 0, "end": 30, "hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {
+              "start": 20,
+              "end": 50,
+              "hue": 240,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "10x1",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "segments-wrap-loop",
+      "description": "On a loop, start 90 and end 10 wraps across the seam",
+      "input": {
+        "data": {
+          "segments": [
+            {
+              "start": 90,
+              "end": 10,
+              "hue": 120,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "10x1",
+        "layout": "loop",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "segments-wrap-linear",
+      "description": "On a linear layout, a segment with start > end is invalid",
+      "input": {
+        "data": {
+          "segments": [
+            {
+              "start": 90,
+              "end": 10,
+              "hue": 120,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "10x1",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
+    },
+    {
+      "name": "colors-count",
+      "description": "colors fills zones in row-major order; use_current is null and turn_off is black",
+      "input": {
+        "data": {
+          "colors": [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "use_current",
+            "turn_off",
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "2x2",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [{"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500}, null],
+          [
+            {"hue": 0, "saturation": 0, "brightness": 0, "kelvin": 3500},
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        ]
+      }
+    },
+    {
+      "name": "colors-wrong-count",
+      "description": "Four colors on three zones is the wrong count",
+      "input": {
+        "data": {
+          "colors": [
+            {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "use_current",
+            "turn_off",
+            {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {"error": {"code": "wrong_color_count", "field": "colors", "row": null, "column": null}}
+    },
+    {
+      "name": "loop-width-one-blend",
+      "description": "R~ on a 1-zone loop: the seam gap gets zero zones",
+      "input": {
+        "data": {
+          "pixels": ["R~"],
+          "palette": {
+            "R": {"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "G": {"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500},
+            "B": {"hue": 240, "saturation": 100, "brightness": 100, "kelvin": 3500}
+          }
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "loop",
+        "output_color_type": "hsbk"
+      },
+      "expect": {"rows": [[{"hue": 0, "saturation": 100, "brightness": 100, "kelvin": 3500}]]}
+    },
+    {
+      "name": "segment-width-one",
+      "description": "A 0 to 100 segment on one zone covers its midpoint",
+      "input": {
+        "data": {
+          "segments": [
+            {
+              "start": 0,
+              "end": 100,
+              "hue": 120,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_type": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {"rows": [[{"hue": 120, "saturation": 100, "brightness": 100, "kelvin": 3500}]]}
+    }
+  ]
+}

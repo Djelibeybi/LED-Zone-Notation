@@ -71,7 +71,7 @@ pyrightconfig.json
 
 # Documentation
 docs/_build/
-site/
+/site/
 
 # Build artifacts
 *.prof
