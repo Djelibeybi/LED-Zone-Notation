@@ -1,10 +1,10 @@
 # Loops
 
-Some lights have no ends. Each row of a ring light is a ring, and each row of
-a lamp shaped like a cylinder is a band round it: the last zone sits right
-next to the first. Fit a pattern to these lights with the **`loop`** layout, so that the
-join between the last zone and the first, the **seam**, gets the same care as
-every other part of the row. The normative rules are in
+Some lights have no ends. Each row of a Mirror ring light is a ring, and each
+row of a lantern is a band round a cylinder: the last zone sits right next to
+the first. Fit a pattern to these lights with the **`loop`** layout, so that
+the join between the last zone and the first, the **seam**, gets the same care
+as every other part of the row. The normative rules are in
 [SPEC.md section 5](../spec.md).
 
 Use `linear` for strips, where the ends are far apart, and `loop` for rings
@@ -91,9 +91,11 @@ On a linear layout, every one of these rows is `seam_gap_on_linear` instead.
 ```
 
 On a loop, the stops are spread evenly round the ring, and the last stop
-blends back into the first. On a ring of 6 zones this is red, then the hues
+blends back into the first. The example works in HSBK, so the blends step
+through hues. On a ring of 6 zones this is red, then the hues
 60, 120, 180, 240 and 300: red to lime to blue, and back towards red. A
-lantern band painted this way has no hard edge where its ends meet.
+lantern band, or a Mirror ring, painted this way has no hard edge where its
+ends meet.
 
 ![A ring of 6 zones painted with the gradient](../examples/loop-gradient.svg)
 

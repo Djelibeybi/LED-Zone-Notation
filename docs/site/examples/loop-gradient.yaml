@@ -1,7 +1,7 @@
 # On a ring the gradient runs back towards its first stop.
 dimensions: 6x1
 layout: loop
-color_type: rgb
+color_type: hsbk
 data:
   # --8<-- [start:request]
   gradient: [red, lime, blue]

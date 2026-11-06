@@ -81,8 +81,8 @@ below means within ΔE 1.0. Each row is read from left to right, from an
 
 ### Fades out of `turn_off`
 
-A fade that starts or ends on `turn_off` reads back as plain letters, not as
-`~`:
+A fade that starts or ends on `turn_off` doesn't read back as one `~` gap. The
+black sits outside the fade, and the first step after it gets its own letter:
 
 ```yaml
 --8<-- "docs/site/examples/turn-off-fade.yaml:request"
@@ -104,7 +104,15 @@ as a concrete color, `K`, and a concrete black blends by the normal rules, not
 the `turn_off` blend. Blending black to red the normal way also changes
 saturation, so it isn't the dimmed red the zones show. The preview therefore
 can't start a fade at `K`: it writes `K`, then a fade from the first dimmed
-red (`R`) to the full red (`r`).
+red (`R`) to the full red (`r`). A fade that ends on `turn_off` mirrors this, with the black last:
+
+```python
+>>> faded = zn.parse({"pixels": ["R~~~~K"],
+...                   "palette": {"R": "red", "K": "turn_off"}})
+>>> faded.describe(dimensions="6x1").pixels
+('R~~~rK',)
+
+```
 
 ### Merging letter colors
 

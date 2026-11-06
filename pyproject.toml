@@ -61,9 +61,9 @@ ignore = []
 
 [tool.pyright]
 typeCheckingMode = "standard"
-strict = ["src"]
+strict = ["src", "scripts"]
 pythonVersion = "3.11"
-include = ["src"]
+include = ["src", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "docs/site"]

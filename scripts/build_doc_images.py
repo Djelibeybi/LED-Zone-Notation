@@ -21,19 +21,27 @@ EXAMPLES = Path(__file__).resolve().parent.parent / "docs" / "site" / "examples"
 
 def render_example(path: Path) -> str:
     """Return the annotated SVG for one example file."""
-    example = yaml.safe_load(path.read_text(encoding="utf-8"))
-    pattern = ZoneNotation(example["color_type"]).parse(example["data"])
-    return pattern.render(
-        dimensions=example["dimensions"],
-        layout=example.get("layout", "linear"),
-        annotate=True,
-    )
+    try:
+        example = yaml.safe_load(path.read_text(encoding="utf-8"))
+        pattern = ZoneNotation(example["color_type"]).parse(example["data"])
+        return pattern.render(
+            dimensions=example["dimensions"],
+            layout=example.get("layout", "linear"),
+            annotate=True,
+        )
+    except Exception as error:
+        raise RuntimeError(f"{path.name}: {error}") from error
 
 
 def build(directory: Path = EXAMPLES) -> list[Path]:
     """Write an SVG beside every example in `directory`, and return them."""
+    sources = sorted(directory.glob("*.yaml"))
+    wanted = {path.with_suffix(".svg") for path in sources}
+    for stale in directory.glob("*.svg"):
+        if stale not in wanted:
+            stale.unlink()
     written: list[Path] = []
-    for path in sorted(directory.glob("*.yaml")):
+    for path in sources:
         target = path.with_suffix(".svg")
         target.write_text(render_example(path), encoding="utf-8")
         written.append(target)

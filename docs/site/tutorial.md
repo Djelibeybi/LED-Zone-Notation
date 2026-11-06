@@ -151,7 +151,10 @@ the height, or the pattern is `row_count_mismatch`.
 
 A bigger matrix works the same way. This is the Tile, an `8x4` light, painted
 as a Halloween scene in purple and orange. Its palette values are HSBK dicts,
-and the `~` makes a fade across the second row:
+which give a color as hue (0 to 360), saturation and brightness (both 0 to
+100) and an optional kelvin for white balance; see
+[Models and conversions](colors/models.md). The `~` makes a fade across the
+second row:
 
 ```yaml
 --8<-- "docs/site/examples/tile.yaml:request"

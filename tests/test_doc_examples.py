@@ -58,8 +58,10 @@ def test_every_example_is_used_and_every_embed_exists() -> None:
     shown = set(re.findall(r"examples/([a-z0-9-]+)\.svg", text))
     names = {p.stem for p in EXAMPLES.glob("*.yaml")}
     assert used <= names and shown <= names
-    # Some examples only re-fit a request shown by another one.
-    assert used <= shown == names
+    assert shown == names
+    # These only re-fit a request that a sibling example already shows.
+    image_only = {"repeat-narrow", "tie-none"}
+    assert names - used == image_only
 
 
 @pytest.mark.parametrize("path", sorted(EXAMPLES.glob("*.yaml")), ids=lambda p: p.stem)

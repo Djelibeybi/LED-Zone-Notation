@@ -77,8 +77,9 @@ whose value is `use_current` behaves exactly like `?`.
 
 One color per zone, in zone order: row 0 from left to right, then row 1, and
 so on. The number of colors must equal the number of zones, which is checked
-when the pattern is fitted (`wrong_color_count`). `use_current` leaves its
-zone as it is.
+when the pattern is fitted (`wrong_color_count`). `use_current` is a
+special value rather than a color: it leaves its zone as it is, the same as
+`?` in `pixels`.
 
 ## `gradient`
 

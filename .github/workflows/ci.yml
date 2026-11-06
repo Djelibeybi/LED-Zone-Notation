@@ -49,3 +49,14 @@ jobs:
           echo "::error::This PR changes src/ without touching docs/site/ or SPEC.md. Add docs or the no-docs label."
           exit 1
         fi
+
+  docs-build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      with:
+        python-version: "3.14"
+    - run: uv sync --frozen
+    - run: uv run scripts/build_doc_images.py
+    - run: uv run zensical build --strict
