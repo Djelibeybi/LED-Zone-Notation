@@ -1,0 +1,98 @@
+[project]
+name = "led-zone-notation"
+dynamic = ["version"]
+description = "A device-neutral notation for the colors across the zones of LED strips and matrices"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+license = "UPL-1.0"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Avi Miller", email = "me@dje.li"}
+]
+maintainers = [
+    {name = "Avi Miller", email = "me@dje.li"}
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed"
+]
+
+[project.urls]
+Homepage = "https://djelibeybi.github.io/LED-Zone-Notation/"
+Documentation = "https://djelibeybi.github.io/LED-Zone-Notation/"
+Source = "https://github.com/Djelibeybi/LED-Zone-Notation"
+Issues = "https://github.com/Djelibeybi/LED-Zone-Notation/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/led_zone_notation/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/led_zone_notation"]
+
+[tool.ruff]
+line-length = 88
+indent-width = 4
+target-version = "py311"
+# The plan and design hold illustrative snippets, not project code.
+extend-exclude = ["docs/superpowers"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "PLC0415"]
+ignore = []
+
+[tool.pyright]
+typeCheckingMode = "standard"
+strict = ["src"]
+pythonVersion = "3.11"
+include = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "docs/site"]
+pythonpath = ["src"]
+python_files = ["test_*.py"]
+addopts = "--cov=led_zone_notation --cov-report=term-missing --doctest-glob='*.md'"
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+exclude_lines = [
+    "pragma: no cover",
+    "@overload",
+    "if TYPE_CHECKING",
+    "raise NotImplementedError",
+    'if __name__ == "__main__":',
+    '^\s*\.\.\.$',
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.14",
+    "mkdocstrings-python>=2.0.10",
+    "prek>=0.5.10",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.4",
+    "zensical>=0.1.0",
+]

@@ -96,3 +96,7 @@ Thumbs.db
 # Local LLM configs
 .claude/settings.local.json
 .mcp.json
+
+# Scratch and generated files
+.scratch/
+docs/site/examples/*.svg
