@@ -167,8 +167,12 @@ character is read. The first check that fails is the error.
 - `-` MUST follow a letter, a fixed-width letter, `?`, a keep key or another
   `-`. A `-` that follows `~` is `dash_needs_zone`, at the `-`. When that
   `~` run starts the row, it is a seam gap, so this check is made at output
-  instead ([section 5.1](#51-pixels)). A `-` at column 0 is a seam gap (see
-  [section 5](#5-loops)), checked at output.
+  instead ([section 5.1](#51-pixels)). The rest of the row is still checked
+  at parse time, so a later error in it comes first, on either layout:
+  `~-~R` is `blend_needs_letters` at column 2, `~-/R` is
+  `slash_needs_letter` at column 2 and `~-*` is `stretch_before_star` at
+  column 2. A `-` at column 0 is a seam gap (see [section 5](#5-loops)),
+  checked at output.
 - `~` needs a letter on both sides. The character before a `~` run MUST be a
   letter or the last `/` of a fixed-width letter, and the character after it
   MUST be a letter. A `?` or a keep key on either side is `blend_beside_keep`,
@@ -196,8 +200,9 @@ each). Each gap is filled at output by [section 4](#4-fitting-a-row):
 
 ## 4. Fitting a row
 
-Fitting gives every row exactly `W` zones. It uses integer arithmetic only,
-so every reader gets the same layout.
+Fitting gives every row exactly `W` zones. It uses exact arithmetic only,
+integers and fractions with no floating point, so every reader gets the same
+layout.
 
 At output, the number of `pixels` rows MUST equal the height `H`, or it is
 `row_count_mismatch`. Rows are then fitted from top to bottom. For each row,
@@ -297,7 +302,10 @@ skipped: `-R?` repeats R, not leave as is.
 On a `linear` layout, a row that starts with `-` or `~`, or ends with `~`, is
 `seam_gap_on_linear` ([section 4](#4-fitting-a-row)), and none of the checks
 below are made. On a `loop`, the row is read as if its end joins its start.
-These checks are made at output, for each row, in this order:
+These checks apply only to a row that passed every parse-time check of
+[section 3.3](#33-rules). So `~?` stays `blend_beside_keep` at column 0, from
+parse time, even though it has no letter. The checks are made at output, for
+each row, in this order:
 
 1. A row that contains `~` but no letter at all, such as `~~` or `~-`, is
    `blend_needs_letters`, at column 0.

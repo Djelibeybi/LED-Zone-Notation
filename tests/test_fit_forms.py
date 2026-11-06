@@ -272,3 +272,18 @@ def test_colors_error_location() -> None:
         fit(pat, 2, 1, "loop")
     err = info.value
     assert (err.field, err.row, err.column) == ("colors", None, None)
+
+
+@pytest.mark.parametrize(
+    ("s", "code"),
+    [
+        ("~?", "blend_beside_keep"),
+        ("~-~R", "blend_needs_letters"),
+        ("~-/R", "slash_needs_letter"),
+        ("~-*", "stretch_before_star"),
+    ],
+)
+def test_parse_errors_come_before_seam_checks(s: str, code: str) -> None:
+    with pytest.raises(NotationError) as info:
+        zn.parse({"pixels": [s], "palette": PAL})
+    assert (info.value.code, info.value.column) == (code, 0 if s == "~?" else 2)

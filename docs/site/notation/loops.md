@@ -69,7 +69,9 @@ The leading `-` repeats the last **letter**, so a `?` after it is skipped:
 
 These are raised when the pattern is fitted to a loop, with `field` set to
 `pixels`. They are `NotationError`s, like `seam_gap_on_linear` on a linear
-layout. The checks are made in this order:
+layout. They apply only to a row that passed every check made when the request
+was parsed, so `~?` is still `blend_beside_keep` at column 0, from parsing,
+even though it has no letter. The checks are made in this order:
 
 | Code | Example | Why |
 |---|---|---|

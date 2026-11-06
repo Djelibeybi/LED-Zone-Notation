@@ -171,6 +171,32 @@
       "expect": {"error": {"code": "nothing_to_repeat", "field": "pixels", "row": 0, "column": 0}}
     },
     {
+      "name": "loop-leading-blend-into-keep-without-letters",
+      "description": "~? on a loop: the parse-time blend_beside_keep comes before the no-letter check",
+      "input": {
+        "data": {"pixels": ["~?"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "linear-later-parse-error-after-deferred-dash",
+      "description": "~-~R on a linear layout: the deferred - check waits, so the parse-time ~ after - wins",
+      "input": {
+        "data": {"pixels": ["~-~R"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
       "name": "request-not-a-mapping",
       "description": "A request that is an array is not a mapping",
       "input": {

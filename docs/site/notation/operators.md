@@ -6,9 +6,10 @@ of `-` or `~` is a **gap**: it stretches to fill the row when the pattern is
 fitted. The normative rules are in [SPEC.md section 3](../spec.md).
 
 Each row is checked when the request is parsed, and the first broken rule is
-the error. Checks that depend on the layout, around a seam gap, wait until the
-row is fitted: see [Loops](loops.md#loop-only-errors). Errors in a row have `field` set to `pixels`, `row` set to the row's
-index and `column` set to the character at fault, both counted from 0.
+the error. Checks that depend on the layout, around a seam gap, wait until
+the row is fitted: see [Loops](loops.md#loop-only-errors). Errors in a row
+have `field` set to `pixels`, `row` set to the row's index and `column` set
+to the character at fault, both counted from 0.
 
 | Character | Name | Meaning |
 |---|---|---|
