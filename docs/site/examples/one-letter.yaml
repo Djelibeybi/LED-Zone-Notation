@@ -1,0 +1,9 @@
+# One letter: a single zone.
+dimensions: 1x1
+layout: linear
+color_type: rgb
+data:
+  # --8<-- [start:request]
+  pixels: ["R"]
+  palette: {R: red}
+  # --8<-- [end:request]

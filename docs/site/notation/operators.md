@@ -8,8 +8,9 @@ fitted. The normative rules are in [SPEC.md section 3](../spec.md).
 Each row is checked when the request is parsed, and the first broken rule is
 the error. Checks that depend on the layout, around a seam gap, wait until
 the row is fitted: see [Loops](loops.md#loop-only-errors). Errors in a row
-have `field` set to `pixels`, `row` set to the row's index and `column` set
-to the character at fault, both counted from 0.
+have `field` set to `pixels` and `row` set to the row's index. All of them
+except `empty_row`, which is about the whole row, also have `column` set to
+the character at fault. Rows and columns are counted from 0.
 
 | Character | Name | Meaning |
 |---|---|---|
@@ -23,9 +24,10 @@ to the character at fault, both counted from 0.
 ## Letters
 
 ```yaml
-pixels: ["RGB"]
-palette: {R: red, G: lime, B: blue}
+--8<-- "docs/site/examples/letters.yaml:request"
 ```
+
+![Three zones: red, lime and blue](../examples/letters.svg)
 
 Each letter is one zone of its color, so this row is exactly three zones. A
 letter whose value is `turn_off` is a zone turned off, and a letter whose value
@@ -41,9 +43,10 @@ Errors:
 ## `/` fixed width
 
 ```yaml
-pixels: ["R//G/B"]
-palette: {R: red, G: lime, B: blue}
+--8<-- "docs/site/examples/fixed-width.yaml:request"
 ```
+
+![R//G/B on 4 zones](../examples/fixed-width.svg)
 
 A letter followed by n slashes is exactly n zones wide. This row is R, R, G,
 B: four zones, none of which stretch.
@@ -56,9 +59,10 @@ Errors:
 ## `-` repeat
 
 ```yaml
-pixels: ["R--B"]
-palette: {R: red, B: blue}
+--8<-- "docs/site/examples/repeat-stretch.yaml:request"
 ```
+
+![R--B on 6 zones](../examples/repeat-stretch.svg)
 
 A `-` gap repeats the zone before it and stretches to fill the row: the
 letter's color after a letter, or leave as is after `?`. On 6 zones this row
@@ -82,9 +86,10 @@ Errors:
 ## `~` blend
 
 ```yaml
-pixels: ["R~~~B"]
-palette: {R: red, B: blue}
+--8<-- "docs/site/examples/blend.yaml:request"
 ```
+
+![R~~~B on 5 zones](../examples/blend.svg)
 
 A `~` gap blends from the letter before it to the letter after it, and
 stretches to fill the row. R and B are their own zones either side of the
@@ -112,9 +117,10 @@ A `-`, `/` or `*` after a `~` run fails by that character's own rule.
 ## `*` repeat row
 
 ```yaml
-pixels: ["RG//*"]
-palette: {R: red, G: lime}
+--8<-- "docs/site/examples/repeat-row.yaml:request"
 ```
+
+![RG//* on 7 zones](../examples/repeat-row.svg)
 
 `*` repeats everything before it until the row is full, and cuts the last
 repeat short. On 7 zones this row is R, G, G, R, G, G, R.
@@ -130,9 +136,10 @@ Errors, checked in this order:
 ## `?` keep
 
 ```yaml
-pixels: ["R??B"]
-palette: {R: red, B: blue}
+--8<-- "docs/site/examples/keep-pair.yaml:request"
 ```
+
+![R??B on 4 zones: two zones left as they are](../examples/keep-pair.svg)
 
 `?` is one zone that the pattern leaves as it is. Its output is `null`
 (`None` in Python). A palette key whose value is `use_current` does the same.

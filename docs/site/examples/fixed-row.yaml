@@ -1,0 +1,9 @@
+# A row with no gaps fits only its own width.
+dimensions: 4x1
+layout: linear
+color_type: rgb
+data:
+  # --8<-- [start:request]
+  pixels: ["R//G//"]
+  palette: {R: red, G: lime}
+  # --8<-- [end:request]

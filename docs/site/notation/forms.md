@@ -7,19 +7,20 @@ exactly one **form**, which says how the colors are laid out:
 |---|---|---|
 | pixels | `pixels` and `palette` | Drawing the light as text, one string per row. |
 | colors | `colors` | Giving every zone its own color, in zone order. |
-| gradient | `gradient` | Spreading two or more colors evenly across each row. |
+| gradient | `gradient` | Spreading one or more colors evenly across each row. |
 | segments | `segments` | Painting spans of each row, given in percent. |
 
 A request may also carry `notation_version`. Any other top-level field is
-`unknown_field`. The normative rules are in
+`unknown_field`. Every error code in these pages is listed on the
+[Errors](../errors.md) page. The normative rules are in
 [SPEC.md section 2](../spec.md).
 
 ## Reading a request
 
-`ZoneNotation` is a reader configured with a working model, `hsbk` or `rgb`.
-Its `parse` method checks the request and converts every color into the
-working model. It doesn't need the dimensions of the light: those come later,
-when the pattern is fitted.
+`ZoneNotation` is a reader configured with a working model, `hsbk` or `rgb`
+(see [Models and conversions](../colors/models.md)). Its `parse` method checks
+the request and converts every color into the working model. It doesn't need
+the dimensions of the light: those come later, when the pattern is fitted.
 
 ```python
 >>> from led_zone_notation import ZoneNotation
@@ -45,13 +46,10 @@ once and fit it to many lights.
 ## `pixels` with `palette`
 
 ```yaml
-pixels:
-  - "R~~~G~~~B"
-palette:
-  R: red
-  G: lime
-  B: blue
+--8<-- "docs/site/examples/pixels-form.yaml:request"
 ```
+
+![R~~~G~~~B on 9 zones: red to lime to blue](../examples/pixels-form.svg)
 
 Each string in `pixels` is one row of the light, from the top. Each character
 is a palette key or an operator. See [Operators](operators.md) for what each
@@ -72,8 +70,10 @@ whose value is `use_current` behaves exactly like `?`.
 ## `colors`
 
 ```yaml
-colors: [red, red, use_current, blue]
+--8<-- "docs/site/examples/colors-keep.yaml:request"
 ```
+
+![Four zones: red, red, one left as it is, blue](../examples/colors-keep.svg)
 
 One color per zone, in zone order: row 0 from left to right, then row 1, and
 so on. The number of colors must equal the number of zones, which is checked
@@ -83,8 +83,10 @@ zone as it is.
 ## `gradient`
 
 ```yaml
-gradient: [red, yellow, blue]
+--8<-- "docs/site/examples/gradient-yellow.yaml:request"
 ```
+
+![A gradient from red through yellow to blue on 7 zones](../examples/gradient-yellow.svg)
 
 One or more stops, spread evenly across each row from left to right. An empty
 gradient is `empty_gradient`. A stop can be `turn_off`, but not
@@ -94,10 +96,10 @@ zone left as is with.
 ## `segments`
 
 ```yaml
-segments:
-  - {start: 0, end: 50, color: red}
-  - {start: 50, end: 100, hue: 240, saturation: 100}
+--8<-- "docs/site/examples/segments-mixed.yaml:request"
 ```
+
+![Two segments: two red zones, then two blue](../examples/segments-mixed.svg)
 
 Each segment covers a span of each row, in percent, and has a color in one of
 two shapes:
@@ -125,20 +127,24 @@ floating-point number, not one tenth.
 ## `notation_version`
 
 ```yaml
-notation_version: "1.0"
-gradient: [red, blue]
+--8<-- "docs/site/examples/version-form.yaml:request"
 ```
+
+![A red to blue gradient on 5 zones](../examples/version-form.svg)
 
 `notation_version` is optional. When it is absent, the request is version
 `"1.0"`. When it is present, it must be a string of the form
 `<major>.<minor>`, each part one or more digits, or it is
 `invalid_notation_version`.
 
-- A different major version is `unsupported_notation_version`.
-- A newer minor version, such as `"1.4"`, is accepted. Minor versions only add
-  to the notation, so a pattern that doesn't use the additions still works. If
-  it does use something this reader doesn't know, the error says that the
-  pattern declares a newer version than the reader supports.
+- A different major version, such as `"2.0"`, is `unsupported_notation_version`.
+  The error names both the declared version and the one the reader supports.
+- A newer minor version in the same major version, such as `"1.4"`, is
+  accepted. Minor versions only add to the notation, so a pattern that doesn't
+  use the additions still works. If it does use something this reader doesn't
+  know, it fails with the usual error for that mistake, and the message notes
+  that the pattern declares a newer minor version than the reader supports.
 
-The version is checked before the other fields, so the error for a pattern
-from a newer notation names the version first.
+The version is checked right after the request is known to be a mapping, and
+before any other field. A bad or unsupported version is therefore reported
+ahead of an unknown field or a mistake in a form.

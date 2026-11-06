@@ -1,0 +1,9 @@
+# A segment that wraps across the seam.
+dimensions: 10x1
+layout: loop
+color_type: rgb
+data:
+  # --8<-- [start:request]
+  segments:
+    - {start: 90, end: 10, color: lime}
+  # --8<-- [end:request]

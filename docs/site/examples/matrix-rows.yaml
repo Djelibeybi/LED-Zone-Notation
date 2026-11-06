@@ -1,0 +1,11 @@
+# Two rows, each fitted on its own.
+dimensions: 4x2
+layout: linear
+color_type: rgb
+data:
+  # --8<-- [start:request]
+  pixels:
+    - "R--B"
+    - "B--R"
+  palette: {R: red, B: blue}
+  # --8<-- [end:request]

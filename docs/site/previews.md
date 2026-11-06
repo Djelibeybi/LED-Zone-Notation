@@ -8,6 +8,18 @@ notation from zones you already know.
 
 ## Text preview
 
+Take this pattern, which is two rows on an `8x2` light:
+
+```yaml
+--8<-- "docs/site/examples/preview-matrix.yaml:request"
+```
+
+Its zones, drawn with their notation underneath (see [Annotating](#annotating)):
+
+![An 8x2 light with a red to blue fade above and a red, lime, blue row below](examples/preview-matrix.svg)
+
+Here is the same pattern in Python, and the text preview of its zones:
+
 ```python
 >>> from led_zone_notation import ZoneNotation
 >>> zn = ZoneNotation("hsbk")
@@ -66,6 +78,33 @@ below means within ΔE 1.0. Each row is read from left to right, from an
 - **Letters.** Any other zone is a letter.
 - **`turn_off`** is a letter for black: HSBK
   `{hue: 0, saturation: 0, brightness: 0, kelvin: 3500}`, or `#000000`.
+
+### Fades out of `turn_off`
+
+A fade that starts or ends on `turn_off` reads back as plain letters, not as
+`~`:
+
+```yaml
+--8<-- "docs/site/examples/turn-off-fade.yaml:request"
+```
+
+![K~~~~R on 6 zones: black, then red at 20, 40, 60 and 80 percent, then red](examples/turn-off-fade.svg)
+
+```python
+>>> faded = zn.parse({"pixels": ["K~~~~R"],
+...                   "palette": {"K": "turn_off", "R": "red"}})
+>>> faded.describe(dimensions="6x1").pixels
+('KR~~~r',)
+
+```
+
+In the pattern, the `turn_off` blend is special: it only changes brightness
+(see [Models and conversions](colors/models.md)). The preview writes the black
+as a concrete color, `K`, and a concrete black blends by the normal rules, not
+the `turn_off` blend. Blending black to red the normal way also changes
+saturation, so it isn't the dimmed red the zones show. The preview therefore
+can't start a fade at `K`: it writes `K`, then a fade from the first dimmed
+red (`R`) to the full red (`r`).
 
 ### Merging letter colors
 
@@ -166,12 +205,21 @@ True
 
 ```
 
+This is the picture, with `R?B` under the dots and the legend
+below:
+
+```yaml
+--8<-- "docs/site/examples/annotate-keep.yaml:request"
+```
+
+![Three zones: red, one left as it is, blue, with a legend](examples/annotate-keep.svg)
+
 The legend writes each value in `color_type`, so it reads like the YAML you
 would type: an HSBK dict (`{hue: 0, saturation: 100, brightness: 100, kelvin:
 6500}`), an RGB list (`[255, 0, 0]`) or a CIE dict. The default is the working
 model of the `ZoneNotation`. Named colors show `kelvin: 6500` in an HSBK
-legend, because that is the default `rgb_white_kelvin`. The image grows wider when a legend line is longer
-than the dots.
+legend, because that is the default `rgb_white_kelvin`. The image grows wider
+when a legend line is longer than the dots.
 
 ### Loops
 
@@ -179,6 +227,8 @@ With `layout="loop"` each row is a ring. The first zone is at the top and the
 others run clockwise. The ring is as wide as it needs to be for neighbours to
 be one cell apart, so a 120-zone loop is a big picture. With `annotate`, a
 ring's caption is its whole row of `pixels`, under the ring.
+
+![A ring of 9 zones: red, lime and blue, with a seam gap from blue back to red](examples/loop-seam.svg)
 
 ### PNG
 

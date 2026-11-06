@@ -1,8 +1,8 @@
 # Loops
 
-Some lights have no ends. Each row of a Mirror is a ring, and each row of a
-lantern is a band round a cylinder: the last zone sits right next to the
-first. Fit a pattern to these lights with the **`loop`** layout, so that the
+Some lights have no ends. Each row of a ring light is a ring, and each row of
+a lamp shaped like a cylinder is a band round it: the last zone sits right
+next to the first. Fit a pattern to these lights with the **`loop`** layout, so that the
 join between the last zone and the first, the **seam**, gets the same care as
 every other part of the row. The normative rules are in
 [SPEC.md section 5](../spec.md).
@@ -23,9 +23,10 @@ Together these runs are one **seam gap**: a blend from the row's last letter,
 round the seam, to its first letter.
 
 ```yaml
-pixels: ["~R~~G~~B~"]
-palette: {R: red, G: lime, B: blue}
+--8<-- "docs/site/examples/loop-seam.yaml:request"
 ```
+
+![A ring of 9 zones: red, lime and blue, with a seam gap from blue back to red](../examples/loop-seam.svg)
 
 This row has three gaps, each of weight 2: R to G, G to B, and the seam gap
 from B back to R, made of the trailing `~` (weight 1) and the leading `~`
@@ -52,15 +53,13 @@ On a loop, a row can also start with a `-` run. It repeats the row's last
 letter, which sits before it across the seam.
 
 ```yaml
-pixels: ["-R--B"]
-palette: {R: red, B: blue}
+--8<-- "docs/site/examples/loop-dash.yaml:request"
 ```
 
-On 5 zones the leading `-` (weight 1) gets 1 zone and `--` (weight 2) gets 2:
+On 5 zones the leading `-` (weight 1) gets 1 zone and `--` (weight 2) gets 2.
+The leading `-` repeats the blue that sits before it across the seam:
 
-```text
-B   R   R   R   B
-```
+![A ring of 5 zones: blue, red, red, red, blue](../examples/loop-dash.svg)
 
 The leading `-` repeats the last **letter**, so a `?` after it is skipped:
 `-R?` on 4 zones is R, R, R and one zone left as is.
@@ -88,7 +87,7 @@ On a linear layout, every one of these rows is `seam_gap_on_linear` instead.
 ## Loop gradients
 
 ```yaml
-gradient: [red, lime, blue]
+--8<-- "docs/site/examples/loop-gradient.yaml:request"
 ```
 
 On a loop, the stops are spread evenly round the ring, and the last stop
@@ -96,20 +95,25 @@ blends back into the first. On a ring of 6 zones this is red, then the hues
 60, 120, 180, 240 and 300: red to lime to blue, and back towards red. A
 lantern band painted this way has no hard edge where its ends meet.
 
+![A ring of 6 zones painted with the gradient](../examples/loop-gradient.svg)
+
 On a linear strip of 5 zones the same gradient ends on blue instead: the first
 stop is on the first zone and the last stop on the last.
+
+![A strip of 5 zones painted with the same gradient](../examples/gradient-form.svg)
 
 ## Wrapping segments
 
 ```yaml
-segments:
-  - {start: 90, end: 10, color: lime}
+--8<-- "docs/site/examples/loop-segments.yaml:request"
 ```
 
 A segment whose `start` is greater than its `end` wraps across the seam. On a
 loop of 10 zones this one covers the last zone and the first, the tenth of
 the ring either side of the seam, and turns the rest off. Without wrapping,
 lighting the zones either side of the seam would take two segments.
+
+![A ring of 10 zones with the zones either side of the seam lit lime](../examples/loop-segments.svg)
 
 On a linear layout, a wrapping segment is `invalid_segment`, with `column` set
 to the segment's index, because a strip has no seam to wrap across.
