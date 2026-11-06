@@ -1,3 +1,130 @@
 # Operators
 
-This page will describe each `pixels` operator (`/`, `-`, `~`, `*` and `?`) with an example and the errors it can raise.
+A `pixels` row is read one character at a time, from left to right. Each
+character is a palette key (a **letter**) or one of the operators below. A run
+of `-` or `~` is a **gap**: it stretches to fill the row when the pattern is
+fitted. The normative rules are in [SPEC.md section 3](../spec.md).
+
+Each row is checked when the request is parsed, and the first broken rule is
+the error. Errors in a row have `field` set to `pixels`, `row` set to the row's
+index and `column` set to the character at fault, both counted from 0.
+
+| Character | Name | Meaning |
+|---|---|---|
+| a palette key | letter | One zone of that key's color. |
+| `/` | fixed width | Gives the letter before it a fixed width. |
+| `-` | repeat | Repeats the zone before it, and stretches. |
+| `~` | blend | Blends from the letter before it to the letter after it, and stretches. |
+| `*` | repeat row | Repeats the row so far until the row is full. |
+| `?` | keep | One zone left as it is. |
+
+## Letters
+
+```yaml
+pixels: ["RGB"]
+palette: {R: red, G: lime, B: blue}
+```
+
+Each letter is one zone of its color, so this row is exactly three zones. A
+letter whose value is `turn_off` is a zone turned off, and a letter whose value
+is `use_current` is a keep, the same as `?`.
+
+Errors:
+
+- `empty_row`: the row is an empty string.
+- `unknown_palette_key`: a character that is neither a palette key nor an
+  operator, such as `X` in `RXB`. `key` is the character. A space is never a
+  palette key.
+
+## `/` fixed width
+
+```yaml
+pixels: ["R//G/B"]
+palette: {R: red, G: lime, B: blue}
+```
+
+A letter followed by n slashes is exactly n zones wide. This row is R, R, G,
+B: four zones, none of which stretch.
+
+Errors:
+
+- `slash_needs_letter`: a `/` that doesn't follow a letter or another `/`,
+  such as `?/`, `-/` or `/` at the start of a row.
+
+## `-` repeat
+
+```yaml
+pixels: ["R--B"]
+palette: {R: red, B: blue}
+```
+
+A `-` gap repeats the zone before it and stretches to fill the row: the
+letter's color after a letter, or leave as is after `?`. On 6 zones this row
+is R, R, R, R, R, B.
+
+A `-` at the start of a row is a seam gap. It is only allowed on a loop, where
+it repeats the row's last letter. See [Loops](loops.md).
+
+Errors:
+
+- `dash_needs_zone`: a `-` straight after a `~`, such as `R~-B`. A blend
+  can't be repeated.
+
+## `~` blend
+
+```yaml
+pixels: ["R~~~B"]
+palette: {R: red, B: blue}
+```
+
+A `~` gap blends from the letter before it to the letter after it, and
+stretches to fill the row. R and B are their own zones either side of the
+blend. See [Fitting](fitting.md) for where each blended zone falls.
+
+A `~` run at the start or the end of a row is a seam gap. It is only allowed
+on a loop, where it blends round the seam from the row's last letter to its
+first. See [Loops](loops.md).
+
+Errors:
+
+- `blend_beside_keep`: a `?`, or a key whose value is `use_current`, next to a
+  `~`, such as `R~?`. There is nothing to blend with. The error points at the
+  `~` that touches it.
+- `blend_needs_letters`: a `~` straight after a `-`, such as `R-~B`.
+
+A `-`, `/` or `*` after a `~` run fails by that character's own rule.
+
+## `*` repeat row
+
+```yaml
+pixels: ["RG//*"]
+palette: {R: red, G: lime}
+```
+
+`*` repeats everything before it until the row is full, and cuts the last
+repeat short. On 7 zones this row is R, G, G, R, G, G, R.
+
+Errors, checked in this order:
+
+- `star_not_last`: `*` isn't the last character of the row, such as `R*G`.
+- `stretch_before_star`: the row has a `-` or `~` gap before the `*`, such as
+  `R-G*`. A row that repeats has no leftover zones to stretch into.
+- `nothing_to_repeat`: there is no zone before the `*`, as in a row that is
+  just `*`.
+
+## `?` keep
+
+```yaml
+pixels: ["R??B"]
+palette: {R: red, B: blue}
+```
+
+`?` is one zone that the pattern leaves as it is. Its output is `null`
+(`None` in Python). A palette key whose value is `use_current` does the same.
+`?` can be followed by `-` to leave a stretch of zones as they are:
+`?--B`.
+
+Errors:
+
+- `slash_needs_letter`: `?` can't have a fixed width, so `?/` is an error.
+- `blend_beside_keep`: `?` can't sit next to a `~`.

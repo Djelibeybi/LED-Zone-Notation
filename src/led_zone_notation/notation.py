@@ -1,0 +1,236 @@
+"""`ZoneNotation`, the configured reader that parses requests into patterns."""
+
+import re
+from collections.abc import Mapping, Sequence
+from typing import Final, Literal, cast
+
+from led_zone_notation.colors.inputs import ColorOptions
+from led_zone_notation.errors import NotationError, ZoneNotationError
+from led_zone_notation.forms import (
+    Form,
+    parse_colors,
+    parse_gradient,
+    parse_pixels,
+    parse_segments,
+)
+from led_zone_notation.pattern import Pattern
+
+NOTATION_VERSION: Final[str] = "1.0"
+
+_SUPPORTED_MAJOR, _SUPPORTED_MINOR = (int(p) for p in NOTATION_VERSION.split("."))
+_VERSION = re.compile(r"([0-9]+)\.([0-9]+)")
+_FIELDS = ("pixels", "palette", "colors", "gradient", "segments", "notation_version")
+_FORMS = ("pixels", "colors", "gradient", "segments")
+
+_KELVIN_MIN = 1000
+_KELVIN_MAX = 10000
+# Below this, the kelvin white for RGB white has a zero channel (SPEC.md 8.2).
+_RGB_WHITE_KELVIN_MIN = 1904
+
+
+def _invalid_request(expected: str, field: str | None = None) -> NotationError:
+    where = "The request" if field is None else field
+    return NotationError(
+        "invalid_request",
+        f"{where} must be {expected}.",
+        field=field,
+        placeholders={"expected": expected},
+    )
+
+
+def _is_array(value: object) -> bool:
+    return isinstance(value, list | tuple)
+
+
+def _request(data: object) -> Mapping[object, object]:
+    """Return `data` as a mapping, or raise `invalid_request`."""
+    if not isinstance(data, Mapping):
+        raise _invalid_request("a mapping")
+    return cast("Mapping[object, object]", data)
+
+
+def _check_option(name: str, value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        msg = f"{name} must be a whole number of kelvin, not {value!r}"
+        raise ValueError(msg)
+    low = _RGB_WHITE_KELVIN_MIN if name == "rgb_white_kelvin" else _KELVIN_MIN
+    if not low <= value <= _KELVIN_MAX:
+        msg = f"{name} must be from {low} to {_KELVIN_MAX} kelvin, not {value}"
+        raise ValueError(msg)
+    return value
+
+
+def _version(data: Mapping[object, object]) -> tuple[str, bool]:
+    """Return the declared version, and whether it is a newer minor version."""
+    if "notation_version" not in data:
+        return NOTATION_VERSION, False
+    declared = data["notation_version"]
+    match = _VERSION.fullmatch(declared) if isinstance(declared, str) else None
+    if match is None:
+        raise NotationError(
+            "invalid_notation_version",
+            f"notation_version {declared!r} must be a string such as '1.0'.",
+            placeholders={"declared": declared},
+        )
+    major, minor = int(match[1]), int(match[2])
+    if major != _SUPPORTED_MAJOR:
+        raise NotationError(
+            "unsupported_notation_version",
+            f"Notation {declared} is not supported; "
+            f"this reader supports {NOTATION_VERSION}.",
+            placeholders={"declared": declared, "supported": NOTATION_VERSION},
+        )
+    return cast("str", declared), minor > _SUPPORTED_MINOR
+
+
+def _form_name(data: Mapping[object, object]) -> str:
+    """Count the forms and return the one the request holds."""
+    present = [
+        name
+        for name in _FORMS
+        if name in data or (name == "pixels" and "palette" in data)
+    ]
+    if not present:
+        raise NotationError(
+            "no_form",
+            "The request needs one of pixels with palette, colors, gradient "
+            "or segments.",
+        )
+    if len(present) > 1:
+        forms = ", ".join(present)
+        raise NotationError(
+            "multiple_forms",
+            f"The request holds more than one form: {forms}.",
+            placeholders={"forms": forms},
+        )
+    if present == ["pixels"]:
+        if "palette" not in data:
+            raise NotationError(
+                "pixels_without_palette",
+                "pixels needs a palette.",
+                field="pixels",
+            )
+        if "pixels" not in data:
+            raise NotationError(
+                "palette_without_pixels",
+                "palette is only used with pixels.",
+                field="palette",
+            )
+    return present[0]
+
+
+class ZoneNotation:
+    """A reader configured with a working model and its model options.
+
+    Args:
+        color_type: The working model, `"hsbk"` or `"rgb"`. Every color is
+            converted into it when a pattern is parsed, and every blend is
+            computed in it.
+        rgb_white_kelvin: The kelvin that RGB white stands for, from 1904 to
+            10000.
+        white_kelvin: The kelvin of the RGBW white channel, from 1000 to 10000.
+        cold_white_kelvin: The kelvin of the RGBWW cold white channel, from
+            1000 to 10000.
+        warm_white_kelvin: The kelvin of the RGBWW warm white channel, from
+            1000 to 10000.
+
+    Raises:
+        ValueError: `color_type` or an option is not valid. This is a mistake
+            in the program, not in a pattern, so it isn't a
+            `ZoneNotationError`.
+    """
+
+    __slots__ = ("color_type", "options")
+
+    color_type: Literal["hsbk", "rgb"]
+    options: ColorOptions
+
+    def __init__(
+        self,
+        color_type: Literal["hsbk", "rgb"] = "hsbk",
+        *,
+        rgb_white_kelvin: int = 6500,
+        white_kelvin: int = 4000,
+        cold_white_kelvin: int = 6500,
+        warm_white_kelvin: int = 2700,
+    ) -> None:
+        given: object = color_type
+        if given not in ("hsbk", "rgb"):
+            msg = f"color_type must be 'hsbk' or 'rgb', not {given!r}"
+            raise ValueError(msg)
+        self.color_type = color_type
+        options: dict[str, object] = {
+            "rgb_white_kelvin": rgb_white_kelvin,
+            "white_kelvin": white_kelvin,
+            "cold_white_kelvin": cold_white_kelvin,
+            "warm_white_kelvin": warm_white_kelvin,
+        }
+        self.options = ColorOptions(
+            **{name: _check_option(name, value) for name, value in options.items()}
+        )
+
+    def __repr__(self) -> str:
+        return f"ZoneNotation({self.color_type!r}, options={self.options!r})"
+
+    def parse(self, data: Mapping[str, object]) -> Pattern:
+        """Read and check a request, and return its pattern.
+
+        Args:
+            data: The request: a mapping holding exactly one form.
+
+        Returns:
+            An immutable `Pattern` with every color in the working model.
+
+        Raises:
+            NotationError: The request, a row, the gradient or a segment is
+                malformed.
+            ColorError: A color is invalid, unknown, ambiguous or out of range.
+        """
+        request = _request(data)
+        declared, newer = _version(request)
+        try:
+            form = self._form(request)
+        except ZoneNotationError as err:
+            if newer:
+                raise err.with_note(
+                    f"This pattern declares notation {declared}; "
+                    f"this reader supports {NOTATION_VERSION}."
+                ) from err
+            raise
+        return Pattern(form, self.color_type, self.options, declared)
+
+    def _form(self, data: Mapping[object, object]) -> Form:
+        for key in data:
+            if key not in _FIELDS:
+                name = str(key)
+                raise NotationError(
+                    "unknown_field",
+                    f"{name!r} is not a request field.",
+                    key=name,
+                    placeholders={"field": name},
+                )
+        name = _form_name(data)
+        working, options = self.color_type, self.options
+        if name == "pixels":
+            rows, palette = data["pixels"], data["palette"]
+            if not _is_array(rows) or not all(
+                isinstance(row, str) for row in cast("Sequence[object]", rows)
+            ):
+                raise _invalid_request("an array of strings", "pixels")
+            if not isinstance(palette, Mapping):
+                raise _invalid_request("an object", "palette")
+            return parse_pixels(
+                cast("Sequence[str]", rows),
+                cast("Mapping[object, object]", palette),
+                working,
+                options,
+            )
+        value = data[name]
+        if not _is_array(value):
+            raise _invalid_request("an array", name)
+        entries = cast("Sequence[object]", value)
+        if name == "colors":
+            return parse_colors(entries, working, options)
+        if name == "gradient":
+            return parse_gradient(entries, working, options)
+        return parse_segments(entries, working, options)

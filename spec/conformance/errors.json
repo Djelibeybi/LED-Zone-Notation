@@ -91,6 +91,370 @@
         "output_color_type": "rgb"
       },
       "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "request-not-a-mapping",
+      "description": "A request that is an array is not a mapping",
+      "input": {
+        "data": [],
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_request", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "no-form",
+      "description": "An empty request holds no form",
+      "input": {
+        "data": {},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "no_form", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "two-empty-forms",
+      "description": "colors and gradient are two forms even when both are empty",
+      "input": {
+        "data": {"colors": [], "gradient": []},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "multiple_forms", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "palette-with-colors",
+      "description": "palette counts as the pixels form, so palette with colors is two forms",
+      "input": {
+        "data": {"palette": {"A": "#ff0000", "B": "#0000ff"}, "colors": ["#ff0000"]},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "multiple_forms", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "pixels-without-palette",
+      "description": "pixels needs a palette",
+      "input": {
+        "data": {"pixels": ["A"]},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "pixels_without_palette", "field": "pixels", "row": null, "column": null}}
+    },
+    {
+      "name": "palette-without-pixels",
+      "description": "palette is only used with pixels",
+      "input": {
+        "data": {"palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "palette_without_pixels", "field": "palette", "row": null, "column": null}}
+    },
+    {
+      "name": "pixels-not-strings",
+      "description": "pixels must be an array of strings",
+      "input": {
+        "data": {"pixels": "A", "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_request", "field": "pixels", "row": null, "column": null}}
+    },
+    {
+      "name": "unknown-field",
+      "description": "sparkle is not a request field",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "sparkle": 1},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_field", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "unsupported-major-version",
+      "description": "A reader of notation 1.0 rejects major version 2",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "2.0"},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "unsupported_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "invalid-version",
+      "description": "notation_version must be <major>.<minor>",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "v1"},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "version-before-unknown-field",
+      "description": "notation_version is checked before unknown fields",
+      "input": {
+        "data": {"sparkle": 1, "pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "2.0"},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "unsupported_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "newer-minor-unknown-field",
+      "description": "A newer minor version is accepted, so an unknown field still fails as usual",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "1.4", "sparkle": 1},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_field", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "reserved-palette-key",
+      "description": "- is an operator, so it can't be a palette key",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"-": "red"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_palette_key", "field": "palette", "row": null, "column": null}}
+    },
+    {
+      "name": "palette-key-with-variation-selector",
+      "description": "An emoji with a variation selector is two code points, so it isn't a key",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"🎃️": "orange"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_palette_key", "field": "palette", "row": null, "column": null}}
+    },
+    {
+      "name": "variation-selector-in-row",
+      "description": "The variation selector after the emoji is a code point of its own, and not a key",
+      "input": {
+        "data": {"pixels": ["A🎃️"], "palette": {"A": "#ff0000", "B": "#0000ff", "🎃": "orange"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_palette_key", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "empty-row",
+      "description": "A row can't be empty",
+      "input": {
+        "data": {"pixels": [""], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "empty_row", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "slash-after-keep",
+      "description": "/ must follow a letter, not ?",
+      "input": {
+        "data": {"pixels": ["?/"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "slash_needs_letter", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "dash-after-blend",
+      "description": "- can't follow ~",
+      "input": {
+        "data": {"pixels": ["A~-B"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "dash_needs_zone", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "blend-into-keep",
+      "description": "~ can't blend into ?, so the error is at the ~",
+      "input": {
+        "data": {"pixels": ["A~?"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "blend-after-dash",
+      "description": "~ needs a letter before it, not -",
+      "input": {
+        "data": {"pixels": ["A-~B"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "star-not-last",
+      "description": "* must be the last character of the row",
+      "input": {
+        "data": {"pixels": ["A*B"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "star_not_last", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "stretch-before-star",
+      "description": "A row that repeats with * can't have a gap",
+      "input": {
+        "data": {"pixels": ["A-B*"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "stretch_before_star", "field": "pixels", "row": 0, "column": 3}}
+    },
+    {
+      "name": "star-alone",
+      "description": "* needs at least one zone before it",
+      "input": {
+        "data": {"pixels": ["*"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "nothing_to_repeat", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "empty-gradient",
+      "description": "A gradient needs at least one stop",
+      "input": {
+        "data": {"gradient": []},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "empty_gradient", "field": "gradient", "row": null, "column": null}}
+    },
+    {
+      "name": "keep-in-gradient",
+      "description": "use_current can't be a gradient stop",
+      "input": {
+        "data": {"gradient": ["red", "use_current"]},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "keep_in_gradient", "field": "gradient", "row": null, "column": 1}}
+    },
+    {
+      "name": "segment-start-equals-end",
+      "description": "A segment's start and end must differ",
+      "input": {
+        "data": {"segments": [{"start": 10, "end": 10, "color": "red"}]},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
+    },
+    {
+      "name": "segment-below-zero",
+      "description": "A segment's start can't be below 0",
+      "input": {
+        "data": {"segments": [{"start": -1, "end": 10, "color": "red"}]},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
+    },
+    {
+      "name": "segment-mixes-color-shapes",
+      "description": "A segment can't have color and inline color keys",
+      "input": {
+        "data": {"segments": [{"start": 0, "end": 10, "color": "red", "hue": 30}]},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
     }
   ]
 }
