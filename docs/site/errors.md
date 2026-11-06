@@ -61,42 +61,42 @@ Stage is when the library can raise the error: at **parse** time, or at
 | Code | Class | Stage | Field | Row, column, key | Placeholders | Example message |
 |---|---|---|---|---|---|---|
 | `invalid_request` | `NotationError` | parse | `None`, or the form field with the wrong type | none | `expected` | The request must be a mapping. |
-| `no_form` | `NotationError` | parse | `None` | none | none | The request has no form. |
-| `multiple_forms` | `NotationError` | parse | `None` | none | `forms` | The request has more than one form: colors, gradient. |
-| `unknown_field` | `NotationError` | parse | `None` | key: the field | `field` | Unknown field 'sparkle'. |
-| `pixels_without_palette` | `NotationError` | parse | `pixels` | none | none | `pixels` needs a `palette`. |
-| `palette_without_pixels` | `NotationError` | parse | `palette` | none | none | `palette` needs `pixels`. |
-| `invalid_notation_version` | `NotationError` | parse | `None` | none | `declared` | Invalid notation_version 'one'. |
-| `unsupported_notation_version` | `NotationError` | parse | `None` | none | `declared`, `supported` | This pattern declares notation 2.0; this reader supports 1.x. |
-| `invalid_palette_key` | `NotationError` | parse | `palette` | key | `key` | Palette key 'ab' isn't a single character. |
-| `unknown_palette_key` | `NotationError` | parse | `pixels` | row, column, key | `row`, `column`, `key` | Row 1, column 4: no palette key 'q'. |
-| `empty_row` | `NotationError` | parse | `pixels` | row | `row` | Row 2 is empty. |
-| `slash_needs_letter` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 3: `/` must be followed by a letter. |
-| `dash_needs_zone` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: `-` needs a zone before it. |
-| `blend_needs_letters` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 2: `~` needs a color on each side. |
-| `blend_beside_keep` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 2: `~` can't sit beside `.`. |
-| `star_not_last` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 2: `*` must be last in its row. |
-| `stretch_before_star` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 1: a stretch can't come before `*`. |
-| `seam_gap_on_linear` | `NotationError` | output | `pixels` | row, column | `row`, `column` | Row 0, column 3: a seam gap needs a loop. |
-| `nothing_to_repeat` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: nothing to repeat. |
-| `empty_gradient` | `NotationError` | parse | `gradient` | none | none | The gradient has no colors. |
-| `keep_in_gradient` | `NotationError` | parse | `gradient` | column | `index` | Gradient stop 1 can't be `.`. |
-| `invalid_segment` | `NotationError` | parse or output | `segments` | column | `index` | Segment 2 has bounds that aren't valid. |
-| `invalid_dimensions` | `NotationError` | output | `dimensions` | none | `dimensions` | The dimensions (0, 5) aren't valid. |
-| `invalid_color` | `ColorError` | parse | where the color is | key or column | `value`, `component` | Can't read 'xyz' as a color. |
-| `unknown_color` | `ColorError` | parse | where the color is | key or column | `value` | Unknown color name 'chartruse'. |
-| `ambiguous_color` | `ColorError` | parse | where the color is | key or column | `value` | 'abc' could be more than one color. |
-| `out_of_range` | `ColorError` | parse | where the color is | key or column | `component`, `value`, `min`, `max` | Saturation 120 is outside 0 to 100. |
-| `conflicting_brightness` | `ColorError` | parse | where the color is | key or column | none | The color gives brightness twice. |
-| `row_count_mismatch` | `FitError` | output | `pixels` | none | `expected`, `actual` | Expected 3 rows but got 2. |
-| `row_too_long` | `FitError` | output | `pixels` | row | `row`, `needed`, `width` | Row 2 needs 30 zones but has 25. |
-| `row_too_short` | `FitError` | output | `pixels` | row | `row`, `needed`, `width` | Row 2 needs 10 zones but has 8. |
-| `wrong_color_count` | `FitError` | output | `colors` | none | `expected`, `actual` | Expected 8 colors but got 6. |
+| `no_form` | `NotationError` | parse | `None` | none | none | The request needs one of pixels with palette, colors, gradient or segments. |
+| `multiple_forms` | `NotationError` | parse | `None` | none | `forms` | The request holds more than one form: colors, gradient. |
+| `unknown_field` | `NotationError` | parse | `None` | key: the field | `field` | 'sparkle' is not a request field. |
+| `pixels_without_palette` | `NotationError` | parse | `pixels` | none | none | pixels needs a palette. |
+| `palette_without_pixels` | `NotationError` | parse | `palette` | none | none | palette is only used with pixels. |
+| `invalid_notation_version` | `NotationError` | parse | `None` | none | `declared` | notation_version 'v1' must be a string such as '1.0'. |
+| `unsupported_notation_version` | `NotationError` | parse | `None` | none | `declared`, `supported` | Notation 2.0 is not supported; this reader supports 1.0. |
+| `invalid_palette_key` | `NotationError` | parse | `palette` | key | `key` | Palette key '-' must be one character that isn't an operator or a space. |
+| `unknown_palette_key` | `NotationError` | parse | `pixels` | row, column, key | `row`, `column`, `key` | Row 0, column 1: 'X' is not a palette key or an operator. |
+| `empty_row` | `NotationError` | parse | `pixels` | row | `row` | Row 0 is empty. |
+| `slash_needs_letter` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 1: `/` must follow a letter. |
+| `dash_needs_zone` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 1: `-` must follow a zone, not `~`. |
+| `blend_needs_letters` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: `~` needs a letter before it across the seam, not `-`. |
+| `blend_beside_keep` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: `~` can't blend from a zone left as is across the seam. |
+| `star_not_last` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 1: `*` must be the last character of the row. |
+| `stretch_before_star` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 3: `*` can't repeat a row that has `-` or `~` in it. |
+| `seam_gap_on_linear` | `NotationError` | output | `pixels` | row, column | `row`, `column` | Row 0, column 0: a row can only start with `-` or `~`, or end with `~`, on a loop. |
+| `nothing_to_repeat` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: `-` has no letter to repeat. |
+| `empty_gradient` | `NotationError` | parse | `gradient` | none | none | A gradient needs at least one stop. |
+| `keep_in_gradient` | `NotationError` | parse | `gradient` | column | `index` | Gradient stop 1 is use_current, which a gradient can't blend. |
+| `invalid_segment` | `NotationError` | parse or output | `segments` | column | `index` | Segment 0 starts where it ends. |
+| `invalid_dimensions` | `NotationError` | output | `dimensions` | none | `dimensions` | Dimensions '0x5' must be WxH, or a pair of whole numbers, each at least 1. |
+| `invalid_color` | `ColorError` | parse | where the color is | key or column | `value`, `component` | A hex color is #rgb or #rrggbb. |
+| `unknown_color` | `ColorError` | parse | where the color is | key or column | `value` | 'sparkly' is not a color. |
+| `ambiguous_color` | `ColorError` | parse | where the color is | key or column | `value` | An array of 3, 4 or 5 numbers is a color; write other colors as a dict. |
+| `out_of_range` | `ColorError` | parse | where the color is | key or column | `component`, `value`, `min`, `max` | hue must be from 0 to 360. |
+| `conflicting_brightness` | `ColorError` | parse | where the color is | key or column | none | Give brightness or brightness_pct, not both. |
+| `row_count_mismatch` | `FitError` | output | `pixels` | none | `expected`, `actual` | The pattern has 2 rows and the height is 3. |
+| `row_too_long` | `FitError` | output | `pixels` | row | `row`, `needed`, `width` | Row 0 is too long: it needs 3 zones and the width is 2. |
+| `row_too_short` | `FitError` | output | `pixels` | row | `row`, `needed`, `width` | Row 0 is too short: it needs 4 zones and the width is 5. |
+| `wrong_color_count` | `FitError` | output | `colors` | none | `expected`, `actual` | The pattern has 3 colors and the dimensions need 4. |
 
 Notes:
 
-- The example messages show the idea. The wording in a given release may
-  differ, and only `code` is stable.
+- The example messages are the English text the library gives today. The
+  wording in a given release may differ, and only `code` is stable.
 - Where a color is in a request decides its location attributes. In the
   palette, `key` is the palette key. In `colors`, `gradient` and `segments`,
   `column` is the entry's index in its array.

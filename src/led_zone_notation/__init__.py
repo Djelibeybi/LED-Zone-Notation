@@ -8,6 +8,7 @@ from led_zone_notation.errors import (
     ZoneNotationError,
 )
 from led_zone_notation.notation import NOTATION_VERSION, ZoneNotation
+from led_zone_notation.output import Zones
 from led_zone_notation.pattern import Pattern
 
 __version__ = "0.0.0"  # x-release-please-version
@@ -23,5 +24,6 @@ __all__ = [
     "Pattern",
     "ZoneNotation",
     "ZoneNotationError",
+    "Zones",
     "__version__",
 ]

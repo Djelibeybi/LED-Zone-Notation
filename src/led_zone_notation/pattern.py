@@ -1,10 +1,12 @@
 """A parsed, checked pattern that doesn't yet know its dimensions."""
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, overload
 
 from led_zone_notation.colors.inputs import ColorOptions
+from led_zone_notation.dimensions import Layout
 from led_zone_notation.forms import Form
+from led_zone_notation.output import ColorType, OutputFormat, Zones, render
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,3 +24,60 @@ class Pattern:
     working: Literal["hsbk", "rgb"]
     options: ColorOptions
     notation_version: str
+
+    @overload
+    def output(
+        self,
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        color_type: ColorType | None = None,
+        format: Literal["python"] = "python",
+    ) -> Zones: ...
+
+    @overload
+    def output(
+        self,
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        color_type: ColorType | None = None,
+        format: Literal["json"],
+    ) -> str: ...
+
+    def output(
+        self,
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        color_type: ColorType | None = None,
+        format: OutputFormat = "python",
+    ) -> Zones | str:
+        """Fit the pattern to dimensions and output its zones.
+
+        Args:
+            dimensions: `"WxH"` (the separator is `x`, `X` or `×`) or a
+                `(width, height)` pair, each at least 1.
+            layout: `"linear"` or `"loop"`.
+            color_type: The color type of the zones, `"hsbk"`, `"rgb"` or
+                `"cie"`. The default is the working model of the pattern.
+            format: `"python"` for a `Zones`, or `"json"` for the text of
+                `json.dumps(zones.to_dict())`.
+
+        Returns:
+            A `Zones`, or its JSON text when `format` is `"json"`.
+
+        Raises:
+            NotationError: The dimensions are invalid, a loop seam rule is
+                broken, or a segment wraps on a linear layout.
+            FitError: The pattern doesn't fit the dimensions.
+            ValueError: `layout`, `color_type` or `format` is not one of its
+                choices. This is a mistake in the program, not in a pattern.
+        """
+        return render(
+            self,
+            dimensions=dimensions,
+            layout=layout,
+            color_type=color_type,
+            format=format,
+        )

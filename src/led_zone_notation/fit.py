@@ -9,6 +9,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TYPE_CHECKING
 
 from led_zone_notation.colors.types import Special, WorkingColor
 from led_zone_notation.dimensions import Layout
@@ -20,8 +21,10 @@ from led_zone_notation.forms import (
     Segment,
     invalid_segment,
 )
-from led_zone_notation.pattern import Pattern
 from led_zone_notation.pixels import Gap, Keep, Letter, Star, Token
+
+if TYPE_CHECKING:  # pattern.py imports output, which imports this module
+    from led_zone_notation.pattern import Pattern
 
 
 @dataclass(frozen=True, slots=True)
@@ -345,7 +348,7 @@ def _segments_row(
 
 
 def fit(
-    pattern: Pattern, width: int, height: int, layout: Layout
+    pattern: "Pattern", width: int, height: int, layout: Layout
 ) -> tuple[tuple[Cell, ...], ...]:
     """Fit a pattern to `width` x `height` zones, one tuple of cells per row.
 

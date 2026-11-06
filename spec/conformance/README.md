@@ -12,6 +12,7 @@ produce. They are language-neutral: any reader, in any language, can run them.
 | `forms.json` | `colors`, `gradient` and `segments`, and loop layouts |
 | `errors.json` | error codes and where they point |
 | `colors.json` | every color input form and every color error |
+| `conversions.json` | conversions between HSBK, RGB and CIE, for each working and output model |
 
 More files are added as the notation grows. Every `*.json` file in this folder
 is a case file.

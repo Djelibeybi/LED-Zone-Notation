@@ -9,13 +9,20 @@ specific instrument: this many zones, this color model.
 
 ## Example
 
-This shows the planned API. It is illustrative until the library lands.
-
 ```python
 from led_zone_notation import ZoneNotation
 
-pattern = ZoneNotation("rgb").parse({"pixels": ["R~~B"], "palette": {...}})
+pattern = ZoneNotation("rgb").parse(
+    {"pixels": ["R~~B"], "palette": {"R": "red", "B": "blue"}}
+)
 zones = pattern.output(dimensions="4x1")
+print(zones.flat())
+```
+
+This prints the four zones, from red through two blends to blue:
+
+```text
+(RGB(red=255, green=0, blue=0), RGB(red=170, green=0, blue=85), RGB(red=85, green=0, blue=170), RGB(red=0, green=0, blue=255))
 ```
 
 ## Documentation
