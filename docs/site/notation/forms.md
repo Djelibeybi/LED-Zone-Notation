@@ -135,7 +135,7 @@ floating-point number, not one tenth.
 
 `notation_version` is optional. When it is absent, the request is version
 `"1.0"`. When it is present, it must be a string of the form
-`<major>.<minor>`, each part one or more digits, or it is
+`<major>.<minor>`, each part one to nine ASCII digits, or it is
 `invalid_notation_version`.
 
 - A different major version, such as `"2.0"`, is `unsupported_notation_version`.

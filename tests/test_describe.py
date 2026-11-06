@@ -206,7 +206,17 @@ def test_errors() -> None:
         (HSBK(285, 100, 100, 3500), "M"),
         (HSBK(344, 100, 100, 3500), "M"),
         (RGBf(0, 0, 255), "B"),
+        (RGBf(255, 204, 204), "R"),  # saturation 51/255 is exactly 20%
+        (HSBK(0, 20, 100, 6500), "R"),  # the same color at rgb_white_kelvin
+        (RGBf(255, 205, 205), "W"),
     ],
 )
 def test_color_initial(color: HSBK | RGBf, initial: str) -> None:
     assert color_initial(color, 6500) == initial
+
+
+def test_a_plain_string_is_not_a_sequence_of_zones() -> None:
+    with pytest.raises(ValueError, match="sequence"):
+        zn.describe("red", dimensions="3x1")
+    with pytest.raises(ValueError, match="sequence"):
+        zn.render("red", dimensions="3x1")

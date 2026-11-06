@@ -108,8 +108,8 @@ A request may carry `notation_version`, a string such as `"1.0"`
 - **A newer minor version in the same major version is accepted.** Minor
   versions only add, so a pattern that doesn't use the additions still works.
   Anything the reader doesn't recognize fails with its usual error code.
-- A malformed value, anything other than `<major>.<minor>` in ASCII digits,
-  is `invalid_notation_version`.
+- A malformed value, anything other than `<major>.<minor>` with one to nine
+  ASCII digits in each part, is `invalid_notation_version`.
 
 How a change to `SPEC.md` bumps the notation version:
 

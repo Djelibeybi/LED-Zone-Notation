@@ -33,13 +33,14 @@ def color_initial(c: WorkingColor, rgb_white_kelvin: int) -> str:
     `Y` yellow, `G` green, `C` cyan, `B` blue, `P` purple or `M` magenta.
     """
     rgb = hsbk_to_rgbf(c, rgb_white_kelvin) if isinstance(c, HSBK) else c
-    if max(rgb.red, rgb.green, rgb.blue) < _BLACK_BELOW:
+    top = max(rgb.red, rgb.green, rgb.blue)
+    if top < _BLACK_BELOW:
         return "K"
-    hue, saturation, _ = colorsys.rgb_to_hsv(
-        rgb.red / 255, rgb.green / 255, rgb.blue / 255
-    )
+    # On the 0-255 channels, so that 51/255 is exactly 0.2 and isn't white.
+    saturation = (top - min(rgb.red, rgb.green, rgb.blue)) / top
     if saturation < _WHITE_BELOW:
         return "W"
+    hue, _, _ = colorsys.rgb_to_hsv(rgb.red / 255, rgb.green / 255, rgb.blue / 255)
     degrees = hue * 360
     return next((key for end, key in _HUE_BANDS if degrees < end), "R")
 

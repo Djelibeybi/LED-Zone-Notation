@@ -66,7 +66,7 @@ Stage is when the library can raise the error: at **parse** time, or at
 | `unknown_field` | `NotationError` | parse | `None` | key: the field | `field` | 'sparkle' is not a request field. |
 | `pixels_without_palette` | `NotationError` | parse | `pixels` | none | none | pixels needs a palette. |
 | `palette_without_pixels` | `NotationError` | parse | `palette` | none | none | palette is only used with pixels. |
-| `invalid_notation_version` | `NotationError` | parse | `None` | none | `declared` | notation_version 'v1' must be a string such as '1.0'. |
+| `invalid_notation_version` | `NotationError` | parse | `None` | none | `declared` | notation_version 'v1' must be a string of the form '<major>.<minor>', such as '1.0'. |
 | `unsupported_notation_version` | `NotationError` | parse | `None` | none | `declared`, `supported` | Notation 2.0 is not supported; this reader supports 1.0. |
 | `invalid_palette_key` | `NotationError` | parse | `palette` | key | `key` | Palette key '-' must be one character that isn't an operator or a space. |
 | `unknown_palette_key` | `NotationError` | parse | `pixels` | row, column, key | `row`, `column`, `key` | Row 0, column 1: 'X' is not a palette key or an operator. |

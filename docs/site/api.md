@@ -41,7 +41,7 @@ comes out as black in the color type you ask for:
 ```python
 >>> off = ZoneNotation("rgb").parse({"colors": ["turn_off", "use_current"]})
 >>> off.output(dimensions="2x1", color_type="hsbk").flat()
-(HSBK(hue=0, saturation=0, brightness=0, kelvin=3500), None)
+(HSBK(hue=0.0, saturation=0.0, brightness=0.0, kelvin=3500), None)
 
 ```
 

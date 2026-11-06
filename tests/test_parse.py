@@ -285,6 +285,34 @@ def test_invalid_notation_version(version: object) -> None:
     assert err.placeholders == {"declared": str(version)}
 
 
+@pytest.mark.parametrize("version", ["1." + "9" * 5000, "1.0000000000", "1234567890.0"])
+def test_overlong_notation_version_is_invalid(version: str) -> None:
+    err = fail({"colors": ["red"], "notation_version": version})
+    assert err.code == "invalid_notation_version"
+    assert "'<major>.<minor>'" in str(err)
+    assert len(str(err)) < 150
+    assert len(err.placeholders["declared"]) <= 60
+
+
+def test_nine_digit_notation_version_parts_are_read() -> None:
+    newer = zn.parse({"colors": ["red"], "notation_version": "1.999999999"})
+    assert newer.notation_version == "1.999999999"
+    with pytest.raises(NotationError) as info:
+        zn.parse({"colors": ["red"], "notation_version": "999999999.0"})
+    assert info.value.code == "unsupported_notation_version"
+
+
+def test_huge_keys_give_short_errors() -> None:
+    for data in (
+        {"pixels": ["A"], "palette": {10**5000: "red"}},
+        {"pixels": ["A"], "palette": {"x" * 5000: "red"}},
+        {"x" * 5000: 1},
+    ):
+        err = fail(data)
+        assert len(str(err)) < 150
+        assert err.key is not None and len(err.key) <= 60
+
+
 @pytest.mark.parametrize("version", ["1.0", "1.00", "01.0", "1.12"])
 def test_supported_versions(version: str) -> None:
     pattern = zn.parse({"colors": ["red"], "notation_version": version})

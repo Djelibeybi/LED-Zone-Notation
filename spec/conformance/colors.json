@@ -137,6 +137,30 @@
       }
     },
     {
+      "name": "error-hsl-non-ascii-digit",
+      "description": "A number in hsl() is ASCII digits only, so an Arabic-Indic digit is invalid",
+      "input": {
+        "data": {
+          "colors": [
+            "hsl(\u0663 100% 50%)"
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
       "name": "color-array-rgb",
       "description": "a 3-element array is RGB",
       "input": {
@@ -918,6 +942,32 @@
       "expect": {
         "error": {
           "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-fractional-kelvin-out-of-range",
+      "description": "kelvin 999.5 is out of range: the range is checked before wholeness",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "kelvin": 999.5
+            }
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
           "field": "colors",
           "row": null,
           "column": 0

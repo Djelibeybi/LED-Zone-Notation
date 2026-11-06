@@ -2,6 +2,7 @@
 
 import math
 import re
+import string
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal, cast
@@ -14,10 +15,17 @@ from led_zone_notation.colors.convert import (
 )
 from led_zone_notation.colors.css import NAMED_COLORS
 from led_zone_notation.colors.types import HSBK, RGBf, Special, WorkingColor
-from led_zone_notation.errors import ColorError
+from led_zone_notation.errors import ColorError, shown
 
 _HEX = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
-_NUMBER = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)")
+# A number in rgb() and hsl(): ASCII digits only, with an optional sign and
+# decimal point. No exponent, no underscores.
+_NUMBER = re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)")
+_SPACE = " \t\n\r\f"  # the ASCII whitespace allowed inside a color function
+_SPLIT = re.compile(f"[{_SPACE}]+")
+# Lowercase ASCII letters only, so that, say, the kelvin sign (U+212A) doesn't
+# fold to `k` the way `str.lower` folds it.
+_ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 
 _DEFAULT_KELVIN = 3500
 _KELVIN_MIN = 1000
@@ -124,8 +132,12 @@ def _function_args(text: str, where: _Where) -> list[str]:
     """Split the arguments of `name(...)`, with or without commas."""
     if not text.endswith(")"):
         raise where.invalid(text, "", "The color function is not closed.")
-    body = text[text.index("(") + 1 : -1].strip()
-    parts = [part.strip() for part in body.split(",")] if "," in body else body.split()
+    body = text[text.index("(") + 1 : -1].strip(_SPACE)
+    parts = (
+        [part.strip(_SPACE) for part in body.split(",")]
+        if "," in body
+        else _SPLIT.split(body)
+    )
     if len(parts) != 3 or not all(
         _NUMBER.fullmatch(p.removesuffix("%")) for p in parts
     ):
@@ -172,14 +184,14 @@ def _parse_string(text: str, where: _Where) -> RGBf | Special:
         if not _HEX.fullmatch(text):
             raise where.invalid(text, "", "A hex color is #rgb or #rrggbb.")
         return _hex_color(text)
-    lowered = text.lower()
+    lowered = text.translate(_ASCII_LOWER)
     if lowered.startswith("rgb("):
         return _rgb_function(lowered, where)
     if lowered.startswith("hsl("):
         return _hsl_function(lowered, where)
     named = NAMED_COLORS.get(lowered)
     if named is None:
-        raise where.error("unknown_color", f"{text!r} is not a color.", value=text)
+        raise where.error("unknown_color", f"{shown(text)} is not a color.", value=text)
     return RGBf(*map(float, named))
 
 
@@ -321,17 +333,17 @@ def _match_form(keys: set[object], value: object, where: _Where) -> str:
 def _get(
     data: Mapping[object, object],
     name: str,
-    default: object,
+    default: float,
     check: Callable[[object, _Where, str], float],
     where: _Where,
 ) -> float:
-    return check(data[name], where, name) if name in data else cast(float, default)
+    return check(data[name], where, name) if name in data else default
 
 
 def _hsbk_dict(data: Mapping[object, object], where: _Where) -> HSBK:
-    hue = _get(data, "hue", 0, lambda v, w, n: _number(v, w, n, 0, 360), where)
-    sat = _get(data, "saturation", 0, _percent, where)
-    bright = _get(data, "brightness", 100, _percent, where)
+    hue = _get(data, "hue", 0.0, lambda v, w, n: _number(v, w, n, 0, 360), where)
+    sat = _get(data, "saturation", 0.0, _percent, where)
+    bright = _get(data, "brightness", 100.0, _percent, where)
     kelvin = (
         _kelvin(data["kelvin"], where, "kelvin")
         if "kelvin" in data
@@ -354,14 +366,14 @@ def _hsv_dict(
 def _cie_dict(data: Mapping[object, object], where: _Where) -> RGBf:
     x = _number(data["x"], where, "x", 0, 1)
     y = _number(data["y"], where, "y", 0, 1)
-    brightness = _get(data, "brightness", 100, _percent, where)
+    brightness = _get(data, "brightness", 100.0, _percent, where)
     return _scaled(xy_to_rgbf(x, y), brightness / 100)
 
 
 def _white_dict(data: Mapping[object, object], where: _Where) -> HSBK:
     mireds = _number(data["mireds"], where, "mireds", 100, 1000)
-    brightness = _get(data, "brightness", 100, _percent, where)
-    return HSBK(0, 0, brightness, round(1_000_000 / mireds))
+    brightness = _get(data, "brightness", 100.0, _percent, where)
+    return HSBK(0.0, 0.0, brightness, round(1_000_000 / mireds))
 
 
 def _home_assistant(
@@ -379,6 +391,7 @@ def _home_assistant(
             "conflicting_brightness",
             "Give brightness or brightness_pct, not both.",
         )
+    # Values are checked in the SPEC.md 7.3 table order: color keys, brightness.
     if "hs_color" in data or "color_temp_kelvin" in data:
         hue, sat = (
             _channels_hs(data["hs_color"], where) if "hs_color" in data else (0.0, 0.0)
@@ -421,9 +434,11 @@ def _ha_rgb(
         name = data["color_name"]
         if not isinstance(name, str):
             raise where.invalid(name, "color_name", "color_name must be a string.")
-        named = NAMED_COLORS.get(name.lower())
+        named = NAMED_COLORS.get(name.translate(_ASCII_LOWER))
         if named is None:
-            raise where.error("unknown_color", f"{name!r} is not a color.", value=name)
+            raise where.error(
+                "unknown_color", f"{shown(name)} is not a color.", value=name
+            )
         return RGBf(*map(float, named))
     if "xy_color" in data:
         x, y = _sequence(data["xy_color"], where, "xy_color", 2)

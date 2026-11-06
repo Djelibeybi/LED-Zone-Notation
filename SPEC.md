@@ -102,7 +102,7 @@ The checks on the request structure are made in this order:
 
 1. A request that isn't a mapping is `invalid_request`.
 2. `notation_version`, when present, MUST be a string of the form
-   `<major>.<minor>`, each part one or more ASCII digits. Anything else is
+   `<major>.<minor>`, each part one to nine ASCII digits. Anything else is
    `invalid_notation_version`. A different major version is
    `unsupported_notation_version`.
 3. Any top-level field not in the table above is `unknown_field`. The first
@@ -440,7 +440,9 @@ decides how it is converted into the working model
 Out-of-range values are errors (`out_of_range`) and are never clamped. A
 number is a JSON number: a string, a boolean or `null` where a number is
 expected is `invalid_color`, naming the component. NaN and infinity are
-`out_of_range`. Ranges are inclusive.
+`out_of_range`. Ranges are inclusive. A component is checked for its range
+first, then for being a whole number where one is required, so kelvin `999.5`
+is `out_of_range` and kelvin `3500.5` is `invalid_color`.
 
 ### 7.1 Strings
 
@@ -463,6 +465,15 @@ expected is `invalid_color`, naming the component. NaN and infinity are
   `rebeccapurple`, and both `gray` and `grey`), case-insensitive. RGB-native.
 - Function names are case-insensitive, and whitespace inside the parentheses
   is optional around commas. A malformed function is `invalid_color`.
+- A number inside `rgb()` or `hsl()` is an optional `+` or `-`, then ASCII
+  digits `0`–`9` with at most one decimal point, which may come first or last
+  (`5`, `5.`, `5.25`, `.25`). Nothing else is a number: no exponent, no
+  underscores and no other Unicode digits, so `hsl(٣ 100% 50%)` is
+  `invalid_color`. Whitespace inside the parentheses is ASCII space, tab, line
+  feed, carriage return or form feed.
+- Case-insensitive means ASCII case only: `A`–`Z` match `a`–`z`, and no other
+  character folds. So `blacK` is `black`, but `blac` followed by the kelvin
+  sign (U+212A) is `unknown_color`.
 - Any other string is `unknown_color`.
 
 ### 7.2 Dicts
@@ -496,6 +507,10 @@ A dict is matched in this order:
    `ambiguous_color`.
 
 So a lone `brightness` is an HSBK dict, and `{hue, red}` is ambiguous.
+
+The values of a dict are checked in the order its form's keys are listed in
+the table, not in the dict's own key order, and the first bad value is the
+error. So `{saturation: "x", hue: 400}` is `out_of_range` for `hue`.
 
 Kelvin MUST be a whole number: `3500.0` is accepted as 3500, and `3500.5` is
 `invalid_color`. RGB-family channels (in dicts, arrays, `rgb()` and the Home

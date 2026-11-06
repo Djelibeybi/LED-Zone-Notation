@@ -11,8 +11,16 @@ from led_zone_notation.colors.convert import (
     rgbf_to_rgb,
     rgbf_to_xy,
 )
-from led_zone_notation.colors.types import HSBK, RGB, XY, Special, WorkingColor
+from led_zone_notation.colors.types import (
+    HSBK,
+    RGB,
+    TURN_OFF_HSBK,
+    XY,
+    Special,
+    WorkingColor,
+)
 from led_zone_notation.dimensions import Layout, parse_dimensions
+from led_zone_notation.errors import shown
 from led_zone_notation.fit import Blend, Cell, fit
 
 if TYPE_CHECKING:  # pattern.py imports this module
@@ -22,7 +30,6 @@ ColorType = Literal["hsbk", "rgb", "cie"]
 OutputFormat = Literal["python", "json"]
 Zone = HSBK | RGB | XY | None
 
-_TURN_OFF_HSBK = HSBK(0, 0, 0, 3500)
 _TURN_OFF_RGB = RGB(0, 0, 0)
 _TURN_OFF_XY = XY(0.3127, 0.3290, 0.0)
 
@@ -86,7 +93,7 @@ def to_color_type(
 
 def _turn_off(color_type: ColorType) -> Zone:
     if color_type == "hsbk":
-        return _TURN_OFF_HSBK
+        return TURN_OFF_HSBK
     return _TURN_OFF_RGB if color_type == "rgb" else _TURN_OFF_XY
 
 
@@ -104,7 +111,7 @@ def check_choice(name: str, value: object, allowed: tuple[object, ...]) -> None:
     """Raise `ValueError` when an argument is not one of its choices."""
     if value not in allowed:
         choices = " or ".join(repr(a) for a in allowed)
-        msg = f"{name} must be {choices}, not {value!r}"
+        msg = f"{name} must be {choices}, not {shown(value)}"
         raise ValueError(msg)
 
 

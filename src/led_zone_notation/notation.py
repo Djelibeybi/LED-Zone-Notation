@@ -6,7 +6,12 @@ from typing import Final, Literal, cast, overload
 
 from led_zone_notation.colors.inputs import ColorOptions
 from led_zone_notation.dimensions import Layout
-from led_zone_notation.errors import NotationError, ZoneNotationError
+from led_zone_notation.errors import (
+    NotationError,
+    ZoneNotationError,
+    shown,
+    shown_text,
+)
 from led_zone_notation.forms import (
     Form,
     parse_colors,
@@ -22,7 +27,7 @@ from led_zone_notation.preview.text import Preview, describe
 NOTATION_VERSION: Final[str] = "1.0"
 
 _SUPPORTED_MAJOR, _SUPPORTED_MINOR = (int(p) for p in NOTATION_VERSION.split("."))
-_VERSION = re.compile(r"([0-9]+)\.([0-9]+)")
+_VERSION = re.compile(r"([0-9]{1,9})\.([0-9]{1,9})")
 _FIELDS = ("pixels", "palette", "colors", "gradient", "segments", "notation_version")
 _FORMS = ("pixels", "colors", "gradient", "segments")
 
@@ -55,7 +60,7 @@ def _request(data: object) -> Mapping[object, object]:
 
 def _check_option(name: str, value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
-        msg = f"{name} must be a whole number of kelvin, not {value!r}"
+        msg = f"{name} must be a whole number of kelvin, not {shown(value)}"
         raise ValueError(msg)
     low = _RGB_WHITE_KELVIN_MIN if name == "rgb_white_kelvin" else _KELVIN_MIN
     if not low <= value <= _KELVIN_MAX:
@@ -73,7 +78,8 @@ def _version(data: Mapping[object, object]) -> tuple[str, bool]:
     if match is None:
         raise NotationError(
             "invalid_notation_version",
-            f"notation_version {declared!r} must be a string such as '1.0'.",
+            f"notation_version {shown(declared)} must be a string of the form "
+            "'<major>.<minor>', such as '1.0'.",
             placeholders={"declared": declared},
         )
     major, minor = int(match[1]), int(match[2])
@@ -160,7 +166,7 @@ class ZoneNotation:
     ) -> None:
         given: object = color_type
         if given not in ("hsbk", "rgb"):
-            msg = f"color_type must be 'hsbk' or 'rgb', not {given!r}"
+            msg = f"color_type must be 'hsbk' or 'rgb', not {shown(given)}"
             raise ValueError(msg)
         self.color_type = color_type
         options: dict[str, object] = {
@@ -328,10 +334,10 @@ class ZoneNotation:
     def _form(self, data: Mapping[object, object]) -> Form:
         for key in data:
             if key not in _FIELDS:
-                name = str(key)
+                name = shown_text(key)
                 raise NotationError(
                     "unknown_field",
-                    f"{name!r} is not a request field.",
+                    f"{shown(name)} is not a request field.",
                     key=name,
                     placeholders={"field": name},
                 )

@@ -327,6 +327,19 @@
       "expect": {"error": {"code": "invalid_notation_version", "field": null, "row": null, "column": null}}
     },
     {
+      "name": "version-part-too-long",
+      "description": "Each part of notation_version is one to nine digits, so a ten-digit minor is invalid",
+      "input": {
+        "data": {"colors": ["#ff0000"], "notation_version": "1.0000000000"},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
       "name": "version-before-unknown-field",
       "description": "notation_version is checked before unknown fields",
       "input": {

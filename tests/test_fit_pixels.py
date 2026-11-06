@@ -8,6 +8,7 @@ import pytest
 from led_zone_notation import FitError, NotationError, ZoneNotation, ZoneNotationError
 from led_zone_notation.colors.types import RGBf, Special
 from led_zone_notation.dimensions import parse_dimensions
+from led_zone_notation.errors import shown_text
 from led_zone_notation.fit import Blend, fit, largest_remainder
 
 A, B, C = RGBf(255, 0, 0), RGBf(0, 255, 0), RGBf(0, 0, 255)
@@ -159,7 +160,8 @@ def test_bad_dimensions(value: Any) -> None:
     assert info.value.code == "invalid_dimensions"
     assert info.value.field == "dimensions"
     assert info.value.row is None
-    assert info.value.placeholders == {"dimensions": str(value)}
+    assert info.value.placeholders == {"dimensions": shown_text(value)}
+    assert len(str(info.value)) < 150
 
 
 def test_row_count() -> None:

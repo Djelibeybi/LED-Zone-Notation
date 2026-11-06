@@ -75,3 +75,7 @@ class Special(enum.Enum):
 
 
 WorkingColor = HSBK | RGBf
+
+# `turn_off` as a concrete color: black, at the default kelvin.
+TURN_OFF_HSBK = HSBK(0.0, 0.0, 0.0, 3500)
+TURN_OFF_RGBF = RGBf(0.0, 0.0, 0.0)

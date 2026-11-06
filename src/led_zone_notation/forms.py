@@ -8,7 +8,7 @@ from typing import Literal, cast
 
 from led_zone_notation.colors.inputs import ColorOptions, parse_color
 from led_zone_notation.colors.types import Special, WorkingColor
-from led_zone_notation.errors import NotationError
+from led_zone_notation.errors import NotationError, shown, shown_text
 from led_zone_notation.pixels import Token, tokenize_row
 
 _RESERVED = frozenset("-~/*? ")
@@ -77,10 +77,10 @@ def parse_pixels(
     colors: dict[str, WorkingColor | Special] = {}
     for key, value in palette.items():
         if not isinstance(key, str) or len(key) != 1 or key in _RESERVED:
-            name = str(key)
+            name = shown_text(key)
             raise NotationError(
                 "invalid_palette_key",
-                f"Palette key {name!r} must be one character that isn't an "
+                f"Palette key {shown(name)} must be one character that isn't an "
                 "operator or a space.",
                 field="palette",
                 key=name,

@@ -2,7 +2,13 @@
 
 from fractions import Fraction
 
-from led_zone_notation.colors.types import HSBK, RGBf, Special, WorkingColor
+from led_zone_notation.colors.types import (
+    HSBK,
+    TURN_OFF_RGBF,
+    RGBf,
+    Special,
+    WorkingColor,
+)
 
 
 def _dim(color: HSBK, factor: Fraction) -> HSBK:
@@ -53,9 +59,9 @@ def blend(
     if isinstance(a, HSBK) and b is Special.TURN_OFF:
         return _dim(a, 1 - t)
     if isinstance(b, RGBf) and a is Special.TURN_OFF:
-        a = RGBf(0, 0, 0)
+        a = TURN_OFF_RGBF
     elif isinstance(a, RGBf) and b is Special.TURN_OFF:
-        b = RGBf(0, 0, 0)
+        b = TURN_OFF_RGBF
     if isinstance(a, HSBK) and isinstance(b, HSBK):
         return _blend_hsbk(a, b, t)
     if isinstance(a, RGBf) and isinstance(b, RGBf):

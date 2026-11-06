@@ -3,7 +3,7 @@
 import re
 from typing import Literal
 
-from led_zone_notation.errors import NotationError
+from led_zone_notation.errors import NotationError, shown
 
 Layout = Literal["linear", "loop"]
 
@@ -13,7 +13,7 @@ _DIMENSIONS = re.compile(r"([0-9]+)[xX×]([0-9]+)")
 def _invalid(value: object) -> NotationError:
     return NotationError(
         "invalid_dimensions",
-        f"Dimensions {value!r} must be WxH, or a pair of whole numbers, "
+        f"Dimensions {shown(value)} must be WxH, or a pair of whole numbers, "
         "each at least 1.",
         field="dimensions",
         placeholders={"dimensions": value},

@@ -16,8 +16,9 @@ from led_zone_notation.colors.inputs import ColorOptions, parse_color
 from led_zone_notation.colors.types import (
     HSBK,
     RGB,
+    TURN_OFF_HSBK,
+    TURN_OFF_RGBF,
     XY,
-    RGBf,
     Special,
     WorkingColor,
 )
@@ -32,7 +33,7 @@ from led_zone_notation.output import (
 from led_zone_notation.preview.keys import KEYS, assign_keys, color_initial
 
 _CLOSE = 1.0  # ΔE CIEDE2000 for fades and runs
-_TURN_OFF = {"hsbk": HSBK(0, 0, 0, 3500), "rgb": RGBf(0, 0, 0)}
+_TURN_OFF = {"hsbk": TURN_OFF_HSBK, "rgb": TURN_OFF_RGBF}
 
 Lab = tuple[float, float, float]
 
@@ -228,6 +229,9 @@ def prepare_zones(
     """
     check_choice("layout", layout, get_args(Layout))
     check_choice("color_type", color_type, (*get_args(ColorType), None))
+    if isinstance(zones, str):
+        msg = "zones must be a sequence of colors, not a str; pass [color] for one"
+        raise ValueError(msg)
     width, height = parse_dimensions(dimensions)
     items = zones.flat() if isinstance(zones, Zones) else zones
     expected, actual = width * height, len(items)

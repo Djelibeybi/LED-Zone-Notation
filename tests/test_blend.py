@@ -41,6 +41,15 @@ def test_white_start_takes_other_hue() -> None:
     )
 
 
+def test_two_white_ends_swap_hues() -> None:
+    # SPEC.md 8.3: each white end takes the other end's hue, so a blend of two
+    # whites starts at B's hue and ends at A's, the short way round.
+    a, b = HSBK(10, 0, 100, 3500), HSBK(200, 0, 50, 6500)
+    assert blend(a, b, Fraction(0)) == HSBK(200, 0, 100, 3500)
+    assert blend(a, b, H) == HSBK(285, 0, 75, 5000)
+    assert blend(a, b, Fraction(1)) == HSBK(10, 0, 50, 6500)
+
+
 def test_turn_off_only_dims() -> None:
     assert blend(HSBK(0, 100, 100, 3500), Special.TURN_OFF, H) == HSBK(0, 100, 50, 3500)
     assert blend(Special.TURN_OFF, HSBK(120, 80, 60, 2700), Fraction(1, 4)) == HSBK(

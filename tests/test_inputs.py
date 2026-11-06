@@ -241,6 +241,16 @@ def test_error_location_uses_index_as_column() -> None:
         ({"color_name": "sparkly"}, "unknown_color"),
         ({"color_name": 5}, "invalid_color"),
         ({"color_temp_kelvin": 500}, "out_of_range"),
+        ("hsl(\u0663 100% 50%)", "invalid_color"),  # an Arabic-Indic three
+        ("rgb(\u0661 2 3)", "invalid_color"),
+        ("rgb(1e2 0 0)", "invalid_color"),
+        ("rgb(1_0 0 0)", "invalid_color"),
+        ("rgb(1\u00a02\u00a03)", "invalid_color"),  # no-break spaces
+        ("blac\u212a", "unknown_color"),  # the kelvin sign isn't k
+        ({"color_name": "blac\u212a"}, "unknown_color"),
+        ({"kelvin": 999.5}, "out_of_range"),  # range before wholeness
+        ({"hue": 10**5000}, "out_of_range"),
+        ([[[[0]]]], "ambiguous_color"),
     ],
 )
 def test_errors_name_the_problem(value: object, code: str) -> None:
@@ -261,3 +271,47 @@ def test_error_placeholders() -> None:
     assert fail([1, 2]).placeholders == {"value": "[1, 2]"}
     assert fail(None).placeholders == {"value": "None", "component": ""}
     assert fail({"rgb_color": [1, 2, 300]}).placeholders["component"] == "blue"
+
+
+def test_ascii_only_strings_still_fold_case() -> None:
+    assert p("BLACK") == p("black") == RGBf(0, 0, 0)
+    assert p("rgb(\t1 , 2 ,3 )") == RGBf(1, 2, 3)
+
+
+@pytest.mark.parametrize(
+    ("value", "component"),
+    [
+        ({"hue": 400, "saturation": "x"}, "hue"),
+        ({"saturation": "x", "hue": 400}, "hue"),  # the form's order, not the dict's
+        ({"brightness": 300, "hs_color": [400, 0]}, "hue"),
+        ({"rgb_color": [1, 2, 300], "brightness": 999}, "blue"),
+    ],
+)
+def test_first_bad_value_in_form_order_wins(value: object, component: str) -> None:
+    assert fail(value).placeholders["component"] == component
+
+
+def test_hsbk_defaults_are_floats() -> None:
+    color = p({"kelvin": 2700}, "hsbk")
+    assert isinstance(color, HSBK)
+    assert all(
+        type(v) is float for v in (color.hue, color.saturation, color.brightness)
+    )
+    assert type(color.kelvin) is int
+    white = p({"mireds": 250}, "hsbk")
+    assert isinstance(white, HSBK)
+    assert type(white.hue) is float and type(white.saturation) is float
+
+
+def test_huge_and_deep_values_give_short_errors() -> None:
+    deep: list[object] = []
+    inner = deep
+    for _ in range(2000):
+        child: list[object] = []
+        inner.append(child)
+        inner = child
+    for value in ([deep, 0, 0], [deep], {"rgb_color": deep}, "x" * 5000):
+        error = fail(value)
+        assert len(str(error)) < 150
+        assert all(len(v) <= 60 for v in error.placeholders.values())
+    assert len(fail({"hue": 10**5000}).placeholders["value"]) <= 60
