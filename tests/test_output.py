@@ -161,7 +161,7 @@ def test_bad_choices_are_plain_value_errors(kwargs: dict[str, Any], word: str) -
         ("#ffffff", 0.323, 0.329),
     ],
 )
-def test_cie_output_matches_home_assistant_published_values(
+def test_xy_output_matches_home_assistant_published_values(
     color: str, x: float, y: float
 ) -> None:
     pat = ZoneNotation("rgb").parse({"colors": [color]})
@@ -171,7 +171,7 @@ def test_cie_output_matches_home_assistant_published_values(
     assert zone.brightness == 100.0
 
 
-def test_cie_input_matches_home_assistant_published_rgb() -> None:
+def test_xy_input_matches_home_assistant_published_rgb() -> None:
     # Home Assistant's color_xy_to_RGB(0.35, 0.35) is (255, 243, 222), which it
     # truncates; here the channels are rounded, so each may be one higher.
     pat = ZoneNotation("rgb").parse({"colors": [{"x": 0.35, "y": 0.35}]})

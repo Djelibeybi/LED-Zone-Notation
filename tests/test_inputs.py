@@ -102,7 +102,7 @@ def test_lists_and_rgb_family() -> None:
     assert p([0, 0, 0, 255, 255]) == warm
 
 
-def test_cie() -> None:
+def test_xy_dict() -> None:
     full = xy_to_rgbf(0.3, 0.3)
     assert p({"x": 0.3, "y": 0.3}) == full
     half = p({"x": 0.3, "y": 0.3, "brightness": 50})
