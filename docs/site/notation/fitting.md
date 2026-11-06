@@ -14,7 +14,9 @@ The size of a light is written `WxH`, width then height: `82x1` is a strip of
 82 zones, `25x2` is two rings of 25 zones and `8x8` is a matrix. The separator
 is `x`, `X` or `×`. Both parts are whole numbers of at least 1, written in
 ASCII digits with no sign and no spaces. Anything else is `invalid_dimensions`.
-The Python library also accepts a pair of integers, such as `(8, 8)`.
+The Python library also accepts a pair of integers, such as `(8, 8)`. A width
+or height above `sys.maxsize`, which can't be the length of a Python sequence,
+is `invalid_dimensions` too.
 
 The number of strings in `pixels` must equal the height, or the pattern is
 `row_count_mismatch`. The error has the placeholders `expected` (the height)
@@ -179,7 +181,7 @@ These errors are raised when the pattern is fitted, not when it is parsed.
 
 | Code | When |
 |---|---|
-| `invalid_dimensions` | The dimensions aren't `WxH`, or a part is below 1. |
+| `invalid_dimensions` | The dimensions aren't `WxH`, or a part is below 1 or above `sys.maxsize`. |
 | `row_count_mismatch` | The number of `pixels` rows isn't the height. |
 | `row_too_long` | The fixed zones, or the zones before a `*`, are wider than the light. |
 | `row_too_short` | A row with no gap has fewer fixed zones than the width. |

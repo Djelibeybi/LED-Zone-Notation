@@ -120,8 +120,9 @@ Notes:
 
 When a request has several problems, the library reports one, always the same
 one for the same input. A bad argument choice comes first: a `layout`,
-`color_mode`, `format` or `image` that isn't one of its choices raises a plain
-`ValueError` before anything in the request or the zones is looked at. Then
+`color_mode`, `format` or `image` that isn't one of its choices, or `annotate`
+with a PNG, raises a plain `ValueError` before anything in the request or the
+zones is looked at. Then
 the library checks in this order:
 
 1. The request structure: `invalid_request`, then `invalid_notation_version`,

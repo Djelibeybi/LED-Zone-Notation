@@ -329,3 +329,34 @@ def test_annotated_render_checks_and_converts_once(
         "zone",
         "zone",
     ]
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "word"),
+    [
+        ({"layout": "ring"}, "layout"),
+        ({"color_mode": "lab"}, "color_mode"),
+        ({"image": "bad"}, "image"),
+        ({"image": "png", "annotate": True}, "PNG"),
+    ],
+)
+def test_pattern_render_checks_its_choices_first(
+    kwargs: dict[str, Any], word: str
+) -> None:
+    pattern = zn.parse({"colors": ["red"]})
+    with pytest.raises(ValueError, match=word) as info:
+        pattern.render(dimensions="0x1", **kwargs)
+    assert type(info.value) is ValueError
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "word"),
+    [({"layout": "ring"}, "layout"), ({"color_mode": "lab"}, "color_mode")],
+)
+def test_pattern_describe_checks_its_choices_first(
+    kwargs: dict[str, Any], word: str
+) -> None:
+    pattern = zn.parse({"colors": ["red"]})
+    with pytest.raises(ValueError, match=word) as info:
+        pattern.describe(dimensions="0x1", **kwargs)
+    assert type(info.value) is ValueError

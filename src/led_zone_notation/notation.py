@@ -62,7 +62,7 @@ def _check_option(name: str, value: object) -> int:
         raise ValueError(msg)
     low = _RGB_WHITE_KELVIN_MIN if name == "rgb_white_kelvin" else KELVIN_MIN
     if not low <= value <= KELVIN_MAX:
-        msg = f"{name} must be from {low} to {KELVIN_MAX} kelvin, not {value}"
+        msg = f"{name} must be from {low} to {KELVIN_MAX} kelvin, not {shown(value)}"
         raise ValueError(msg)
     return value
 
@@ -256,7 +256,8 @@ class ZoneNotation:
                 width × height.
             ColorError: A color in the sequence is invalid.
             ValueError: `layout` or `color_mode` is not one of its choices,
-                `zones` is a `str`, `dimensions` is missing for a sequence, or
+                `zones` is not a `Zones` or a sequence (a `str` or `bytes`
+                counts as not one), `dimensions` is missing for a sequence, or
                 `dimensions` don't match a `Zones`.
         """
         return describe(

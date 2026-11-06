@@ -1,6 +1,7 @@
 """Dimensions and layouts (SPEC.md section 1)."""
 
 import re
+import sys
 from typing import Literal
 
 from led_zone_notation.errors import NotationError, shown
@@ -26,8 +27,8 @@ def _checked(width: object, height: object, value: object) -> tuple[int, int]:
         or isinstance(height, bool)
         or not isinstance(width, int)
         or not isinstance(height, int)
-        or width < 1
-        or height < 1
+        or not 1 <= width <= sys.maxsize
+        or not 1 <= height <= sys.maxsize
     ):
         raise _invalid(value)
     return width, height
@@ -41,7 +42,8 @@ def parse_dimensions(value: str | tuple[int, int]) -> tuple[int, int]:
             and no spaces, or a pair of `int` (not `bool`).
 
     Returns:
-        The width and the height, each at least 1.
+        The width and the height, each from 1 to `sys.maxsize`. A larger
+        number can't be the length of a row, so it is invalid too.
 
     Raises:
         NotationError: `invalid_dimensions`, with `field` set to

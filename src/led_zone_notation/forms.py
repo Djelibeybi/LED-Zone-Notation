@@ -148,10 +148,11 @@ def _bound(segment: Mapping[object, object], name: str, index: int) -> Fraction:
     value = segment.get(name)
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise invalid_segment(index, f"needs a numeric {name}")
+    article = "an" if name == "end" else "a"
     if isinstance(value, float) and not math.isfinite(value):
-        raise invalid_segment(index, f"has a {name} that isn't finite")
+        raise invalid_segment(index, f"has {article} {name} that isn't finite")
     if not 0 <= value <= 100:
-        raise invalid_segment(index, f"has a {name} outside 0 to 100")
+        raise invalid_segment(index, f"has {article} {name} outside 0 to 100")
     return Fraction(value)
 
 

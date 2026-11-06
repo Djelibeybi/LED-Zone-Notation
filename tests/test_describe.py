@@ -14,6 +14,7 @@ from led_zone_notation import (
     Preview,
     ZoneNotation,
     ZoneNotationError,
+    Zones,
 )
 from led_zone_notation.colors.convert import delta_e_2000, to_lab
 from led_zone_notation.colors.types import RGBf
@@ -223,6 +224,47 @@ def test_a_plain_string_is_not_a_sequence_of_zones() -> None:
         zn.describe("red", dimensions="3x1")
     with pytest.raises(ValueError, match="sequence"):
         zn.render("red", dimensions="3x1")
+
+
+@pytest.mark.parametrize(
+    "zones",
+    [b"red", bytearray(b"red"), 3, None, 1.5, HSBK(0, 100, 100, 3500), iter(["red"])],
+    ids=["bytes", "bytearray", "int", "none", "float", "hsbk", "iterator"],
+)
+def test_zones_that_are_not_a_sequence(zones: Any) -> None:
+    for call in (zn.describe, zn.render):
+        with pytest.raises(ValueError, match="sequence of colors") as info:
+            call(zones, dimensions="3x1")
+        assert type(info.value) is ValueError
+
+
+@pytest.mark.parametrize(
+    "dimensions",
+    [(10**5000, 1), (1, 10**5000), (2**64, 1), "9" * 30 + "x1", "1x" + "9" * 30],
+    ids=["huge-width", "huge-height", "past-index", "long-width", "long-height"],
+)
+def test_huge_dimensions_are_invalid(dimensions: Any) -> None:
+    pattern = zn.parse({"colors": ["red"]})
+    calls = [
+        lambda: pattern.output(dimensions=dimensions),
+        lambda: pattern.describe(dimensions=dimensions),
+        lambda: pattern.render(dimensions=dimensions),
+        lambda: zn.describe(["red"], dimensions=dimensions),
+        lambda: zn.render(["red"], dimensions=dimensions),
+    ]
+    for call in calls:
+        with pytest.raises(NotationError) as info:
+            call()
+        assert info.value.code == "invalid_dimensions"
+        assert len(str(info.value)) < 150
+
+
+def test_a_zones_with_huge_dimensions_is_invalid() -> None:
+    zones = zn.parse({"colors": ["red"]}).output(dimensions="1x1")
+    bad = Zones(10**5000, 1, zones.color_mode, zones.rows, "1.0")
+    with pytest.raises(NotationError) as info:
+        zn.describe(bad)
+    assert info.value.code == "invalid_dimensions"
 
 
 def test_a_long_two_color_fade_is_one_fade() -> None:

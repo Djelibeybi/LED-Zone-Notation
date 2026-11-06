@@ -207,9 +207,10 @@ Errors:
 - `invalid_dimensions`: the dimensions aren't valid.
 - A color in the list that isn't valid raises a `ColorError`, with `field`
   set to `colors` and `column` set to its index.
-- A bad `layout` or `color_mode` raises a plain `ValueError`, as do a `str`
-  for the zones, a list without `dimensions`, and `dimensions` that don't
-  match a `Zones`.
+- A bad `layout` or `color_mode` raises a plain `ValueError`, as do zones
+  that aren't a `Zones` or a sequence (a `str`, `bytes`, a number, `None` or
+  an iterator), a list without `dimensions`, and `dimensions` that don't
+  match a `Zones`. These are checked before anything else.
 
 ## Image previews
 

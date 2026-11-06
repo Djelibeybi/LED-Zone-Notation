@@ -8,8 +8,8 @@ from led_zone_notation.colors.types import ReadMode
 from led_zone_notation.dimensions import Layout
 from led_zone_notation.forms import Form
 from led_zone_notation.output import ColorMode, OutputFormat, Zones, render
-from led_zone_notation.preview.image import render_image
-from led_zone_notation.preview.text import Preview, describe
+from led_zone_notation.preview.image import check_render_choices, render_image
+from led_zone_notation.preview.text import Preview, check_choices, describe
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +115,7 @@ class Pattern:
             FitError: The pattern doesn't fit the dimensions.
             ValueError: `layout` or `color_mode` is not one of its choices.
         """
+        check_choices(layout, color_mode)
         zones = self.output(dimensions=dimensions, layout=layout)
         return describe(
             zones,
@@ -182,6 +183,7 @@ class Pattern:
                 choices, `annotate` is set with `image="png"`, or a PNG would
                 be over 16,777,216 pixels (4096 × 4096).
         """
+        check_render_choices(layout, color_mode, image, annotate)
         zones = self.output(dimensions=dimensions, layout=layout)
         return render_image(
             zones,

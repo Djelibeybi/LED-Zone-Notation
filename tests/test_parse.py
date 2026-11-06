@@ -253,6 +253,14 @@ def test_bad_options(option: str, value: Any) -> None:
     assert not isinstance(info.value, ZoneNotationError)
 
 
+@pytest.mark.parametrize("option", ["rgb_white_kelvin", "white_kelvin"])
+def test_a_huge_option_gives_a_short_message(option: str) -> None:
+    with pytest.raises(ValueError, match=option) as info:
+        ZoneNotation("rgb", **{option: 10**5000})
+    assert not isinstance(info.value, ZoneNotationError)
+    assert len(str(info.value)) < 150
+
+
 @pytest.mark.parametrize(
     ("option", "value"),
     [
@@ -693,6 +701,19 @@ def test_invalid_segments(segment: object) -> None:
     assert isinstance(err, NotationError)
     assert (err.code, err.field, err.column) == ("invalid_segment", "segments", 1)
     assert err.placeholders == {"index": "1"}
+
+
+@pytest.mark.parametrize(
+    ("segment", "message"),
+    [
+        ({"start": 0, "end": float("inf"), "color": "red"}, "has an end that"),
+        ({"start": float("nan"), "end": 1, "color": "red"}, "has a start that"),
+        ({"start": 0, "end": 101, "color": "red"}, "has an end outside"),
+        ({"start": -1, "end": 1, "color": "red"}, "has a start outside"),
+    ],
+)
+def test_segment_bound_messages(segment: object, message: str) -> None:
+    assert message in str(fail({"segments": [segment]}))
 
 
 def test_segment_bounds_at_the_limits() -> None:

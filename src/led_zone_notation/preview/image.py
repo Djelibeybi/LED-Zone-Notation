@@ -300,6 +300,17 @@ def _png(
     )
 
 
+def check_render_choices(
+    layout: object, color_mode: object, image: object, annotate: object
+) -> None:
+    """Raise `ValueError` for a render argument that isn't one of its choices."""
+    check_choice("image", image, get_args(ImageType))
+    check_choices(layout, color_mode)
+    if annotate and image == "png":
+        msg = "Annotated PNG is not supported yet; use image='svg'."
+        raise ValueError(msg)
+
+
 def render_image(
     zones: Zones | Sequence[object | None],
     *,
@@ -313,11 +324,7 @@ def render_image(
     notation_version: str,
 ) -> str | bytes:
     """Draw zones as an image. See `ZoneNotation.render`."""
-    check_choice("image", image, get_args(ImageType))
-    check_choices(layout, color_mode)
-    if annotate and image == "png":
-        msg = "Annotated PNG is not supported yet; use image='svg'."
-        raise ValueError(msg)
+    check_render_choices(layout, color_mode, image, annotate)
     width, height, flat = prepare_zones(
         zones, dimensions=dimensions, read_mode=read_mode, options=options
     )

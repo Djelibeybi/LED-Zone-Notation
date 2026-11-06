@@ -40,7 +40,9 @@ Dimensions
   8 × 8 matrix is `8x8`. Both parts are whole numbers of at least 1, written
   in ASCII digits with no sign and no spaces. The separator is `x`, `X` or
   `×` (U+00D7). Anything else is `invalid_dimensions`. A reader MAY also
-  accept dimensions as a pair of integers in its own API.
+  accept dimensions as a pair of integers in its own API. A reader MAY treat
+  a width or height too large to be the length of one of its arrays as
+  `invalid_dimensions`.
 
 Row
 : One horizontal line of zones, `W` zones long. Row 0 is the top row.

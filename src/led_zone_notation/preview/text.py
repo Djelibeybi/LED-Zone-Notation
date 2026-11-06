@@ -273,6 +273,13 @@ def check_choices(layout: object, color_mode: object) -> None:
     check_choice("color_mode", color_mode, (*get_args(ColorMode), None))
 
 
+def _is_zones(value: object) -> bool:
+    """Whether `value` is a `Zones` or a sequence of colors, not a string."""
+    if isinstance(value, str | bytes | bytearray):
+        return False
+    return isinstance(value, Zones | Sequence)
+
+
 def prepare_zones(
     zones: Zones | Sequence[object | None],
     *,
@@ -285,12 +292,13 @@ def prepare_zones(
     Shared by the text and image previews, so both reject the same inputs. A
     `Zones` gives its own dimensions; given `dimensions` must match them.
     """
-    if isinstance(zones, str):
-        msg = "zones must be a sequence of colors, not a str; pass [color] for one"
+    if not _is_zones(zones):
+        kind = type(zones).__name__
+        msg = f"zones must be a sequence of colors, not a {kind}; pass [color] for one"
         raise ValueError(msg)
     if isinstance(zones, Zones):
         own = (zones.width, zones.height)
-        width, height = own if dimensions is None else parse_dimensions(dimensions)
+        width, height = parse_dimensions(own if dimensions is None else dimensions)
         if (width, height) != own:
             msg = (
                 f"dimensions {width}x{height} don't match the zones, which are "
