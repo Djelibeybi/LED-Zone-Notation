@@ -13,7 +13,7 @@ from led_zone_notation.output import Zones
 from led_zone_notation.pattern import Pattern
 from led_zone_notation.preview import Preview
 
-__version__ = "0.0.0"  # x-release-please-version
+__version__ = "0.1.0"  # x-release-please-version
 
 __all__ = [
     "HSBK",
