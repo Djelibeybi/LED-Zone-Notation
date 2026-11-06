@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from typing import Final, Literal, cast
 
 from led_zone_notation.colors.inputs import ColorOptions
+from led_zone_notation.dimensions import Layout
 from led_zone_notation.errors import NotationError, ZoneNotationError
 from led_zone_notation.forms import (
     Form,
@@ -13,7 +14,9 @@ from led_zone_notation.forms import (
     parse_pixels,
     parse_segments,
 )
+from led_zone_notation.output import ColorType, Zones
 from led_zone_notation.pattern import Pattern
+from led_zone_notation.preview.text import Preview, describe
 
 NOTATION_VERSION: Final[str] = "1.0"
 
@@ -198,6 +201,52 @@ class ZoneNotation:
                 ) from err
             raise
         return Pattern(form, self.color_type, self.options, declared)
+
+    def describe(
+        self,
+        zones: Zones | Sequence[object | None],
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        color_type: ColorType | None = None,
+    ) -> Preview:
+        """Describe zones as a readable preview: a `pixels` and a `palette`.
+
+        Zones are converted into the working model, and fades are judged with
+        its blend. Parsing the preview back at the same dimensions gives every
+        zone within ΔE 1.0 of the original while the letter colors fit in the
+        62 keys. A preview is not an exact copy: use `colors` for that.
+
+        Args:
+            zones: A `Zones`, or one color per zone in row-major order. Each
+                is any color input, an `HSBK`, `RGB` or `XY`, `"turn_off"`,
+                or `None` (or `"use_current"`) to leave it as it is.
+            dimensions: `"WxH"` or a `(width, height)` pair.
+            layout: `"linear"` or `"loop"`. Fades are not looked for across
+                the seam, so the preview is the same for both.
+            color_type: The color type of the palette values: `"hsbk"`
+                (dicts), `"rgb"` (`"#rrggbb"`) or `"cie"` (dicts). The default
+                is the working model.
+
+        Returns:
+            A `Preview` that `parse` reads, as `preview.to_dict()`.
+
+        Raises:
+            NotationError: The dimensions are invalid.
+            FitError: `wrong_color_count`, when the number of zones is not
+                width × height.
+            ColorError: A color in the sequence is invalid.
+            ValueError: `layout` or `color_type` is not one of its choices.
+        """
+        return describe(
+            zones,
+            dimensions=dimensions,
+            layout=layout,
+            color_type=color_type,
+            working=self.color_type,
+            options=self.options,
+            notation_version=NOTATION_VERSION,
+        )
 
     def _form(self, data: Mapping[object, object]) -> Form:
         for key in data:

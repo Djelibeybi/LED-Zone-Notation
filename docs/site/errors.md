@@ -109,6 +109,9 @@ Notes:
   gap. See [Loops](notation/loops.md#loop-only-errors).
 - NaN or infinity in a segment bound is `invalid_segment`. `out_of_range` is
   only for color components.
+- `describe` checks its zones like a `colors` request at output: the
+  dimensions, then `wrong_color_count`, then each color in order. See
+  [Previews](previews.md).
 
 ## First error wins
 

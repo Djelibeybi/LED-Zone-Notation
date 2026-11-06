@@ -1,7 +1,7 @@
 # API reference
 
-The public API is `ZoneNotation`, `Pattern`, `Zones`, the three color types
-and the errors. Everything is importable from `led_zone_notation`.
+The public API is `ZoneNotation`, `Pattern`, `Zones`, `Preview`, the three
+color types and the errors. Everything is importable from `led_zone_notation`.
 
 ## Typical use
 
@@ -60,6 +60,15 @@ invalid_dimensions dimensions
 A bad `layout`, `color_type` or `format` is a mistake in the program, so it
 raises a plain `ValueError` instead.
 
+Turn zones back into a readable `pixels` and `palette` with `describe`. See
+[Previews](previews.md):
+
+```python
+>>> pattern.describe(dimensions="4x1", color_type="rgb").to_dict()
+{'notation_version': '1.0', 'pixels': ['R~~B'], 'palette': {'R': '#ff0000', 'B': '#0000ff'}}
+
+```
+
 ## ZoneNotation
 
 ::: led_zone_notation.ZoneNotation
@@ -75,6 +84,12 @@ raises a plain `ValueError` instead.
 ## Zones
 
 ::: led_zone_notation.Zones
+    options:
+      heading_level: 3
+
+## Preview
+
+::: led_zone_notation.Preview
     options:
       heading_level: 3
 

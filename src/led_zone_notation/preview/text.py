@@ -1,0 +1,267 @@
+"""The text preview: zones back to a readable `pixels` and `palette`.
+
+The preview writes one character per zone, so parsing it back at the same
+dimensions gives every gap exactly its own length. Fades and runs are found
+on the zone values first, then the letter colors are merged into keys.
+"""
+
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import Literal, cast, get_args
+
+from led_zone_notation.colors.blend import blend
+from led_zone_notation.colors.convert import delta_e_2000, to_lab
+from led_zone_notation.colors.inputs import ColorOptions, parse_color
+from led_zone_notation.colors.types import (
+    HSBK,
+    RGB,
+    XY,
+    RGBf,
+    Special,
+    WorkingColor,
+)
+from led_zone_notation.dimensions import Layout, parse_dimensions
+from led_zone_notation.errors import FitError
+from led_zone_notation.output import (
+    ColorType,
+    Zones,
+    check_choice,
+    to_color_type,
+)
+from led_zone_notation.preview.keys import KEYS, assign_keys, color_initial
+
+_CLOSE = 1.0  # ΔE CIEDE2000 for fades and runs
+_TURN_OFF = {"hsbk": HSBK(0, 0, 0, 3500), "rgb": RGBf(0, 0, 0)}
+
+Lab = tuple[float, float, float]
+
+
+@dataclass(frozen=True, slots=True)
+class Preview:
+    """A readable `pixels` and `palette` for some zones.
+
+    Parse it back as a request to get zones close to the ones described. It
+    is a picture in text, not an exact copy: use `colors` for that.
+
+    Attributes:
+        notation_version: The notation version the zones declared, or
+            `"1.0"`.
+        pixels: One row of characters per row of zones, one per zone.
+        palette: Each key used in `pixels`, in order of first appearance,
+            with its color in the preview's color type: an HSBK dict, a
+            `"#rrggbb"` string or a CIE dict.
+    """
+
+    notation_version: str
+    pixels: tuple[str, ...]
+    palette: dict[str, object]
+
+    def to_dict(self) -> dict[str, object]:
+        """Return the preview as a request that `ZoneNotation.parse` reads."""
+        return {
+            "notation_version": self.notation_version,
+            "pixels": list(self.pixels),
+            "palette": dict(self.palette),
+        }
+
+
+class _Colors:
+    """Working colors with their CIELAB values, computed once each."""
+
+    __slots__ = ("_labs", "_white")
+
+    def __init__(self, rgb_white_kelvin: int) -> None:
+        self._white = rgb_white_kelvin
+        self._labs: dict[WorkingColor, Lab] = {}
+
+    def lab(self, c: WorkingColor) -> Lab:
+        if c not in self._labs:
+            self._labs[c] = to_lab(c, self._white)
+        return self._labs[c]
+
+    def distance(self, zone: WorkingColor, reference: WorkingColor) -> float:
+        return delta_e_2000(self.lab(zone), self.lab(reference))
+
+
+def _working(
+    value: object,
+    index: int,
+    working: Literal["hsbk", "rgb"],
+    options: ColorOptions,
+) -> WorkingColor | None:
+    """Convert one zone or color input into the working model."""
+    if value is None:
+        return None
+    if isinstance(value, HSBK | XY):
+        value = value.to_dict()
+    elif isinstance(value, RGB):
+        value = value.to_list()
+    color = parse_color(
+        value, working=working, options=options, field="colors", index=index
+    )
+    if color is Special.USE_CURRENT:
+        return None
+    if color is Special.TURN_OFF:
+        return _TURN_OFF[working]
+    return color
+
+
+def _fade_end(row: list[WorkingColor | None], a: int, colors: _Colors) -> int | None:
+    """Return the farthest zone a fade from zone `a` can end on, if any."""
+    start = cast("WorkingColor", row[a])
+    found: int | None = None
+    for j in range(a + 2, len(row)):
+        end = row[j]
+        if end is None:
+            break
+        if colors.distance(end, start) <= _CLOSE:
+            continue
+        if all(
+            colors.distance(
+                cast("WorkingColor", row[k]),
+                cast("WorkingColor", blend(start, end, Fraction(k - a, j - a))),
+            )
+            <= _CLOSE
+            for k in range(a + 1, j)
+        ):
+            found = j
+    return found
+
+
+def _describe_row(
+    row: list[WorkingColor | None], colors: _Colors
+) -> list[str | WorkingColor]:
+    """Return one item per zone: an operator, or a working color for a letter.
+
+    A `-` run is compared against its anchor letter, not the zone before it,
+    so slow drift can't build up and parsing back repeats the anchor exactly.
+    """
+    out: list[str | WorkingColor] = ["?" if row[0] is None else row[0]]
+    a = 0
+    while a < len(row) - 1:
+        here, after = row[a], row[a + 1]
+        if here is None or after is None:
+            out.append("?" if after is None else after)
+            a += 1
+            continue
+        end = _fade_end(row, a, colors)
+        if end is not None:
+            if out[a] == "-":  # a fade can't follow `-`, so write the anchor
+                out[a] = here
+            out.extend(["~"] * (end - a - 1))
+            out.append(cast("WorkingColor", row[end]))
+            a = end
+        elif colors.distance(after, here) <= _CLOSE:
+            out.append("-")
+            row[a + 1] = here  # the anchor stays
+            a += 1
+        else:
+            out.append(after)
+            a += 1
+    return out
+
+
+def _tolerances() -> Iterator[float]:
+    """Yield the merge tolerances: 0 (identical only), then 1, 2, 3, 5, 8, …"""
+    yield 0.0
+    small, large = 1, 2
+    yield small
+    while True:
+        yield large
+        small, large = large, small + large
+
+
+def _merge(
+    letters: list[WorkingColor], colors: _Colors
+) -> tuple[list[WorkingColor], dict[WorkingColor, int]]:
+    """Group the letter colors so that they fit in the 62 keys.
+
+    Returns each group's color and the group of every letter color. Groups
+    are in order of first appearance, and a group's color is its first color,
+    unaveraged. A color joins the first group whose color is within the
+    tolerance. Only identical colors merge while the groups fit in the keys;
+    the tolerance loosens only when they don't.
+    """
+    distinct = list(dict.fromkeys(letters))  # identical colors are one entry
+    for tolerance in _tolerances():
+        groups: list[WorkingColor] = []
+        member: dict[WorkingColor, int] = {}
+        for c in distinct:
+            index = next(
+                (
+                    i
+                    for i, rep in enumerate(groups)
+                    if tolerance > 0 and colors.distance(c, rep) <= tolerance
+                ),
+                len(groups),
+            )
+            if index == len(groups):
+                groups.append(c)
+            member[c] = index
+        if len(groups) <= len(KEYS):
+            return groups, member
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
+def _palette_value(
+    c: WorkingColor, color_type: ColorType, rgb_white_kelvin: int
+) -> object:
+    value = to_color_type(c, color_type, rgb_white_kelvin)
+    if isinstance(value, RGB):
+        return value.to_hex()
+    return value.to_dict()
+
+
+def describe(
+    zones: Zones | Sequence[object | None],
+    *,
+    dimensions: str | tuple[int, int],
+    layout: Layout,
+    color_type: ColorType | None,
+    working: Literal["hsbk", "rgb"],
+    options: ColorOptions,
+    notation_version: str,
+) -> Preview:
+    """Describe zones as a preview. See `ZoneNotation.describe`.
+
+    `notation_version` is used when `zones` is a sequence; a `Zones` carries
+    its own.
+    """
+    check_choice("layout", layout, get_args(Layout))
+    check_choice("color_type", color_type, (*get_args(ColorType), None))
+    width, height = parse_dimensions(dimensions)
+    if isinstance(zones, Zones):
+        notation_version = zones.notation_version
+        items: Sequence[object | None] = zones.flat()
+    else:
+        items = zones
+    expected, actual = width * height, len(items)
+    if actual != expected:
+        raise FitError(
+            "wrong_color_count",
+            f"There are {actual} zones and the dimensions need {expected}.",
+            field="colors",
+            placeholders={"expected": expected, "actual": actual},
+        )
+    flat = [_working(v, i, working, options) for i, v in enumerate(items)]
+    colors = _Colors(options.rgb_white_kelvin)
+    rows = [
+        _describe_row(flat[r * width : (r + 1) * width], colors) for r in range(height)
+    ]
+    letters = [item for row in rows for item in row if not isinstance(item, str)]
+    groups, member = _merge(letters, colors)
+    white = options.rgb_white_kelvin
+    keys = assign_keys([color_initial(c, white) for c in groups])
+    chosen = working if color_type is None else color_type
+    return Preview(
+        notation_version,
+        tuple(
+            "".join(i if isinstance(i, str) else keys[member[i]] for i in row)
+            for row in rows
+        ),
+        {
+            key: _palette_value(c, chosen, white)
+            for key, c in zip(keys, groups, strict=True)
+        },
+    )

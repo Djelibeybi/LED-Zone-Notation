@@ -7,6 +7,7 @@ from led_zone_notation.colors.inputs import ColorOptions
 from led_zone_notation.dimensions import Layout
 from led_zone_notation.forms import Form
 from led_zone_notation.output import ColorType, OutputFormat, Zones, render
+from led_zone_notation.preview.text import Preview, describe
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,4 +81,42 @@ class Pattern:
             layout=layout,
             color_type=color_type,
             format=format,
+        )
+
+    def describe(
+        self,
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        color_type: ColorType | None = None,
+    ) -> Preview:
+        """Output the pattern, then describe its zones as a preview.
+
+        The same as `ZoneNotation.describe` on
+        `pattern.output(dimensions=..., layout=...)`.
+
+        Args:
+            dimensions: `"WxH"` or a `(width, height)` pair.
+            layout: `"linear"` or `"loop"`.
+            color_type: The color type of the palette values. The default is
+                the working model.
+
+        Returns:
+            A `Preview` that carries the pattern's notation version.
+
+        Raises:
+            NotationError: The dimensions are invalid, or a loop seam rule is
+                broken.
+            FitError: The pattern doesn't fit the dimensions.
+            ValueError: `layout` or `color_type` is not one of its choices.
+        """
+        zones = self.output(dimensions=dimensions, layout=layout)
+        return describe(
+            zones,
+            dimensions=dimensions,
+            layout=layout,
+            color_type=color_type,
+            working=self.working,
+            options=self.options,
+            notation_version=self.notation_version,
         )

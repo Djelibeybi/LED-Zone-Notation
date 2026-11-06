@@ -1,3 +1,133 @@
 # Previews
 
-This page will show how zones turn back into a text preview and an LED-dot image.
+A preview turns zones back into notation you can read. Give `describe` the
+zones that are on a light, or that a pattern outputs, and it writes a
+`pixels` and a `palette` that look like them. Use a preview to see what a
+light is showing, to show someone a pattern in text, or to learn the
+notation from zones you already know.
+
+## Text preview
+
+```python
+>>> from led_zone_notation import ZoneNotation
+>>> zn = ZoneNotation("hsbk")
+>>> pattern = zn.parse({
+...     "pixels": ["R~~~~~~B", "R/G/??B-"],
+...     "palette": {"R": "red", "G": "lime", "B": "blue"},
+... })
+>>> preview = pattern.describe(dimensions="8x2", color_type="rgb")
+>>> preview.pixels
+('R~~~~~~B', 'RG??B---')
+>>> preview.palette
+{'R': '#ff0000', 'B': '#0000ff', 'G': '#00ff00'}
+
+```
+
+`ZoneNotation.describe` takes a `Zones`, or a list with one color per zone in
+row-major order. Each color is any [color input](colors/inputs.md), an
+`HSBK`, `RGB` or `XY`, or `None` to leave the zone as it is:
+
+```python
+>>> zn.describe(["red", "red", None, "blue", "turn_off"], dimensions="5x1",
+...             color_type="rgb").pixels
+('R-?BK',)
+
+```
+
+`Pattern.describe(dimensions=...)` is the same as describing
+`pattern.output(dimensions=...)`.
+
+The preview writes one character per zone, so parsing it back at the same
+dimensions gives every gap exactly its own length. `preview.to_dict()` is a
+request that `parse` reads, and it carries `notation_version`. The palette
+values are in `color_type`: HSBK dicts, `"#rrggbb"` strings for RGB, or CIE
+dicts. The default is the working model. The same zones always give the same
+preview.
+
+### How zones become characters
+
+Every zone is first converted into the working model of the `ZoneNotation`,
+and closeness is ΔE CIEDE2000 ([SPEC.md section 8.9](spec.md)). "Close"
+below means within ΔE 1.0. Each row is read from left to right, from an
+**anchor**, the last zone written as a letter.
+
+- **`?`** is a zone left as it is: `None` or `use_current`.
+- **Fades.** From an anchor, the preview looks for the farthest zone that is
+  not close to the anchor, such that every zone between them is close to the
+  working model's blend of the two, at the same positions a `~` gap uses. If
+  it finds one, it writes the `~`s and that zone's letter, and carries on from
+  there. Fades don't look across the seam of a loop, so `layout` doesn't change
+  the preview.
+- **Runs.** A zone close to the anchor is `-`. It is compared with the anchor
+  letter, not with the zone before it, so a slow drift can't build up: once the
+  drift passes ΔE 1.0, a new letter starts. A fade can't follow `-`, so when a
+  fade starts inside a run, the zone it starts on is written as the anchor's
+  letter again, as in `R---R~~~B`.
+- **Letters.** Any other zone is a letter.
+- **`turn_off`** is a letter for black: HSBK
+  `{hue: 0, saturation: 0, brightness: 0, kelvin: 3500}`, or `#000000`.
+
+### Merging letter colors
+
+There are 62 keys, so a preview holds at most 62 letter colors. While the
+letter colors fit, only identical colors share a key, so two near-identical
+colors keep their own keys:
+
+```python
+>>> zn.describe(["red", "blue", {"hue": 0.5, "saturation": 100}],
+...             dimensions="3x1", color_type="rgb").palette
+{'R': '#ff0000', 'B': '#0000ff', 'r': '#ff0200'}
+
+```
+
+When there are more than 62, the colors are merged. Merging starts at ΔE 1.0
+and loosens through ΔE 2, 3, 5, 8, 13, 21 and so on, until 62 or fewer groups
+remain. The colors are taken in order of first appearance, and each joins the
+first group whose color is within the tolerance. A group's color is its first
+color, unaveraged, so every palette value is a real zone value.
+
+### Keys
+
+Keys are single characters from `A`-`Z`, `a`-`z` and `0`-`9`, so they never
+clash with an operator and never need quoting in YAML. Each group, in order
+of first appearance, takes its color's initial:
+
+| Initial | Color |
+|---|---|
+| `K` | black: the largest RGB channel is under 5% of 255 |
+| `W` | white: HSV saturation under 20% |
+| `R` | red: hue from 345° to under 15° |
+| `O` | orange: 15° to under 45° |
+| `Y` | yellow: 45° to under 75° |
+| `G` | green: 75° to under 165° |
+| `C` | cyan: 165° to under 195° |
+| `B` | blue: 195° to under 255° |
+| `P` | purple: 255° to under 285° |
+| `M` | magenta: 285° to under 345° |
+
+If the uppercase initial is taken, the group takes the lowercase one. If that
+is taken too, it takes the first free key in `A`-`Z`, `a`-`z`, `0`-`9` order.
+
+### What a preview promises
+
+When the letter colors fit in the 62 keys, merging never loosens. Parsing the
+preview back onto the same dimensions then gives every zone within ΔE 1.0 of
+the original: letters are exact, a run repeats its anchor exactly, and each
+fade zone is within ΔE 1.0 of its blend. `None` comes back as `None`. This
+holds when the palette is written in the working model, which is the default.
+Palette values in another color type are rounded, so `"#rrggbb"`, for
+example, can move a zone a little further.
+
+When merging loosens, letters and runs are within the final tolerance, and
+fade zones are a best effort, because their anchors may have moved.
+
+A preview is a picture in text, not an exact copy. To store or restore zones
+exactly, use the [`colors`](notation/forms.md) form.
+
+Errors:
+
+- `wrong_color_count`: the number of zones isn't width × height.
+- `invalid_dimensions`: the dimensions aren't valid.
+- A color in the list that isn't valid raises a `ColorError`, with `field`
+  set to `colors` and `column` set to its index.
+- A bad `layout` or `color_type` raises a plain `ValueError`.

@@ -72,7 +72,10 @@ def _plain(zone: Zone) -> dict[str, float | int] | list[int] | None:
     return None if zone is None else zone.to_dict()
 
 
-def _convert(color: WorkingColor, color_type: ColorType, rgb_white_kelvin: int) -> Zone:
+def to_color_type(
+    color: WorkingColor, color_type: ColorType, rgb_white_kelvin: int
+) -> HSBK | RGB | XY:
+    """Convert a working color into an output color type (SPEC.md 8.6, 8.7)."""
     if color_type == "hsbk":
         if isinstance(color, HSBK):
             return color
@@ -94,10 +97,11 @@ def _resolve(cell: Cell, color_type: ColorType, rgb_white_kelvin: int) -> Zone:
         cell = blend(cell.start, cell.end, cell.t)
     if isinstance(cell, Special):
         return _turn_off(color_type)
-    return _convert(cell, color_type, rgb_white_kelvin)
+    return to_color_type(cell, color_type, rgb_white_kelvin)
 
 
-def _check(name: str, value: object, allowed: tuple[object, ...]) -> None:
+def check_choice(name: str, value: object, allowed: tuple[object, ...]) -> None:
+    """Raise `ValueError` when an argument is not one of its choices."""
     if value not in allowed:
         choices = " or ".join(repr(a) for a in allowed)
         msg = f"{name} must be {choices}, not {value!r}"
@@ -113,9 +117,9 @@ def render(
     format: OutputFormat,
 ) -> Zones | str:
     """Fit a pattern and output it. See `Pattern.output`."""
-    _check("layout", layout, get_args(Layout))
-    _check("color_type", color_type, (*get_args(ColorType), None))
-    _check("format", format, get_args(OutputFormat))
+    check_choice("layout", layout, get_args(Layout))
+    check_choice("color_type", color_type, (*get_args(ColorType), None))
+    check_choice("format", format, get_args(OutputFormat))
     width, height = parse_dimensions(dimensions)
     chosen = pattern.working if color_type is None else color_type
     rgb_white_kelvin = pattern.options.rgb_white_kelvin
