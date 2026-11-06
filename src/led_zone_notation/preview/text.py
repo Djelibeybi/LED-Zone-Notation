@@ -3,6 +3,10 @@
 The preview writes one character per zone, so parsing it back at the same
 dimensions gives every gap exactly its own length. Fades and runs are found
 on the zone values first, then the letter colors are merged into keys.
+
+There is no size limit; the work is bounded instead. The fade search is greedy,
+O(W²) per row of W zones, and each merge pass stops once it has more groups
+than keys, O(62 N) for N distinct letter colors.
 """
 
 from collections.abc import Iterator, Sequence
@@ -84,6 +88,14 @@ class _Colors:
     def distance(self, zone: WorkingColor, reference: WorkingColor) -> float:
         return delta_e_2000(self.lab(zone), self.lab(reference))
 
+    def distance_once(self, zone: WorkingColor, reference: WorkingColor) -> float:
+        """Like `distance`, without keeping the CIELAB of `reference`.
+
+        For blends, which are each used once, so the cache doesn't grow with
+        every fade tried.
+        """
+        return delta_e_2000(self.lab(zone), to_lab(reference, self._white))
+
 
 def _working(
     value: object,
@@ -109,7 +121,13 @@ def _working(
 
 
 def _fade_end(row: list[WorkingColor | None], a: int, colors: _Colors) -> int | None:
-    """Return the farthest zone a fade from zone `a` can end on, if any."""
+    """Return the zone a fade from zone `a` ends on, if there is one.
+
+    The search is greedy: it extends the end zone by zone while the fade stays
+    valid and stops at the first end that fails, so it costs O(W²) for a row
+    of W zones. An end close to the start isn't a fade, but the search goes
+    on past it, so a slow fade is still found.
+    """
     start = cast("WorkingColor", row[a])
     found: int | None = None
     for j in range(a + 2, len(row)):
@@ -118,15 +136,16 @@ def _fade_end(row: list[WorkingColor | None], a: int, colors: _Colors) -> int | 
             break
         if colors.distance(end, start) <= _CLOSE:
             continue
-        if all(
-            colors.distance(
+        if not all(
+            colors.distance_once(
                 cast("WorkingColor", row[k]),
                 cast("WorkingColor", blend(start, end, Fraction(k - a, j - a))),
             )
             <= _CLOSE
             for k in range(a + 1, j)
         ):
-            found = j
+            break
+        found = j
     return found
 
 
@@ -183,12 +202,18 @@ def _merge(
     unaveraged. A color joins the first group whose color is within the
     tolerance. Only identical colors merge while the groups fit in the keys;
     the tolerance loosens only when they don't.
+
+    Groups only ever grow during a pass, so a pass stops as soon as it has
+    more groups than keys. Each color is then compared with at most 62
+    groups, and a pass costs O(62 N) for N distinct colors.
     """
     distinct = list(dict.fromkeys(letters))  # identical colors are one entry
     for tolerance in _tolerances():
         groups: list[WorkingColor] = []
         member: dict[WorkingColor, int] = {}
         for c in distinct:
+            if len(groups) > len(KEYS):
+                break
             index = next(
                 (
                     i

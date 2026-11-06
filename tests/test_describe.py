@@ -1,5 +1,7 @@
 """Tests for the text preview: `describe`, keys and merging."""
 
+import random
+import time
 from typing import Any
 
 import pytest
@@ -220,3 +222,39 @@ def test_a_plain_string_is_not_a_sequence_of_zones() -> None:
         zn.describe("red", dimensions="3x1")
     with pytest.raises(ValueError, match="sequence"):
         zn.render("red", dimensions="3x1")
+
+
+def test_a_long_two_color_fade_is_one_fade() -> None:
+    zones = zn.parse({"gradient": ["red", "blue"]}).output(dimensions="120x1")
+    prev = zn.describe(zones, dimensions="120x1", color_type="rgb")
+    assert prev.pixels == ("R" + "~" * 118 + "B",)
+    assert prev.palette == {"R": "#ff0000", "B": "#0000ff"}
+
+
+def test_fade_search_stops_at_the_first_end_that_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # On a row with no fades, each start tries one end and stops, so the blend
+    # checks grow with the width, not with its square.
+    checks = 0
+    once = text._Colors.distance_once  # pyright: ignore[reportPrivateUsage]
+
+    def counted(self: Any, zone: Any, reference: Any) -> float:
+        nonlocal checks
+        checks += 1
+        return once(self, zone, reference)
+
+    monkeypatch.setattr(text._Colors, "distance_once", counted)  # pyright: ignore[reportPrivateUsage]
+    rng = random.Random(3)
+    zones = [f"#{rng.randrange(1 << 24):06x}" for _ in range(300)]
+    zn.describe(zones, dimensions="300x1")
+    assert checks < 3 * 300
+
+
+def test_a_random_matrix_describes_quickly() -> None:
+    rng = random.Random(7)
+    zones = [f"#{rng.randrange(1 << 24):06x}" for _ in range(32 * 32)]
+    started = time.monotonic()
+    prev = zn.describe(zones, dimensions="32x32")
+    assert time.monotonic() - started < 1.0
+    assert len(prev.palette) <= 62

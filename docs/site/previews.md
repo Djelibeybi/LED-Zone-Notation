@@ -64,11 +64,14 @@ below means within ΔE 1.0. Each row is read from left to right, from an
 **anchor**, the last zone written as a letter.
 
 - **`?`** is a zone left as it is: `None` or `use_current`.
-- **Fades.** From an anchor, the preview looks for the farthest zone that is
-  not close to the anchor, such that every zone between them is close to the
-  working model's blend of the two, at the same positions a `~` gap uses. If
-  it finds one, it writes the `~`s and that zone's letter, and carries on from
-  there. Fades don't look across the seam of a loop, so `layout` doesn't change
+- **Fades.** From an anchor, the preview tries each later zone in turn as the
+  end of a fade. A zone close to the anchor isn't an end, and the search goes
+  on past it. Any other zone is an end when every zone between it and the
+  anchor is close to the working model's blend of the two, at the same
+  positions a `~` gap uses. The search stops at the first zone that isn't an
+  end, or at a zone left as it is, and the fade ends on the last end it found.
+  If it found one, it writes the `~`s and that zone's letter, and carries on
+  from there. Fades don't look across the seam of a loop, so `layout` doesn't change
   the preview.
 - **Runs.** A zone close to the anchor is `-`. It is compared with the anchor
   letter, not with the zone before it, so a slow drift can't build up: once the
@@ -132,6 +135,21 @@ and loosens through ΔE 2, 3, 5, 8, 13, 21 and so on, until 62 or fewer groups
 remain. The colors are taken in order of first appearance, and each joins the
 first group whose color is within the tolerance. A group's color is its first
 color, unaveraged, so every palette value is a real zone value.
+
+### How long a preview takes
+
+A preview has no size limit, so its cost grows with the zones. Each row costs
+up to W² blend checks for W zones, and each merge compares a color with at
+most 62 groups. A random 32x32 matrix takes well under a second, but a single
+fade across 1,000 zones takes seconds. `describe` and `render` are plain
+functions that block, so a caller in an event loop, such as a Home Assistant
+integration, should run them in an executor:
+
+```python
+preview = await hass.async_add_executor_job(
+    functools.partial(zn.describe, zones, dimensions="32x32")
+)
+```
 
 ### Keys
 

@@ -224,6 +224,11 @@ class ZoneNotation:
         zone within ΔE 1.0 of the original while the letter colors fit in the
         62 keys. A preview is not an exact copy: use `colors` for that.
 
+        There is no size limit. Fades are searched for greedily, which costs up
+        to O(W²) blend checks per row of W zones, so a long fade takes longer
+        than a random row. From an event loop, such as Home Assistant's, run
+        `describe` in an executor.
+
         Args:
             zones: A `Zones`, or one color per zone in row-major order. Each
                 is any color input, an `HSBK`, `RGB` or `XY`, `"turn_off"`,
@@ -294,6 +299,10 @@ class ZoneNotation:
         Each zone is a dot with a glow on a `#111` background, and a zone left
         as it is (`None`) is hatched. A `"loop"` draws each row as a ring that
         starts at the top and runs clockwise.
+
+        `render` blocks while it draws, and with `annotate` it also runs
+        `describe`. From an event loop, such as Home Assistant's, run it in an
+        executor.
 
         Args:
             zones: A `Zones`, or one color per zone in row-major order, as for

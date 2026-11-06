@@ -94,7 +94,8 @@ class Pattern:
         """Output the pattern, then describe its zones as a preview.
 
         The same as `ZoneNotation.describe` on
-        `pattern.output(dimensions=..., layout=...)`.
+        `pattern.output(dimensions=..., layout=...)`, and as slow for large
+        dimensions: from an event loop, run it in an executor.
 
         Args:
             dimensions: `"WxH"` or a `(width, height)` pair.
@@ -156,7 +157,8 @@ class Pattern:
         """Output the pattern, then draw its zones as an SVG or a PNG.
 
         The same as `ZoneNotation.render` on
-        `pattern.output(dimensions=..., layout=...)`.
+        `pattern.output(dimensions=..., layout=...)`. From an event loop, run
+        it in an executor.
 
         Args:
             dimensions: `"WxH"` or a `(width, height)` pair.
