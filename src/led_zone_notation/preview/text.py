@@ -294,7 +294,7 @@ def prepare_zones(
     """
     if not _is_zones(zones):
         kind = type(zones).__name__
-        msg = f"zones must be a sequence of colors, not a {kind}; pass [color] for one"
+        msg = f"zones must be a sequence of colors, not {kind}; pass [color] for one"
         raise ValueError(msg)
     if isinstance(zones, Zones):
         own = (zones.width, zones.height)

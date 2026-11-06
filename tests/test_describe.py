@@ -236,6 +236,7 @@ def test_zones_that_are_not_a_sequence(zones: Any) -> None:
         with pytest.raises(ValueError, match="sequence of colors") as info:
             call(zones, dimensions="3x1")
         assert type(info.value) is ValueError
+        assert f"not {type(zones).__name__};" in str(info.value)
 
 
 @pytest.mark.parametrize(
@@ -243,14 +244,21 @@ def test_zones_that_are_not_a_sequence(zones: Any) -> None:
     [(10**5000, 1), (1, 10**5000), (2**64, 1), "9" * 30 + "x1", "1x" + "9" * 30],
     ids=["huge-width", "huge-height", "past-index", "long-width", "long-height"],
 )
-def test_huge_dimensions_are_invalid(dimensions: Any) -> None:
-    pattern = zn.parse({"colors": ["red"]})
+@pytest.mark.parametrize("form", ["colors", "pixels"])
+def test_huge_dimensions_are_invalid(dimensions: Any, form: str) -> None:
+    source: dict[str, Any] = (
+        {"colors": ["red"]}
+        if form == "colors"
+        else {"pixels": ["R"], "palette": {"R": "red"}}
+    )
+    pattern = zn.parse(source)
+    zones = pattern.output(dimensions="1x1")
     calls = [
         lambda: pattern.output(dimensions=dimensions),
         lambda: pattern.describe(dimensions=dimensions),
         lambda: pattern.render(dimensions=dimensions),
-        lambda: zn.describe(["red"], dimensions=dimensions),
-        lambda: zn.render(["red"], dimensions=dimensions),
+        lambda: zn.describe(zones, dimensions=dimensions),
+        lambda: zn.render(zones, dimensions=dimensions),
     ]
     for call in calls:
         with pytest.raises(NotationError) as info:

@@ -42,7 +42,10 @@ Dimensions
   `×` (U+00D7). Anything else is `invalid_dimensions`. A reader MAY also
   accept dimensions as a pair of integers in its own API. A reader MAY treat
   a width or height too large to be the length of one of its arrays as
-  `invalid_dimensions`.
+  `invalid_dimensions`. A reader that does this SHOULD use its platform's
+  largest array length (for example, Python's `sys.maxsize`) as the limit,
+  so `invalid_dimensions` is what it reports for dimensions it cannot
+  represent.
 
 Row
 : One horizontal line of zones, `W` zones long. Row 0 is the top row.
