@@ -67,7 +67,6 @@ include = ["src", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "docs/site"]
-pythonpath = ["src"]
 python_files = ["test_*.py"]
 addopts = "--cov=led_zone_notation --cov-report=term-missing --doctest-glob='*.md'"
 
