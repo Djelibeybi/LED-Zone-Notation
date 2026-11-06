@@ -52,6 +52,45 @@
         "output_color_type": "rgb"
       },
       "expect": {"error": {"code": "multiple_forms", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "loop-leading-blend-beside-keep",
+      "description": "~RG? on a loop: the leading ~ touches the ? at the end of the row across the seam",
+      "input": {
+        "data": {"pixels": ["~RG?"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-leading-blend-after-dash",
+      "description": "~RG- on a loop: the leading ~ follows a - across the seam, like G-~R on a linear row",
+      "input": {
+        "data": {"pixels": ["~RG-"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-blend-without-letters",
+      "description": "~~ on a loop has no letter to blend from or to",
+      "input": {
+        "data": {"pixels": ["~~"], "palette": {"R": "#ff0000"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
     }
   ]
 }

@@ -291,6 +291,14 @@ that seam matters change.
   `blend_beside_keep`, at the `~` that touches it across the seam. Because
   the row is read as if its end joins its start, a leading `-` in a row that
   ends with `~` is `dash_needs_zone`, at column 0.
+- The mirror rule applies to a row that starts with `~`: across the seam, the
+  character before that leading run is the row's last character, and it MUST
+  be a letter (or the last `/` of a fixed-width letter). If it is `?` or a
+  keep key, it is `blend_beside_keep`. If it is `-`, it is
+  `blend_needs_letters`. A row that contains `~` but no letter at all, such
+  as `~~`, is `blend_needs_letters`. All three are reported at column 0, at
+  output. The no-letter check is made first, then the last-character check.
+  On a `linear` layout, `seam_gap_on_linear` comes first.
 - `nothing_to_repeat` for a leading `-` is reported at column 0.
 - `*` and fixed widths are unchanged.
 
@@ -853,7 +861,7 @@ entry's index in its array.
 | `empty_row` | NotationError | parse | `pixels` | row | `row` |
 | `slash_needs_letter` | NotationError | parse | `pixels` | row, column | `row`, `column` |
 | `dash_needs_zone` | NotationError | parse or output | `pixels` | row, column | `row`, `column` |
-| `blend_needs_letters` | NotationError | parse | `pixels` | row, column | `row`, `column` |
+| `blend_needs_letters` | NotationError | parse or output | `pixels` | row, column | `row`, `column` |
 | `blend_beside_keep` | NotationError | parse or output | `pixels` | row, column | `row`, `column` |
 | `star_not_last` | NotationError | parse | `pixels` | row, column | `row`, `column` |
 | `stretch_before_star` | NotationError | parse | `pixels` | row, column | `row`, `column` |
