@@ -1015,6 +1015,302 @@
           "column": 0
         }
       }
+    },
+    {
+      "name": "color-array-rgbw",
+      "description": "a 4-element array is RGBW: white adds the 4000 K white",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              0,
+              0,
+              0,
+              255
+            ]
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              166
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgbw-dict",
+      "description": "an RGBW dict",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "red": 0,
+              "green": 0,
+              "blue": 0,
+              "white": 255
+            }
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              166
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgbw-scales-down",
+      "description": "channels over 255 are scaled by the same factor",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              255,
+              0,
+              0,
+              255
+            ]
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              109,
+              83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-array-rgbww",
+      "description": "a 5-element array is RGBWW: cold white then warm white",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              0,
+              0,
+              0,
+              255,
+              255
+            ]
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              173
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgbww-dict",
+      "description": "an RGBWW dict",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "red": 0,
+              "green": 0,
+              "blue": 0,
+              "cold_white": 255,
+              "warm_white": 255
+            }
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              173
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-cie",
+      "description": "CIE x, y and brightness 50, read out as HSBK",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "x": 0.3,
+              "y": 0.3,
+              "brightness": 50
+            }
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 232.91,
+              "saturation": 11.76,
+              "brightness": 50,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-rgbw",
+      "description": "rgbw_color is RGBW",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "rgbw_color": [
+                0,
+                0,
+                0,
+                255
+              ]
+            }
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              166
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-rgbww",
+      "description": "rgbww_color is RGBWW",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "rgbww_color": [
+                0,
+                0,
+                0,
+                255,
+                255
+              ]
+            }
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              173
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-xy",
+      "description": "xy_color scaled by brightness / 255",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "xy_color": [
+                0.7,
+                0.3
+              ],
+              "brightness": 128
+            }
+          ]
+        },
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              128,
+              5,
+              0
+            ]
+          ]
+        ]
+      }
     }
   ]
 }

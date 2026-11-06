@@ -80,7 +80,10 @@ def _number(
     """
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise where.invalid(value, component, f"{component} must be a number.")
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError:  # an integer beyond the range of a float
+        number = math.inf
     if math.isnan(number) or not low <= number <= high:
         raise where.error(
             "out_of_range",
@@ -123,7 +126,9 @@ def _function_args(text: str, where: _Where) -> list[str]:
         raise where.invalid(text, "", "The color function is not closed.")
     body = text[text.index("(") + 1 : -1].strip()
     parts = [part.strip() for part in body.split(",")] if "," in body else body.split()
-    if len(parts) != 3 or not all(_NUMBER.fullmatch(p.rstrip("%")) for p in parts):
+    if len(parts) != 3 or not all(
+        _NUMBER.fullmatch(p.removesuffix("%")) for p in parts
+    ):
         raise where.invalid(text, "", "The color function needs three numbers.")
     return parts
 
@@ -374,25 +379,32 @@ def _home_assistant(
             "conflicting_brightness",
             "Give brightness or brightness_pct, not both.",
         )
-    brightness = (
+    if "hs_color" in data or "color_temp_kelvin" in data:
+        hue, sat = (
+            _channels_hs(data["hs_color"], where) if "hs_color" in data else (0.0, 0.0)
+        )
+        kelvin = (
+            _kelvin(data["color_temp_kelvin"], where, "color_temp_kelvin")
+            if "color_temp_kelvin" in data
+            else _DEFAULT_KELVIN
+        )
+        factor = _ha_brightness(data, where)
+        return HSBK(hue, sat, 100.0 if factor is None else factor * 100, kelvin)
+    color = _ha_rgb(data, where, options)
+    factor = _ha_brightness(data, where)
+    return color if factor is None else _scaled(color, factor)
+
+
+def _ha_brightness(data: Mapping[object, object], where: _Where) -> float | None:
+    """Return the brightness as a 0-1 fraction, or None when none is given."""
+    factor = (
         _number(data["brightness"], where, "brightness", 0, 255) / 255
         if "brightness" in data
         else None
     )
     if "brightness_pct" in data:
-        brightness = _percent(data["brightness_pct"], where, "brightness_pct") / 100
-    kelvin = (
-        _kelvin(data["color_temp_kelvin"], where, "color_temp_kelvin")
-        if "color_temp_kelvin" in data
-        else None
-    )
-    if "hs_color" in data or "color_temp_kelvin" in data:
-        hue, sat = (
-            _channels_hs(data["hs_color"], where) if "hs_color" in data else (0.0, 0.0)
-        )
-        level = 100.0 if brightness is None else brightness * 100
-        return HSBK(hue, sat, level, _DEFAULT_KELVIN if kelvin is None else kelvin)
-    return _ha_rgb(data, where, options, 1.0 if brightness is None else brightness)
+        factor = _percent(data["brightness_pct"], where, "brightness_pct") / 100
+    return factor
 
 
 def _channels_hs(value: object, where: _Where) -> tuple[float, float]:
@@ -404,7 +416,6 @@ def _ha_rgb(
     data: Mapping[object, object],
     where: _Where,
     options: ColorOptions,
-    factor: float,
 ) -> RGBf:
     if "color_name" in data:
         name = data["color_name"]
@@ -413,16 +424,16 @@ def _ha_rgb(
         named = NAMED_COLORS.get(name.lower())
         if named is None:
             raise where.error("unknown_color", f"{name!r} is not a color.", value=name)
-        return _scaled(RGBf(*map(float, named)), factor)
+        return RGBf(*map(float, named))
     if "xy_color" in data:
         x, y = _sequence(data["xy_color"], where, "xy_color", 2)
         full = xy_to_rgbf(_number(x, where, "x", 0, 1), _number(y, where, "y", 0, 1))
-        return _scaled(full, factor)
+        return full
     key = next(k for k in ("rgb_color", "rgbw_color", "rgbww_color") if k in data)
     names = {"rgb_color": _RGB_NAMES, "rgbw_color": _RGBW_NAMES}.get(key, _RGBWW_NAMES)
     channels = _channels(data[key], where, names, key)
     color = _rgb_family(channels, _white_kelvins(len(names) - 3, options), options)
-    return _scaled(color, factor)
+    return color
 
 
 def _parse_dict(
