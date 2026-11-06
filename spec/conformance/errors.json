@@ -455,6 +455,136 @@
         "output_color_type": "rgb"
       },
       "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
+    },
+    {
+      "name": "seam-gap-leading-blend-on-linear",
+      "description": "~A starts with a seam gap, which only a loop allows",
+      "input": {
+        "data": {"pixels": ["~A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "seam-gap-trailing-blend-on-linear",
+      "description": "A~ ends with a seam gap, which only a loop allows",
+      "input": {
+        "data": {"pixels": ["A~"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "seam-gap-leading-dash-on-linear",
+      "description": "-A starts with a seam gap, which only a loop allows",
+      "input": {
+        "data": {"pixels": ["-A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "seam-gap-both-ends-on-linear",
+      "description": "~A~ has a seam run at each end: the leading run is reported",
+      "input": {
+        "data": {"pixels": ["~A~"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "row-too-long-fixed-width",
+      "description": "A//B// needs four zones but the row has three",
+      "input": {
+        "data": {"pixels": ["A//B//"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_long", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "row-too-long-star",
+      "description": "ABC* needs its three zones even though it repeats",
+      "input": {
+        "data": {"pixels": ["ABC*"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "2x1",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_long", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "row-count-mismatch",
+      "description": "Two rows of pixels for a height of 3",
+      "input": {
+        "data": {"pixels": ["A", "A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "1x3",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "row_count_mismatch", "field": "pixels", "row": null, "column": null}}
+    },
+    {
+      "name": "dimensions-zero",
+      "description": "0x5 has a part below 1",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "0x5",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_dimensions", "field": "dimensions", "row": null, "column": null}}
+    },
+    {
+      "name": "dimensions-with-space",
+      "description": "A space is never allowed in the dimensions",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": " 8x8",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_dimensions", "field": "dimensions", "row": null, "column": null}}
+    },
+    {
+      "name": "dimensions-missing-height",
+      "description": "8x has no height",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_type": "rgb",
+        "options": {},
+        "dimensions": "8x",
+        "layout": "linear",
+        "output_color_type": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_dimensions", "field": "dimensions", "row": null, "column": null}}
     }
   ]
 }

@@ -203,7 +203,8 @@ in this order:
 
 1. The seam rules in [section 5](#5-loops) apply. On a `linear` layout, a row
    that starts with `-` or `~`, or ends with `~`, is `seam_gap_on_linear`,
-   at the first character of the offending run.
+   at the first character of the offending run. If a row has such a run at
+   both ends, the leading run is the one reported, at column 0.
 2. Let F be the number of fixed zones and L = W − F the **leftover**.
 3. If the row ends with `*`, the zones before the `*` form a sequence S of F
    zones. If F > W, it is `row_too_long`. Otherwise S is repeated from the

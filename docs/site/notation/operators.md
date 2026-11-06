@@ -62,8 +62,9 @@ A `-` gap repeats the zone before it and stretches to fill the row: the
 letter's color after a letter, or leave as is after `?`. On 6 zones this row
 is R, R, R, R, R, B.
 
-A `-` at the start of a row is a seam gap. It is only allowed on a loop, where
-it repeats the row's last letter. See [Loops](loops.md).
+A `-` at the start of a row is a seam gap. On a linear layout it is
+`seam_gap_on_linear`, raised when the row is fitted. A loop allows it, and it
+repeats the row's last letter. See [Loops](loops.md) for the loop-only rules.
 
 Errors:
 
@@ -81,9 +82,10 @@ A `~` gap blends from the letter before it to the letter after it, and
 stretches to fill the row. R and B are their own zones either side of the
 blend. See [Fitting](fitting.md) for where each blended zone falls.
 
-A `~` run at the start or the end of a row is a seam gap. It is only allowed
-on a loop, where it blends round the seam from the row's last letter to its
-first. See [Loops](loops.md).
+A `~` run at the start or the end of a row is a seam gap. On a linear layout
+it is `seam_gap_on_linear`, raised when the row is fitted. A loop allows it,
+and it blends round the seam from the row's last letter to its first. See
+[Loops](loops.md) for the loop-only rules.
 
 Errors:
 
