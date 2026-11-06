@@ -424,13 +424,15 @@ expected is `invalid_color`, naming the component. NaN and infinity are
   exactly 3 or 6 hex digits is `invalid_color`, and
   `#rrggbbaa` in particular is rejected as ambiguous: CSS readers would read
   the last pair as alpha. RGB-native.
-- **`rgb()`.** `rgb(r g b)` or `rgb(r, g, b)`, with integers 0–255. No alpha.
-  RGB-native.
+- **`rgb()`.** `rgb(r g b)` or `rgb(r, g, b)`, with whole numbers 0–255 (so
+  `255.0` is accepted, and `-1` or `256` is `out_of_range`). No alpha and no
+  percentages. RGB-native.
 - **`hsl()`.** `hsl(h s% l%)` or `hsl(h, s%, l%)`, with hue in degrees 0–360
-  and saturation and lightness in percent 0–100. No alpha. Converted to RGB by
+  and saturation and lightness in percent 0–100, each of which MAY have a
+  decimal part. The percent signs are required. No alpha. Converted to RGB by
   the CSS Color 4 HSL algorithm, without rounding. RGB-native.
 - **Named colors.** The 148 named colors of CSS Color 4 (for example `red`,
-  `rebeccapurple`), case-insensitive. RGB-native.
+  `rebeccapurple`, and both `gray` and `grey`), case-insensitive. RGB-native.
 - Function names are case-insensitive, and whitespace inside the parentheses
   is optional around commas. A malformed function is `invalid_color`.
 - Any other string is `unknown_color`.
@@ -492,6 +494,9 @@ values directly.
   `color_temp_kelvin` together combine into one HSBK color. Any other pair of
   color keys is `ambiguous_color`.
 - `brightness` and `brightness_pct` together are `conflicting_brightness`.
+- A dict is checked in this order: its key set (`ambiguous_color`), then
+  `conflicting_brightness`, then the values, in the order the keys are listed
+  in the table above.
 - `hs_color` gives HSBK(hue, saturation, B, K), where K is
   `color_temp_kelvin` or 3500. `color_temp_kelvin` alone gives
   HSBK(0, 0, B, K).

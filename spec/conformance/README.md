@@ -11,6 +11,7 @@ produce. They are language-neutral: any reader, in any language, can run them.
 | `pixels.json` | `pixels` operators, stretching and rounding |
 | `forms.json` | `colors`, `gradient` and `segments`, and loop layouts |
 | `errors.json` | error codes and where they point |
+| `colors.json` | every color input form and every color error |
 
 More files are added as the notation grows. Every `*.json` file in this folder
 is a case file.
