@@ -3,7 +3,7 @@
 Date: 2026-11-06
 Status: approved by the user 2026-11-06
 Package: `led-zone-notation` on PyPI, imported as `led_zone_notation`
-Repository: `Djelibeybi/led-zone-notation` (the user's GitHub account, next to lifx-async)
+Repository: `Djelibeybi/LED-Zone-Notation` (the user's GitHub account, next to lifx-async)
 Licence: UPL-1.0
 Consumer that drives this work: `lifx.set_zones` (its design lives in a local, git-excluded `docs/superpowers/specs/2026-11-06-lifx-set-zones-design.md` in a home-assistant/core checkout), through lifx-async
 
@@ -235,7 +235,7 @@ The user's requirement: the docs stay front and centre during implementation and
 
 ### Repository, build and release
 
-- `Djelibeybi/led-zone-notation`. Hatchling build, uv for development, the same lint, type-check and CI style as lifx-async.
+- `Djelibeybi/LED-Zone-Notation`. Hatchling build, uv for development, the same lint, type-check and CI style as lifx-async.
 - **Releases go through a release PR (user: python-semantic-release left alone releases far too often, and running it by hand is not wanted either; changed while planning, 2026-11-06).** release-please keeps one open PR that collects the conventional commits since the last release, with the next version and changelog. Merging to `main` builds and tests but never releases on its own; merging the release PR, when a batch is ready, tags, creates the GitHub release and publishes to PyPI through trusted publishing. The package version is dynamic (`__version__` in the package), so a release never has to touch `uv.lock`.
 - Versions start at 0.1.0. 1.0.0 comes when lifx-async and the `lifx.set_zones` PR are working against it, and at that point the notation spec drops `-draft`.
 
@@ -273,7 +273,7 @@ None of these are edited without the user's go-ahead. What users see doesn't cha
    The colour dict with its defaults, `turn_off` and `use_current` move from lifx-async into the library's spec, since they're now part of the notation.
 4. **Colours section:** the library accepts many colour forms. Whether `lifx.set_zones` exposes all of them or documents only the HSBK dict is an open decision for that spec. Accepting them costs HA nothing extra, because the library already parses them.
 5. **Preview:** the algorithm (fade spotting, CIEDE2000 merging, keys) is now defined by the library. The response shape doesn't change.
-6. **Further Notes:** "Open for the user: where the library lives" is answered (`Djelibeybi/led-zone-notation`). The open builder details "rounding for stretched gaps" and "the merge threshold for `preview`" are now settled by the library spec.
+6. **Further Notes:** "Open for the user: where the library lives" is answered (`Djelibeybi/LED-Zone-Notation`). The open builder details "rounding for stretched gaps" and "the merge threshold for `preview`" are now settled by the library spec.
 7. **`notation_version`:** the action schema must accept an optional `notation_version`, and the response's `state` and `preview` should carry it, so a saved state that's fed back declares the version it was written in.
 8. **Loops:** lifx-async passes `layout="loop"` for the Mirror's two rings when fitting `pixels`, so `~` can blend across each ring's seam. Mirror `gradient` and `segments` keep keezppc's long-side behaviour (a linear `13x1`, copied to both rings). Strips and matrices are linear.
 9. **Mirror `pixels`** are dimensions `25x2`, with row 0 front and row 1 back, so `colors` in row-major order is library zone order. This matches the spec as written.

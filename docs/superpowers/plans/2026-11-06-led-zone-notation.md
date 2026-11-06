@@ -18,7 +18,7 @@
 - Licence UPL-1.0 (copy `LICENSE` from [lifx-async](https://github.com/Djelibeybi/lifx-async/blob/main/LICENSE)).
 - `NOTATION_VERSION = "1.0"`. `SPEC.md` title says "LED Zone Notation 1.0-draft" until package 1.0.0.
 - Frozen, slotted dataclasses for every public result; no Pydantic.
-- Every commit: conventional-commit message, `git commit -s` (sign-off). GPG signing is automatic. Never commit `docs/superpowers/` (excluded locally, see Task 1).
+- Every commit: conventional-commit message, `git commit -s` (sign-off). GPG signing is automatic. `docs/superpowers/` (this plan and the design) is committed, and stays off the docs site because the site builds from `docs/site`.
 - **Docs first:** every task that adds or changes behavior updates `docs/site/` (and `SPEC.md` and conformance cases when the notation is affected) in the same commit. No task leaves its docs for later.
 - Every `ZoneNotationError` carries `code`, `field`, `row`, `column`, `key` and `placeholders`; codes are stable snake_case and each one has a conformance or unit test.
 - Scratch files go in the gitignored `.scratch/` folder at the repository root, never in a system temporary directory.
@@ -71,19 +71,21 @@ docs/site/         the documentation site source
 ### Task 1: Repository scaffold, CI and docs gate
 
 **Files:**
-- Create: `pyproject.toml`, `LICENSE`, `README.md`, `.gitignore`, `.pre-commit-config.yaml`, `src/led_zone_notation/__init__.py`, `src/led_zone_notation/py.typed`, `tests/test_package.py`, `.github/workflows/ci.yml`
+- Create: `pyproject.toml`, `LICENSE`, `README.md`, `.pre-commit-config.yaml`, `src/led_zone_notation/__init__.py`, `src/led_zone_notation/py.typed`, `tests/test_package.py`, `.github/workflows/ci.yml`
+- Modify: `.gitignore`
 
 **Interfaces:**
 - Produces: `led_zone_notation.NOTATION_VERSION: Final[str] = "1.0"`; the `uv run pytest`, `uv run ruff check .`, `uv run pyright` commands every later task uses.
 
-- [ ] **Step 1: Initialise the repository**
+- [ ] **Step 1: Check the repository**
 
-Run (from the repository root): `git init -b main && printf 'docs/superpowers/\n' >> .git/info/exclude`
-Expected: `Initialized empty Git repository`. (`docs/superpowers/` is excluded locally, matching how core keeps its specs; the user may choose to commit it later.)
+The repository already exists, with `origin` at `git@github.com:Djelibeybi/LED-Zone-Notation.git`, and an initial commit holding `.gitignore`, this plan and the design.
+Run: `git status -sb && git remote get-url origin`
+Expected: `## main...origin/main` (or the branch this work runs on) with nothing uncommitted, and the origin URL above.
 
 - [ ] **Step 2: Write `pyproject.toml`**
 
-Copy the layout of [lifx-async's `pyproject.toml`](https://github.com/Djelibeybi/lifx-async/blob/main/pyproject.toml) with these values: `name = "led-zone-notation"`, `dynamic = ["version"]` with `[tool.hatch.version] path = "src/led_zone_notation/__init__.py"` (a dynamic version keeps `uv.lock` unchanged when release-please bumps it), description "A device-neutral notation for the colors across the zones of LED strips and matrices", `requires-python = ">=3.11"`, `dependencies = []`, `license = "UPL-1.0"`, the same authors, classifiers for 3.11–3.14 plus `Typing :: Typed`, URLs pointing at `https://github.com/Djelibeybi/led-zone-notation` and `https://djelibeybi.github.io/led-zone-notation/`. Dev group (add each with `uv add --dev`, latest versions): `pytest`, `pytest-cov`, `hypothesis`, `ruff`, `pyright`, `prek`, `zensical`, `mkdocstrings-python`. Hatch wheel `packages = ["src/led_zone_notation"]`. Ruff and coverage config as lifx-async. Pyright: `strict = ["src"]`. Pytest: `testpaths = ["tests", "docs/site"]`, `addopts = "--cov=led_zone_notation --cov-report=term-missing --doctest-glob='*.md'"`, coverage `fail_under = 100`. Release config is added in Task 14.
+Copy the layout of [lifx-async's `pyproject.toml`](https://github.com/Djelibeybi/lifx-async/blob/main/pyproject.toml) with these values: `name = "led-zone-notation"`, `dynamic = ["version"]` with `[tool.hatch.version] path = "src/led_zone_notation/__init__.py"` (a dynamic version keeps `uv.lock` unchanged when release-please bumps it), description "A device-neutral notation for the colors across the zones of LED strips and matrices", `requires-python = ">=3.11"`, `dependencies = []`, `license = "UPL-1.0"`, the same authors, classifiers for 3.11–3.14 plus `Typing :: Typed`, URLs pointing at `https://github.com/Djelibeybi/LED-Zone-Notation` and `https://djelibeybi.github.io/LED-Zone-Notation/`. Dev group (add each with `uv add --dev`, latest versions): `pytest`, `pytest-cov`, `hypothesis`, `ruff`, `pyright`, `prek`, `zensical`, `mkdocstrings-python`. Hatch wheel `packages = ["src/led_zone_notation"]`. Ruff and coverage config as lifx-async. Pyright: `strict = ["src"]`. Pytest: `testpaths = ["tests", "docs/site"]`, `addopts = "--cov=led_zone_notation --cov-report=term-missing --doctest-glob='*.md'"`, coverage `fail_under = 100`. Release config is added in Task 14.
 
 - [ ] **Step 3: Write the failing package test**
 
@@ -107,10 +109,10 @@ Expected: FAIL with `AttributeError: module 'led_zone_notation' has no attribute
 Run: `uv run pytest tests/test_package.py -v && uv run ruff check . && uv run ruff format --check . && uv run pyright`
 Expected: PASS, no lint or type errors.
 
-- [ ] **Step 7: Write `README.md`, `.gitignore`, `.pre-commit-config.yaml` and `ci.yml`**
+- [ ] **Step 7: Write `README.md`, `.pre-commit-config.yaml` and `ci.yml`, and extend `.gitignore`**
 
 - `README.md`: one-paragraph intent (the musical-score framing from the spec), a 6-line example (Step 1 of Task 10's docs example can replace it later), links to the docs and `SPEC.md`, and credits: keezppc/hass-lifx-mirror (MIT) for `colors`, `gradient` and `segments`, and XPM for the text picture.
-- `.gitignore`: Python defaults, `.superpowers/`, `.scratch/`, `site/`, `docs/site/examples/*.svg`.
+- `.gitignore`: it already covers the Python defaults, `.superpowers/` and `site/`. Add `.scratch/` and `docs/site/examples/*.svg`.
 - `.pre-commit-config.yaml`: ruff format, ruff check, pyright, as lifx-async.
 - `ci.yml`: jobs `lint` (ruff format check, ruff check, pyright), `test` (matrix 3.11, 3.12, 3.13, 3.14; `uv sync --frozen`; `uv run pytest`), and `docs-gate` on `pull_request` only:
 
@@ -1221,10 +1223,9 @@ Expected: everything passes, with coverage at 100%.
 ## After the plan (manual, for the user)
 
 These are outward-facing, so they're not tasks for an agent:
-1. Create `Djelibeybi/led-zone-notation` on GitHub and push.
-2. Add the PyPI trusted publisher for `release.yml` with environment `pypi`, and create that environment in the repository settings.
+1. Add the PyPI trusted publisher for `release.yml` with environment `pypi`, and create that environment in the repository settings.
    Optionally add a `RELEASE_PLEASE_TOKEN` secret (a GitHub App or fine-grained token with contents and pull-request write access) so CI runs on release PRs.
-3. Enable GitHub Pages from Actions.
-4. Create the `no-docs` label.
-5. Merge the first release PR when ready, after checking it proposes 0.1.0.
-6. Then apply the nine `lifx.set_zones` spec changes listed in the design, with the user's go-ahead.
+2. Enable GitHub Pages from Actions.
+3. Create the `no-docs` label.
+4. Merge the first release PR when ready, after checking it proposes 0.1.0.
+5. Then apply the nine `lifx.set_zones` spec changes listed in the design, with the user's go-ahead.
