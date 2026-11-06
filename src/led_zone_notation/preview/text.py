@@ -213,6 +213,35 @@ def _palette_value(
     return value.to_dict()
 
 
+def prepare_zones(
+    zones: Zones | Sequence[object | None],
+    *,
+    dimensions: str | tuple[int, int],
+    layout: Layout,
+    color_type: ColorType | None,
+    working: Literal["hsbk", "rgb"],
+    options: ColorOptions,
+) -> tuple[int, int, list[WorkingColor | None]]:
+    """Check the arguments, then return the width, height and working colors.
+
+    Shared by the text and image previews, so both reject the same inputs.
+    """
+    check_choice("layout", layout, get_args(Layout))
+    check_choice("color_type", color_type, (*get_args(ColorType), None))
+    width, height = parse_dimensions(dimensions)
+    items = zones.flat() if isinstance(zones, Zones) else zones
+    expected, actual = width * height, len(items)
+    if actual != expected:
+        raise FitError(
+            "wrong_color_count",
+            f"There are {actual} zones and the dimensions need {expected}.",
+            field="colors",
+            placeholders={"expected": expected, "actual": actual},
+        )
+    flat = [_working(v, i, working, options) for i, v in enumerate(items)]
+    return width, height, flat
+
+
 def describe(
     zones: Zones | Sequence[object | None],
     *,
@@ -228,23 +257,16 @@ def describe(
     `notation_version` is used when `zones` is a sequence; a `Zones` carries
     its own.
     """
-    check_choice("layout", layout, get_args(Layout))
-    check_choice("color_type", color_type, (*get_args(ColorType), None))
-    width, height = parse_dimensions(dimensions)
+    width, height, flat = prepare_zones(
+        zones,
+        dimensions=dimensions,
+        layout=layout,
+        color_type=color_type,
+        working=working,
+        options=options,
+    )
     if isinstance(zones, Zones):
         notation_version = zones.notation_version
-        items: Sequence[object | None] = zones.flat()
-    else:
-        items = zones
-    expected, actual = width * height, len(items)
-    if actual != expected:
-        raise FitError(
-            "wrong_color_count",
-            f"There are {actual} zones and the dimensions need {expected}.",
-            field="colors",
-            placeholders={"expected": expected, "actual": actual},
-        )
-    flat = [_working(v, i, working, options) for i, v in enumerate(items)]
     colors = _Colors(options.rgb_white_kelvin)
     rows = [
         _describe_row(flat[r * width : (r + 1) * width], colors) for r in range(height)

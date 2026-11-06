@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Mapping, Sequence
-from typing import Final, Literal, cast
+from typing import Final, Literal, cast, overload
 
 from led_zone_notation.colors.inputs import ColorOptions
 from led_zone_notation.dimensions import Layout
@@ -16,6 +16,7 @@ from led_zone_notation.forms import (
 )
 from led_zone_notation.output import ColorType, Zones
 from led_zone_notation.pattern import Pattern
+from led_zone_notation.preview.image import render_image
 from led_zone_notation.preview.text import Preview, describe
 
 NOTATION_VERSION: Final[str] = "1.0"
@@ -243,6 +244,82 @@ class ZoneNotation:
             dimensions=dimensions,
             layout=layout,
             color_type=color_type,
+            working=self.color_type,
+            options=self.options,
+            notation_version=NOTATION_VERSION,
+        )
+
+    @overload
+    def render(
+        self,
+        zones: Zones | Sequence[object | None],
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        image: Literal["svg"] = "svg",
+        annotate: bool = False,
+        color_type: ColorType | None = None,
+    ) -> str: ...
+
+    @overload
+    def render(
+        self,
+        zones: Zones | Sequence[object | None],
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        image: Literal["png"],
+        annotate: Literal[False] = False,
+        color_type: ColorType | None = None,
+    ) -> bytes: ...
+
+    def render(
+        self,
+        zones: Zones | Sequence[object | None],
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        image: Literal["svg", "png"] = "svg",
+        annotate: bool = False,
+        color_type: ColorType | None = None,
+    ) -> str | bytes:
+        """Draw zones as LED dots in an SVG or a PNG.
+
+        Each zone is a dot with a glow on a `#111` background, and a zone left
+        as it is (`None`) is hatched. A `"loop"` draws each row as a ring that
+        starts at the top and runs clockwise.
+
+        Args:
+            zones: A `Zones`, or one color per zone in row-major order, as for
+                `describe`.
+            dimensions: `"WxH"` or a `(width, height)` pair.
+            layout: `"linear"` or `"loop"`.
+            image: `"svg"` (text) or `"png"` (bytes, plain dots only).
+            annotate: SVG only. Write each row's `pixels` under it, one
+                character under each dot, and a legend below with one line per
+                key, `KEY: value` in `color_type`, then `? leave as is`. They
+                are the same `pixels` and `palette` that `describe` returns.
+            color_type: The color type of the legend values. The default is
+                the working model.
+
+        Returns:
+            The SVG document as a string, or the PNG file as bytes.
+
+        Raises:
+            NotationError: The dimensions are invalid.
+            FitError: `wrong_color_count`, when the number of zones is not
+                width × height.
+            ColorError: A color in the sequence is invalid.
+            ValueError: `layout`, `image` or `color_type` is not one of its
+                choices, or `annotate` is set with `image="png"`.
+        """
+        return render_image(
+            zones,
+            dimensions=dimensions,
+            layout=layout,
+            color_type=color_type,
+            image=image,
+            annotate=annotate,
             working=self.color_type,
             options=self.options,
             notation_version=NOTATION_VERSION,

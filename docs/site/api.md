@@ -69,6 +69,9 @@ Turn zones back into a readable `pixels` and `palette` with `describe`. See
 
 ```
 
+Draw zones as an SVG or PNG with `render`. See
+[Image previews](previews.md#image-previews).
+
 ## ZoneNotation
 
 ::: led_zone_notation.ZoneNotation

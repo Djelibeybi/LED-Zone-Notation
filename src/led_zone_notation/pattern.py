@@ -7,6 +7,7 @@ from led_zone_notation.colors.inputs import ColorOptions
 from led_zone_notation.dimensions import Layout
 from led_zone_notation.forms import Form
 from led_zone_notation.output import ColorType, OutputFormat, Zones, render
+from led_zone_notation.preview.image import render_image
 from led_zone_notation.preview.text import Preview, describe
 
 
@@ -116,6 +117,73 @@ class Pattern:
             dimensions=dimensions,
             layout=layout,
             color_type=color_type,
+            working=self.working,
+            options=self.options,
+            notation_version=self.notation_version,
+        )
+
+    @overload
+    def render(
+        self,
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        image: Literal["svg"] = "svg",
+        annotate: bool = False,
+        color_type: ColorType | None = None,
+    ) -> str: ...
+
+    @overload
+    def render(
+        self,
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        image: Literal["png"],
+        annotate: Literal[False] = False,
+        color_type: ColorType | None = None,
+    ) -> bytes: ...
+
+    def render(
+        self,
+        *,
+        dimensions: str | tuple[int, int],
+        layout: Layout = "linear",
+        image: Literal["svg", "png"] = "svg",
+        annotate: bool = False,
+        color_type: ColorType | None = None,
+    ) -> str | bytes:
+        """Output the pattern, then draw its zones as an SVG or a PNG.
+
+        The same as `ZoneNotation.render` on
+        `pattern.output(dimensions=..., layout=...)`.
+
+        Args:
+            dimensions: `"WxH"` or a `(width, height)` pair.
+            layout: `"linear"` or `"loop"`.
+            image: `"svg"` (text) or `"png"` (bytes, plain dots only).
+            annotate: SVG only. Add each row's `pixels` and a legend.
+            color_type: The color type of the legend values. The default is
+                the working model.
+
+        Returns:
+            The SVG document as a string, or the PNG file as bytes.
+
+        Raises:
+            NotationError: The dimensions are invalid, or a loop seam rule is
+                broken.
+            FitError: The pattern doesn't fit the dimensions.
+            ValueError: `layout`, `image` or `color_type` is not one of its
+                choices, or `annotate` is set with `image="png"`.
+        """
+        zones = self.output(dimensions=dimensions, layout=layout)
+        return render_image(
+            zones,
+            dimensions=dimensions,
+            layout=layout,
+            color_type=color_type,
+            image=image,
+            annotate=annotate,
             working=self.working,
             options=self.options,
             notation_version=self.notation_version,

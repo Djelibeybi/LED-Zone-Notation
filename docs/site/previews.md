@@ -131,3 +131,60 @@ Errors:
 - A color in the list that isn't valid raises a `ColorError`, with `field`
   set to `colors` and `column` set to its index.
 - A bad `layout` or `color_type` raises a plain `ValueError`.
+
+## Image previews
+
+`render` draws zones as LED dots, as an SVG string or as PNG bytes. It takes
+the same zones and `dimensions` as `describe`, and it is also on a `Pattern`,
+which draws `pattern.output(dimensions=...)`.
+
+```python
+>>> svg = zn.render(["red", None, "blue"], dimensions="3x1")
+>>> svg.startswith("<svg")
+True
+
+```
+
+Each zone is a 20 px cell holding a dot with a soft glow, on a `#111`
+background. A zone left as it is (`None`) is a hatched dot. Dot colors are the
+zone values as RGB. Rows are stacked in order, and the SVG has no scripts and
+no external files.
+
+### Annotating
+
+`annotate=True` adds the text preview to the picture. Each row's `pixels` is
+written under it, one character under each dot, and a legend below has one
+line per key, `KEY: value`, then `? leave as is`. The characters and the keys
+are exactly the `pixels` and `palette` that `describe` gives for the same
+zones.
+
+```python
+>>> svg = zn.render(["red", None, "blue"], dimensions="3x1",
+...                 annotate=True, color_type="rgb")
+>>> "R: [255, 0, 0]" in svg and "? leave as is" in svg
+True
+
+```
+
+The legend writes each value in `color_type`, so it reads like the YAML you
+would type: an HSBK dict (`{hue: 0, saturation: 100, brightness: 100, kelvin:
+6500}`), an RGB list (`[255, 0, 0]`) or a CIE dict. The default is the working
+model of the `ZoneNotation`. The image grows wider when a legend line is longer
+than the dots.
+
+### Loops
+
+With `layout="loop"` each row is a ring. The first zone is at the top and the
+others run clockwise. The ring is as wide as it needs to be for neighbours to
+be one cell apart, so a 120-zone loop is a big picture. With `annotate`, a
+ring's caption is its whole row of `pixels`, under the ring.
+
+### PNG
+
+`image="png"` returns the bytes of a PNG file. It draws the same dots without
+glow or text, and hatched zones as grey stripes, at twice the size. It is
+written with the standard library only. `annotate=True` with a PNG is not
+supported yet and raises `ValueError`.
+
+Bad `layout`, `image` and `color_type` values raise a plain `ValueError`. A
+wrong number of zones or bad dimensions raise the same errors as `describe`.
