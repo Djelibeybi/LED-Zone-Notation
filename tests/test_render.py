@@ -5,6 +5,7 @@ import struct
 import subprocess
 import sys
 import time
+import tracemalloc
 import zlib
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -129,10 +130,16 @@ def test_legend_text_is_escaped(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_huge_png_is_refused_before_allocating() -> None:
-    started = time.monotonic()
-    with pytest.raises(ValueError, match=r"16,777,216.*image='svg'"):
-        zn.render(["red"] * 100_000, dimensions="100000x1", layout="loop", image="png")
-    assert time.monotonic() - started < 2
+    # A 1000-zone ring would need a 13680 x 12813 PNG, a buffer of about
+    # 500 MB. Check memory, not wall-clock time, so slow runners don't flake.
+    tracemalloc.start()
+    try:
+        with pytest.raises(ValueError, match=r"16,777,216.*image='svg'"):
+            zn.render(["red"] * 1000, dimensions="1000x1", layout="loop", image="png")
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 50_000_000
 
 
 def test_png_decodes() -> None:
