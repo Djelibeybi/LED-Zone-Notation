@@ -1,0 +1,884 @@
+{
+  "notation_version": "1.0",
+  "cases": [
+    {
+      "name": "hsbk-to-rgb-red",
+      "description": "saturated red, parsed in the hsbk color mode and output as rgb",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-rgb-blue-half",
+      "description": "blue at 50% brightness, parsed in the hsbk color mode and output as rgb",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 240,
+              "saturation": 100,
+              "brightness": 50,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              0,
+              0,
+              128
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-rgb-white-2700",
+      "description": "a 2700 K white, parsed in the hsbk color mode and output as rgb",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 2700
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              178,
+              91
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-rgb-white-4000",
+      "description": "a 4000 K white, parsed in the hsbk color mode and output as rgb",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 4000
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              166
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-rgb-white-6500",
+      "description": "a 6500 K white, parsed in the hsbk color mode and output as rgb",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 6500
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              255,
+              255
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-rgb-hex-ff8000",
+      "description": "hex #ff8000, parsed in the hsbk color mode and output as rgb",
+      "input": {
+        "data": {
+          "colors": [
+            "#ff8000"
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              128,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-rgb-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the hsbk color mode and output as rgb",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "x": 0.35,
+              "y": 0.35,
+              "brightness": 100
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              244,
+              223
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-xy-red",
+      "description": "saturated red, parsed in the hsbk color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.700606,
+              "y": 0.299301,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-xy-blue-half",
+      "description": "blue at 50% brightness, parsed in the hsbk color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 240,
+              "saturation": 100,
+              "brightness": 50,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.135503,
+              "y": 0.039879,
+              "brightness": 50.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-xy-white-2700",
+      "description": "a 2700 K white, parsed in the hsbk color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 2700
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.508729,
+              "y": 0.398576,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-xy-white-4000",
+      "description": "a 4000 K white, parsed in the hsbk color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 4000
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.411061,
+              "y": 0.377745,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-xy-white-6500",
+      "description": "a 6500 K white, parsed in the hsbk color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 6500
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.322727,
+              "y": 0.329023,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-xy-hex-ff8000",
+      "description": "hex #ff8000, parsed in the hsbk color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            "#ff8000"
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.61122,
+              "y": 0.375031,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hsbk-to-xy-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the hsbk color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "x": 0.35,
+              "y": 0.35,
+              "brightness": 100
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.349948,
+              "y": 0.349962,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-hsbk-red",
+      "description": "saturated red, parsed in the rgb color mode and output as hsbk",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 0.0,
+              "saturation": 100.0,
+              "brightness": 100.0,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-hsbk-blue-half",
+      "description": "blue at 50% brightness, parsed in the rgb color mode and output as hsbk",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 240,
+              "saturation": 100,
+              "brightness": 50,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 240.0,
+              "saturation": 100.0,
+              "brightness": 50.0,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-hsbk-white-2700",
+      "description": "a 2700 K white, parsed in the rgb color mode and output as hsbk",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 2700
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 31.909027,
+              "saturation": 64.118868,
+              "brightness": 100.0,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-hsbk-white-4000",
+      "description": "a 4000 K white, parsed in the rgb color mode and output as hsbk",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 4000
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 34.293158,
+              "saturation": 34.73911,
+              "brightness": 100.0,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-hsbk-white-6500",
+      "description": "a 6500 K white, parsed in the rgb color mode and output as hsbk",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 6500
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 0.0,
+              "saturation": 0.0,
+              "brightness": 100.0,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-hsbk-hex-ff8000",
+      "description": "hex #ff8000, parsed in the rgb color mode and output as hsbk",
+      "input": {
+        "data": {
+          "colors": [
+            "#ff8000"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 30.117647,
+              "saturation": 100.0,
+              "brightness": 100.0,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-hsbk-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the rgb color mode and output as hsbk",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "x": 0.35,
+              "y": 0.35,
+              "brightness": 100
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 39.397025,
+              "saturation": 12.614091,
+              "brightness": 100.0,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-xy-red",
+      "description": "saturated red, parsed in the rgb color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.700606,
+              "y": 0.299301,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-xy-blue-half",
+      "description": "blue at 50% brightness, parsed in the rgb color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 240,
+              "saturation": 100,
+              "brightness": 50,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.135503,
+              "y": 0.039879,
+              "brightness": 50.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-xy-white-2700",
+      "description": "a 2700 K white, parsed in the rgb color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 2700
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.508729,
+              "y": 0.398576,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-xy-white-4000",
+      "description": "a 4000 K white, parsed in the rgb color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 4000
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.411061,
+              "y": 0.377745,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-xy-white-6500",
+      "description": "a 6500 K white, parsed in the rgb color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 6500
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.322727,
+              "y": 0.329023,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-xy-hex-ff8000",
+      "description": "hex #ff8000, parsed in the rgb color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            "#ff8000"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.61122,
+              "y": 0.375031,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rgb-to-xy-xy-035",
+      "description": "xy 0.35, 0.35 at full brightness, parsed in the rgb color mode and output as xy",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "x": 0.35,
+              "y": 0.35,
+              "brightness": 100
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "xy"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "x": 0.349948,
+              "y": 0.349962,
+              "brightness": 100.0
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Two gaps share the leftover by weight.
+dimensions: 16x1
+layout: linear
+color_mode: rgb
+data:
+  # --8<-- [start:request]
+  pixels: ["R--B----G"]
+  palette: {R: red, B: blue, G: lime}
+  # --8<-- [end:request]

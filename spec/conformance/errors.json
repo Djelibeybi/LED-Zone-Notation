@@ -1,0 +1,707 @@
+{
+  "notation_version": "1.0",
+  "cases": [
+    {
+      "name": "row-too-short",
+      "description": "A//B// has four fixed zones and no gap, so 5 zones is too many",
+      "input": {
+        "data": {"pixels": ["A//B//"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_short", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "row-too-long",
+      "description": "ABC needs three zones but the row has two",
+      "input": {
+        "data": {"pixels": ["ABC"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "2x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_long", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "unknown-key",
+      "description": "X in AXB is not a palette key",
+      "input": {
+        "data": {"pixels": ["AXB"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_palette_key", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "two-forms",
+      "description": "A request with both colors and gradient holds two forms",
+      "input": {
+        "data": {"colors": ["#ff0000"], "gradient": ["#ff0000", "#0000ff"]},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "multiple_forms", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "loop-leading-blend-beside-keep",
+      "description": "~RG? on a loop: the leading ~ touches the ? at the end of the row across the seam",
+      "input": {
+        "data": {"pixels": ["~RG?"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-leading-blend-after-dash",
+      "description": "~RG- on a loop: the leading ~ follows a - across the seam, like G-~R on a linear row",
+      "input": {
+        "data": {"pixels": ["~RG-"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "5x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-blend-without-letters",
+      "description": "~~ on a loop has no letter to blend from or to",
+      "input": {
+        "data": {"pixels": ["~~"], "palette": {"R": "#ff0000"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-blend-then-dash-without-letters",
+      "description": "~- on a loop has no letter: the no-letter check comes before the - after the leading ~",
+      "input": {
+        "data": {"pixels": ["~-"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-dash-after-leading-blend",
+      "description": "~-R on a loop: the - follows the leading ~ run, checked at output",
+      "input": {
+        "data": {"pixels": ["~-R"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "dash_needs_zone", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "linear-dash-after-leading-blend",
+      "description": "~-R on a linear layout: the leading seam gap is reported first",
+      "input": {
+        "data": {"pixels": ["~-R"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-leading-dash-before-trailing-blend",
+      "description": "-R~ on a loop: across the seam the leading - follows the trailing ~",
+      "input": {
+        "data": {"pixels": ["-R~"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "dash_needs_zone", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-trailing-blend-into-keep",
+      "description": "?R~ on a loop: the trailing ~ blends across the seam into the ?",
+      "input": {
+        "data": {"pixels": ["?R~"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "loop-leading-dash-without-letters",
+      "description": "-? on a loop: the leading - has no letter to repeat",
+      "input": {
+        "data": {"pixels": ["-?"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "nothing_to_repeat", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "loop-leading-blend-into-keep-without-letters",
+      "description": "~? on a loop: the parse-time blend_beside_keep comes before the no-letter check",
+      "input": {
+        "data": {"pixels": ["~?"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "loop",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "linear-later-parse-error-after-deferred-dash",
+      "description": "~-~R on a linear layout: the deferred - check waits, so the parse-time ~ after - wins",
+      "input": {
+        "data": {"pixels": ["~-~R"], "palette": {"R": "#ff0000", "G": "#00ff00"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "4x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "request-not-a-mapping",
+      "description": "A request that is an array is not a mapping",
+      "input": {
+        "data": [],
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_request", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "no-form",
+      "description": "An empty request holds no form",
+      "input": {
+        "data": {},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "no_form", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "two-empty-forms",
+      "description": "colors and gradient are two forms even when both are empty",
+      "input": {
+        "data": {"colors": [], "gradient": []},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "multiple_forms", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "palette-with-colors",
+      "description": "palette counts as the pixels form, so palette with colors is two forms",
+      "input": {
+        "data": {"palette": {"A": "#ff0000", "B": "#0000ff"}, "colors": ["#ff0000"]},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "multiple_forms", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "pixels-without-palette",
+      "description": "pixels needs a palette",
+      "input": {
+        "data": {"pixels": ["A"]},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "pixels_without_palette", "field": "pixels", "row": null, "column": null}}
+    },
+    {
+      "name": "palette-without-pixels",
+      "description": "palette is only used with pixels",
+      "input": {
+        "data": {"palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "palette_without_pixels", "field": "palette", "row": null, "column": null}}
+    },
+    {
+      "name": "pixels-not-strings",
+      "description": "pixels must be an array of strings",
+      "input": {
+        "data": {"pixels": "A", "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_request", "field": "pixels", "row": null, "column": null}}
+    },
+    {
+      "name": "unknown-field",
+      "description": "sparkle is not a request field",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "sparkle": 1},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_field", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "unsupported-major-version",
+      "description": "A reader of notation 1.0 rejects major version 2",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "2.0"},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "unsupported_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "invalid-version",
+      "description": "notation_version must be <major>.<minor>",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "v1"},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "version-part-too-long",
+      "description": "Each part of notation_version is one to nine digits, so a ten-digit minor is invalid",
+      "input": {
+        "data": {"colors": ["#ff0000"], "notation_version": "1.0000000000"},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "version-before-unknown-field",
+      "description": "notation_version is checked before unknown fields",
+      "input": {
+        "data": {"sparkle": 1, "pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "2.0"},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "unsupported_notation_version", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "newer-minor-unknown-field",
+      "description": "A newer minor version is accepted, so an unknown field still fails as usual",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#0000ff"}, "notation_version": "1.4", "sparkle": 1},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_field", "field": null, "row": null, "column": null}}
+    },
+    {
+      "name": "reserved-palette-key",
+      "description": "- is an operator, so it can't be a palette key",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"-": "red"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_palette_key", "field": "palette", "row": null, "column": null}}
+    },
+    {
+      "name": "palette-key-with-variation-selector",
+      "description": "An emoji with a variation selector is two code points, so it isn't a key",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"🎃️": "orange"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_palette_key", "field": "palette", "row": null, "column": null}}
+    },
+    {
+      "name": "variation-selector-in-row",
+      "description": "The variation selector after the emoji is a code point of its own, and not a key",
+      "input": {
+        "data": {"pixels": ["A🎃️"], "palette": {"A": "#ff0000", "B": "#0000ff", "🎃": "orange"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "unknown_palette_key", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "empty-row",
+      "description": "A row can't be empty",
+      "input": {
+        "data": {"pixels": [""], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "empty_row", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "slash-after-keep",
+      "description": "/ must follow a letter, not ?",
+      "input": {
+        "data": {"pixels": ["?/"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "slash_needs_letter", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "dash-after-blend",
+      "description": "- can't follow ~",
+      "input": {
+        "data": {"pixels": ["A~-B"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "dash_needs_zone", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "blend-into-keep",
+      "description": "~ can't blend into ?, so the error is at the ~",
+      "input": {
+        "data": {"pixels": ["A~?"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_beside_keep", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "blend-after-dash",
+      "description": "~ needs a letter before it, not -",
+      "input": {
+        "data": {"pixels": ["A-~B"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "blend_needs_letters", "field": "pixels", "row": 0, "column": 2}}
+    },
+    {
+      "name": "star-not-last",
+      "description": "* must be the last character of the row",
+      "input": {
+        "data": {"pixels": ["A*B"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "star_not_last", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "stretch-before-star",
+      "description": "A row that repeats with * can't have a gap",
+      "input": {
+        "data": {"pixels": ["A-B*"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "stretch_before_star", "field": "pixels", "row": 0, "column": 3}}
+    },
+    {
+      "name": "star-alone",
+      "description": "* needs at least one zone before it",
+      "input": {
+        "data": {"pixels": ["*"], "palette": {"A": "#ff0000", "B": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "nothing_to_repeat", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "empty-gradient",
+      "description": "A gradient needs at least one stop",
+      "input": {
+        "data": {"gradient": []},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "empty_gradient", "field": "gradient", "row": null, "column": null}}
+    },
+    {
+      "name": "keep-in-gradient",
+      "description": "use_current can't be a gradient stop",
+      "input": {
+        "data": {"gradient": ["red", "use_current"]},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "keep_in_gradient", "field": "gradient", "row": null, "column": 1}}
+    },
+    {
+      "name": "segment-start-equals-end",
+      "description": "A segment's start and end must differ",
+      "input": {
+        "data": {"segments": [{"start": 10, "end": 10, "color": "red"}]},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
+    },
+    {
+      "name": "segment-below-zero",
+      "description": "A segment's start can't be below 0",
+      "input": {
+        "data": {"segments": [{"start": -1, "end": 10, "color": "red"}]},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
+    },
+    {
+      "name": "segment-mixes-color-shapes",
+      "description": "A segment can't have color and inline color keys",
+      "input": {
+        "data": {"segments": [{"start": 0, "end": 10, "color": "red", "hue": 30}]},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_segment", "field": "segments", "row": null, "column": 0}}
+    },
+    {
+      "name": "seam-gap-leading-blend-on-linear",
+      "description": "~A starts with a seam gap, which only a loop allows",
+      "input": {
+        "data": {"pixels": ["~A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "seam-gap-trailing-blend-on-linear",
+      "description": "A~ ends with a seam gap, which only a loop allows",
+      "input": {
+        "data": {"pixels": ["A~"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 1}}
+    },
+    {
+      "name": "seam-gap-leading-dash-on-linear",
+      "description": "-A starts with a seam gap, which only a loop allows",
+      "input": {
+        "data": {"pixels": ["-A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "seam-gap-both-ends-on-linear",
+      "description": "~A~ has a seam run at each end: the leading run is reported",
+      "input": {
+        "data": {"pixels": ["~A~"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "seam_gap_on_linear", "field": "pixels", "row": 0, "column": 0}}
+    },
+    {
+      "name": "row-too-long-fixed-width",
+      "description": "A//B// needs four zones but the row has three",
+      "input": {
+        "data": {"pixels": ["A//B//"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "3x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_long", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "row-too-long-star",
+      "description": "ABC* needs its three zones even though it repeats",
+      "input": {
+        "data": {"pixels": ["ABC*"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "2x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "row_too_long", "field": "pixels", "row": 0, "column": null}}
+    },
+    {
+      "name": "row-count-mismatch",
+      "description": "Two rows of pixels for a height of 3",
+      "input": {
+        "data": {"pixels": ["A", "A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x3",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "row_count_mismatch", "field": "pixels", "row": null, "column": null}}
+    },
+    {
+      "name": "dimensions-zero",
+      "description": "0x5 has a part below 1",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "0x5",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_dimensions", "field": "dimensions", "row": null, "column": null}}
+    },
+    {
+      "name": "dimensions-with-space",
+      "description": "A space is never allowed in the dimensions",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": " 8x8",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_dimensions", "field": "dimensions", "row": null, "column": null}}
+    },
+    {
+      "name": "dimensions-missing-height",
+      "description": "8x has no height",
+      "input": {
+        "data": {"pixels": ["A"], "palette": {"A": "#ff0000", "B": "#00ff00", "C": "#0000ff"}},
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "8x",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {"error": {"code": "invalid_dimensions", "field": "dimensions", "row": null, "column": null}}
+    }
+  ]
+}

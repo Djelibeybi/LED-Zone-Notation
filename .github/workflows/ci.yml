@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        python-version: "3.14"
+    - run: uv sync --frozen
+    - run: uv run ruff format --check .
+    - run: uv run ruff check .
+    - run: uv run pyright
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        python-version: ${{ matrix.python-version }}
+    - run: uv sync --frozen
+    - run: uv run pytest
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        python-version: "3.14"
+    - run: uv build
+    - name: Install the wheel into a fresh environment
+      run: |
+        uv venv "$RUNNER_TEMP/wheel"
+        uv pip install --python "$RUNNER_TEMP/wheel/bin/python" dist/*.whl
+    - name: Smoke-test the installed wheel
+      run: |
+        cp scripts/smoke_test.py "$RUNNER_TEMP/smoke_test.py"
+        cd "$RUNNER_TEMP"
+        "$RUNNER_TEMP/wheel/bin/python" -I smoke_test.py
+
+  docs-gate:
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'no-docs')
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        fetch-depth: 0
+    - name: Require docs with source changes
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        changed=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+        if echo "$changed" | grep -q '^src/' && ! echo "$changed" | grep -qE '^(docs/site/|SPEC\.md)'; then
+          echo "::error::This PR changes src/ without touching docs/site/ or SPEC.md. Add docs or the no-docs label."
+          exit 1
+        fi
+
+  docs-build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        python-version: "3.14"
+    - run: uv sync --frozen
+    - run: uv run scripts/build_doc_images.py
+    - run: uv run zensical build --strict

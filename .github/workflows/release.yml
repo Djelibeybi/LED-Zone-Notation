@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+    - id: release
+      uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      with:
+        # A release PR opened with the default github.token doesn't trigger CI.
+        # Set RELEASE_PLEASE_TOKEN to a GitHub App or fine-grained token so it does.
+        token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+        config-file: release-please-config.json
+        manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        ref: ${{ needs.release-please.outputs.tag_name }}
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        python-version: "3.14"
+    - run: uv build
+    - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+    - name: Attach the build to the GitHub release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ needs.release-please.outputs.tag_name }}
+      run: gh release upload "$TAG" dist/* --clobber

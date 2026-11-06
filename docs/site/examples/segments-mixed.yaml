@@ -1,0 +1,10 @@
+# A segment can name its color inline.
+dimensions: 4x1
+layout: linear
+color_mode: rgb
+data:
+  # --8<-- [start:request]
+  segments:
+    - {start: 0, end: 50, color: red}
+    - {start: 50, end: 100, hue: 240, saturation: 100}
+  # --8<-- [end:request]

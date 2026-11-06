@@ -1,0 +1,22 @@
+# Pre-commit hooks for led-zone-notation
+# Install: prek install
+# Run manually: prek run --all-files
+
+repos:
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.17.4
+  hooks:
+  - id: ruff-format
+    types_or: [python, pyi]
+  - id: ruff-check
+    types_or: [python, pyi]
+    args: [--fix, --exit-non-zero-on-fix]
+
+- repo: https://github.com/RobertCraigie/pyright-python
+  rev: v1.1.414
+  hooks:
+  - id: pyright
+    stages: [manual]  # Only run when explicitly called
+    # Check what pyproject.toml includes, with the project's own environment.
+    pass_filenames: false
+    args: [--pythonpath, .venv/bin/python]

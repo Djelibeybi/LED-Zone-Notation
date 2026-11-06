@@ -1,0 +1,11 @@
+# A two-row pattern, the one the text preview describes.
+dimensions: 8x2
+layout: linear
+color_mode: rgb
+data:
+  # --8<-- [start:request]
+  pixels:
+    - "R~~~~~~B"
+    - "R/G/??B-"
+  palette: {R: red, G: lime, B: blue}
+  # --8<-- [end:request]

@@ -1,0 +1,1540 @@
+{
+  "notation_version": "1.0",
+  "cases": [
+    {
+      "name": "color-hex-short",
+      "description": "#f80 doubles each digit",
+      "input": {
+        "data": {
+          "colors": [
+            "#f80"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              136,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-hex-long",
+      "description": "#FF8000 is case-insensitive",
+      "input": {
+        "data": {
+          "colors": [
+            "#FF8000"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              128,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-name",
+      "description": "rebeccapurple is a CSS Color 4 name",
+      "input": {
+        "data": {
+          "colors": [
+            "RebeccaPurple"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              102,
+              51,
+              153
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgb-function",
+      "description": "rgb() takes commas or spaces",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb(255, 128,0)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              128,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-hsl-function",
+      "description": "hsl(30 100% 50%) rounds to 255 128 0",
+      "input": {
+        "data": {
+          "colors": [
+            "hsl(30 100% 50%)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              128,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "error-hsl-non-ascii-digit",
+      "description": "A number in hsl() is ASCII digits only, so an Arabic-Indic digit is invalid",
+      "input": {
+        "data": {
+          "colors": [
+            "hsl(\u0663 100% 50%)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "color-array-rgb",
+      "description": "a 3-element array is RGB",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              255,
+              0,
+              0
+            ]
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-array-to-hsbk",
+      "description": "an RGB array becomes HSBK at rgb_white_kelvin",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              255,
+              0,
+              0
+            ]
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 0,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-hsbk-defaults",
+      "description": "hue alone defaults saturation 0, brightness 100, kelvin 3500",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 120
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 120,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-hsbk-into-rgb",
+      "description": "HSBK is converted to RGB in the rgb color mode",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 0,
+              "saturation": 100,
+              "brightness": 100,
+              "kelvin": 3500
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-hsv",
+      "description": "HSV takes rgb_white_kelvin as its kelvin",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 120,
+              "saturation": 100,
+              "value": 50
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 120,
+              "saturation": 100,
+              "brightness": 50,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-white-kelvin",
+      "description": "a lone kelvin with brightness is a white",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "kelvin": 2700,
+              "brightness": 50
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 50,
+              "kelvin": 2700
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-white-mireds",
+      "description": "370 mireds is 2703 kelvin",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "mireds": 370
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 2703
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgb-dict",
+      "description": "an RGB dict",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "red": 1,
+              "green": 2,
+              "blue": 3
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-rgb-brightness",
+      "description": "rgb_color scaled by brightness / 255",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "rgb_color": [
+                255,
+                0,
+                0
+              ],
+              "brightness": 128
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              128,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-hs-and-kelvin",
+      "description": "hs_color plus color_temp_kelvin and brightness_pct",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hs_color": [
+                240,
+                100
+              ],
+              "color_temp_kelvin": 2700,
+              "brightness_pct": 50
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 240,
+              "saturation": 100,
+              "brightness": 50,
+              "kelvin": 2700
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-kelvin-alone",
+      "description": "color_temp_kelvin alone is HSBK-native white",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "color_temp_kelvin": 2700
+            }
+          ]
+        },
+        "color_mode": "hsbk",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 0,
+              "saturation": 0,
+              "brightness": 100,
+              "kelvin": 2700
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-name",
+      "description": "color_name is a CSS Color 4 name",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "color_name": "red"
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-turn-off",
+      "description": "turn_off is brightness 0 (RGB 0 0 0 in the RGB model)",
+      "input": {
+        "data": {
+          "colors": [
+            "turn_off"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-use-current",
+      "description": "use_current leaves the zone as is",
+      "input": {
+        "data": {
+          "colors": [
+            "use_current"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "name": "error-8-digit-hex",
+      "description": "#ff8000c0 is rejected as ambiguous alpha",
+      "input": {
+        "data": {
+          "colors": [
+            "#ff8000c0"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-bad-hex",
+      "description": "#ggg is not hex",
+      "input": {
+        "data": {
+          "colors": [
+            "#ggg"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-malformed-function",
+      "description": "rgb() needs three numbers",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb(1 2)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-rgb-no-break-space",
+      "description": "Whitespace inside rgb() is ASCII only, so a no-break space doesn't separate numbers",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb(1\u00a02 3)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-hsl-no-break-space",
+      "description": "Whitespace inside hsl() is ASCII only, so a no-break space doesn't separate numbers",
+      "input": {
+        "data": {
+          "colors": [
+            "hsl(0\u00a0100% 50%)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-kelvin-sign-not-folded",
+      "description": "Case folding is ASCII only, so blac followed by the kelvin sign (U+212A) isn't black",
+      "input": {
+        "data": {
+          "colors": [
+            "blac\u212a"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "unknown_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-dict-check-order",
+      "description": "hue 400 is reported before the string saturation, in the form's key order",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 400,
+              "saturation": "x"
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-dict-check-order-reversed",
+      "description": "hue is still reported first when the dict lists saturation first",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "saturation": "x",
+              "hue": 400
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-function-space-before-paren",
+      "description": "rgb (1 2 3) has a space before the parenthesis, so it isn't a function",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb (1 2 3)"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "unknown_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-function-trailing-space",
+      "description": "whitespace after the closing parenthesis leaves the function unclosed",
+      "input": {
+        "data": {
+          "colors": [
+            "rgb(1 2 3) "
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-unknown-name",
+      "description": "sparkly is not a color",
+      "input": {
+        "data": {
+          "colors": [
+            "sparkly"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "unknown_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-special-case",
+      "description": "turn_off is case-sensitive",
+      "input": {
+        "data": {
+          "colors": [
+            "Turn_Off"
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "unknown_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-two-element-array",
+      "description": "[0.3, 0.6] could be xy or hs",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              0.3,
+              0.6
+            ]
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "ambiguous_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-mixed-forms",
+      "description": "hue and red are from two forms",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 1,
+              "red": 2
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "ambiguous_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-unknown-key",
+      "description": "glow is not a key of any form",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "glow": 1
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-missing-rgb-key",
+      "description": "red, green, blue and cold_white lacks warm_white",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "red": 1,
+              "green": 2,
+              "blue": 3,
+              "cold_white": 4
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-hue-out-of-range",
+      "description": "hue 361 is out of range",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": 361
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-rgb-out-of-range",
+      "description": "256 is not a channel value",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              256,
+              0,
+              0
+            ]
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-boolean",
+      "description": "a boolean is not a number",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": true
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-string-number",
+      "description": "a string is not a number",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "hue": "120"
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-fractional-kelvin",
+      "description": "kelvin must be whole",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "kelvin": 3500.5
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-fractional-kelvin-out-of-range",
+      "description": "kelvin 999.5 is out of range: the range is checked before wholeness",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "kelvin": 999.5
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-kelvin-range",
+      "description": "kelvin 999 is below 1000",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "kelvin": 999
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "out_of_range",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-conflicting-brightness",
+      "description": "brightness and brightness_pct together",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "rgb_color": [
+                1,
+                2,
+                3
+              ],
+              "brightness": 1,
+              "brightness_pct": 1
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "conflicting_brightness",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "error-two-ha-colors",
+      "description": "rgb_color and xy_color together",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "rgb_color": [
+                1,
+                2,
+                3
+              ],
+              "xy_color": [
+                0.3,
+                0.3
+              ]
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "error": {
+          "code": "ambiguous_color",
+          "field": "colors",
+          "row": null,
+          "column": 0
+        }
+      }
+    },
+    {
+      "name": "color-array-rgbw",
+      "description": "a 4-element array is RGBW: white adds the 4000 K white",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              0,
+              0,
+              0,
+              255
+            ]
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              166
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgbw-dict",
+      "description": "an RGBW dict",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "red": 0,
+              "green": 0,
+              "blue": 0,
+              "white": 255
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              166
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgbw-scales-down",
+      "description": "channels over 255 are scaled by the same factor",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              255,
+              0,
+              0,
+              255
+            ]
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              109,
+              83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-array-rgbww",
+      "description": "a 5-element array is RGBWW: cold white then warm white",
+      "input": {
+        "data": {
+          "colors": [
+            [
+              0,
+              0,
+              0,
+              255,
+              255
+            ]
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              173
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-rgbww-dict",
+      "description": "an RGBWW dict",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "red": 0,
+              "green": 0,
+              "blue": 0,
+              "cold_white": 255,
+              "warm_white": 255
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              173
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-xy",
+      "description": "an xy dict with brightness 50, read out as HSBK",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "x": 0.3,
+              "y": 0.3,
+              "brightness": 50
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "hsbk"
+      },
+      "expect": {
+        "rows": [
+          [
+            {
+              "hue": 232.91,
+              "saturation": 11.76,
+              "brightness": 50,
+              "kelvin": 6500
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-rgbw",
+      "description": "rgbw_color is RGBW",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "rgbw_color": [
+                0,
+                0,
+                0,
+                255
+              ]
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              166
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-rgbww",
+      "description": "rgbww_color is RGBWW",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "rgbww_color": [
+                0,
+                0,
+                0,
+                255,
+                255
+              ]
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              255,
+              217,
+              173
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "color-ha-xy",
+      "description": "xy_color scaled by brightness / 255",
+      "input": {
+        "data": {
+          "colors": [
+            {
+              "xy_color": [
+                0.7,
+                0.3
+              ],
+              "brightness": 128
+            }
+          ]
+        },
+        "color_mode": "rgb",
+        "options": {},
+        "dimensions": "1x1",
+        "layout": "linear",
+        "output_color_mode": "rgb"
+      },
+      "expect": {
+        "rows": [
+          [
+            [
+              128,
+              5,
+              0
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

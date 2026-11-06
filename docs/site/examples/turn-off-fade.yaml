@@ -1,0 +1,9 @@
+# A fade out of turn_off.
+dimensions: 6x1
+layout: linear
+color_mode: hsbk
+data:
+  # --8<-- [start:request]
+  pixels: ["K~~~~R"]
+  palette: {K: turn_off, R: red}
+  # --8<-- [end:request]
