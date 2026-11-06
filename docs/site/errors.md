@@ -36,7 +36,10 @@ Catch `ZoneNotationError` to handle all three.
 | `placeholders` | `dict[str, str]` | The values used in the message. Every value is a string. |
 
 `str(err)` is the English message. The exact text of the message and of the
-placeholder values is informative: don't parse it.
+placeholder values is informative: don't parse it. A value from the request
+is cut to at most 60 characters, ending in `...`, wherever a message or a
+placeholder shows it, so a huge or deeply nested value still gives a short
+error.
 
 `err.with_note(note)` returns a new error of the same class with the same
 attributes and the message `"<message> <note>"`. It doesn't change `err`.
@@ -71,14 +74,14 @@ Stage is when the library can raise the error: at **parse** time, or at
 | `invalid_palette_key` | `NotationError` | parse | `palette` | key | `key` | Palette key '-' must be one character that isn't an operator or a space. |
 | `unknown_palette_key` | `NotationError` | parse | `pixels` | row, column, key | `row`, `column`, `key` | Row 0, column 1: 'X' is not a palette key or an operator. |
 | `empty_row` | `NotationError` | parse | `pixels` | row | `row` | Row 0 is empty. |
-| `slash_needs_letter` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 1: `/` must follow a letter. |
-| `dash_needs_zone` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 1: `-` must follow a zone, not `~`. |
-| `blend_needs_letters` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: `~` needs a letter before it across the seam, not `-`. |
-| `blend_beside_keep` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: `~` can't blend from a zone left as is across the seam. |
-| `star_not_last` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 1: `*` must be the last character of the row. |
-| `stretch_before_star` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 3: `*` can't repeat a row that has `-` or `~` in it. |
-| `seam_gap_on_linear` | `NotationError` | output | `pixels` | row, column | `row`, `column` | Row 0, column 0: a row can only start with `-` or `~`, or end with `~`, on a loop. |
-| `nothing_to_repeat` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: `-` has no letter to repeat. |
+| `slash_needs_letter` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 1: / must follow a letter. |
+| `dash_needs_zone` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 2: - must follow a zone, not ~. |
+| `blend_needs_letters` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: ~ needs a letter before it across the seam, not -. |
+| `blend_beside_keep` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: ~ can't blend from a zone left as is across the seam. |
+| `star_not_last` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 1: * must be the last character of the row. |
+| `stretch_before_star` | `NotationError` | parse | `pixels` | row, column | `row`, `column` | Row 0, column 3: * can't repeat a row that has - or ~ in it. |
+| `seam_gap_on_linear` | `NotationError` | output | `pixels` | row, column | `row`, `column` | Row 0, column 0: a row can only start with - or ~, or end with ~, on a loop. |
+| `nothing_to_repeat` | `NotationError` | parse or output | `pixels` | row, column | `row`, `column` | Row 0, column 0: - has no letter to repeat. |
 | `empty_gradient` | `NotationError` | parse | `gradient` | none | none | A gradient needs at least one stop. |
 | `keep_in_gradient` | `NotationError` | parse | `gradient` | column | `index` | Gradient stop 1 is use_current, which a gradient can't blend. |
 | `invalid_segment` | `NotationError` | parse or output | `segments` | column | `index` | Segment 0 starts where it ends. |
@@ -116,7 +119,10 @@ Notes:
 ## First error wins
 
 When a request has several problems, the library reports one, always the same
-one for the same input. It checks in this order:
+one for the same input. A bad argument choice comes first: a `layout`,
+`color_type`, `format` or `image` that isn't one of its choices raises a plain
+`ValueError` before anything in the request or the zones is looked at. Then
+the library checks in this order:
 
 1. The request structure: `invalid_request`, then `invalid_notation_version`,
    then `unsupported_notation_version`, then `unknown_field`, then the form

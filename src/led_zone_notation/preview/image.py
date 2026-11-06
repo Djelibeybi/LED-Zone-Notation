@@ -52,7 +52,7 @@ class _Dot:
 
 @dataclass(frozen=True, slots=True)
 class _Caption:
-    x: float  # the centre
+    x: float  # the center
     y: float  # the baseline
     row: int
     start: int
@@ -68,7 +68,7 @@ class _Geometry:
 
 
 def _ring_radius(count: int) -> float:
-    """Return the radius at which neighbouring dots are one cell apart."""
+    """Return the radius at which neighboring dots are one cell apart."""
     return 0.0 if count < 2 else _CELL / (2 * math.sin(math.pi / count))
 
 

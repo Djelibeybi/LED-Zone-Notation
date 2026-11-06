@@ -71,7 +71,8 @@ Turn zones back into a readable `pixels` and `palette` with `describe`. See
 ```
 
 Draw zones as an SVG or PNG with `render`. See
-[Image previews](previews.md#image-previews).
+[Image previews](previews.md#image-previews). A PNG can be at most 16,777,216
+pixels (4096 × 4096); a larger one raises `ValueError`, so draw it as an SVG.
 
 ## ZoneNotation
 

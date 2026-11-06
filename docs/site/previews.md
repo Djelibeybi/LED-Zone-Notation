@@ -264,7 +264,7 @@ when a legend line is longer than the dots.
 ### Loops
 
 With `layout="loop"` each row is a ring. The first zone is at the top and the
-others run clockwise. The ring is as wide as it needs to be for neighbours to
+others run clockwise. The ring is as wide as it needs to be for neighbors to
 be one cell apart, so a 120-zone loop is a big picture. With `annotate`, a
 ring's caption is its whole row of `pixels`, under the ring.
 
@@ -273,7 +273,7 @@ ring's caption is its whole row of `pixels`, under the ring.
 ### PNG
 
 `image="png"` returns the bytes of a PNG file. It draws the same dots without
-glow or text, and hatched zones as grey stripes, at twice the size. It is
+glow or text, and hatched zones as gray stripes, at twice the size. It is
 written with the standard library only. `annotate=True` with a PNG is not
 supported yet and raises `ValueError`.
 

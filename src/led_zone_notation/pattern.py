@@ -177,7 +177,8 @@ class Pattern:
                 broken.
             FitError: The pattern doesn't fit the dimensions.
             ValueError: `layout`, `image` or `color_type` is not one of its
-                choices, or `annotate` is set with `image="png"`.
+                choices, `annotate` is set with `image="png"`, or a PNG would
+                be over 16,777,216 pixels (4096 × 4096).
         """
         zones = self.output(dimensions=dimensions, layout=layout)
         return render_image(

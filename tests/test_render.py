@@ -143,7 +143,7 @@ def test_png_decodes() -> None:
     w, h, rows = _decode_png(data)
     assert (w, h) == (width, height) and len(rows) == h
     assert _pixel(rows, 0, 0) == (0x11, 0x11, 0x11)
-    assert _pixel(rows, 40, h // 2) == (255, 0, 0)  # centre of the first dot
+    assert _pixel(rows, 40, h // 2) == (255, 0, 0)  # center of the first dot
     assert _pixel(rows, 120, h // 2) == (0, 0, 255)  # the third
     hatched = {_pixel(rows, x, h // 2) for x in range(74, 86)}
     assert hatched & {(0x33,) * 3, (0x88,) * 3}  # the middle dot is hatched

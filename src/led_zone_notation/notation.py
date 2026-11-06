@@ -336,8 +336,9 @@ class ZoneNotation:
                 width × height.
             ColorError: A color in the sequence is invalid.
             ValueError: `layout`, `image` or `color_type` is not one of its
-                choices, `annotate` is set with `image="png"`, or `zones` or
-                `dimensions` are wrong as for `describe`.
+                choices, `annotate` is set with `image="png"`, `zones` or
+                `dimensions` are wrong as for `describe`, or a PNG would be
+                over 16,777,216 pixels (4096 × 4096).
         """
         return render_image(
             zones,

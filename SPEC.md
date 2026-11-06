@@ -405,9 +405,9 @@ exact fractions.
 
 At parse time, a segment that isn't an object, that has `color` together with
 any key other than `start` and `end`, that has neither `color` nor any color
-keys, or whose `start` or `end` is missing, is not a number (booleans are not numbers), is NaN or infinite, is
-below 0 or above 100, or whose `start` equals its `end`, is `invalid_segment`,
-with `column` set to the segment's index. `start` > `end` is accepted at parse
+keys, or whose `start` or `end` is missing, is not a number (booleans are not
+numbers), is NaN or infinite, is below 0 or above 100, or whose `start` equals
+its `end`, is `invalid_segment`, with `column` set to the segment's index. `start` > `end` is accepted at parse
 time.
 
 At output, column i of W is represented by its midpoint
@@ -839,7 +839,8 @@ tolerance is valid.
 
 ## 9. Versioning
 
-This document is LED Zone Notation 1.0. A minor version adds to the notation
+This document is LED Zone Notation 1.0-draft, the draft of version 1.0. A
+minor version adds to the notation
 (a new color form, a new operator). A major version changes the meaning of
 existing notation. Releases of a reader move independently of the notation
 version.
@@ -874,7 +875,7 @@ Each code belongs to one of three classes:
 
 - `NotationError`: bad syntax or structure in the request, `pixels`,
   `gradient`, `segments` or the dimensions;
-- `ColorError`: a color that is unknown, ambiguous or out of range;
+- `ColorError`: a color that is unknown, ambiguous, invalid or out of range;
 - `FitError`: a pattern that doesn't fit the dimensions.
 
 **First error wins**, in a fixed order, so the same bad input always gives the
